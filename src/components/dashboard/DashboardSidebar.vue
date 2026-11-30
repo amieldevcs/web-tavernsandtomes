@@ -39,15 +39,7 @@ const navigationSections: SidebarSection[] = [
       },
       { label: 'Quest Log', iconType: 'svg', icon: IconQuest },
     ],
-  },
-  {
-    title: 'D&D Global Compedium',
-    links: [
-      { label: 'Equipments', iconType: 'svg', icon: IconHelmet },
-      { label: 'Items', iconType: 'svg', icon: IconItems },
-      { label: 'Spells', to: '/spells', iconType: 'svg', icon: IconBook },
-    ],
-  },
+  }
 ]
 </script>
 
@@ -72,11 +64,14 @@ const navigationSections: SidebarSection[] = [
 
   <aside
     id="dashboard-sidebar"
-    class="bg-brown border-r-10 border-stone fixed top-16 bottom-0 left-0 z-30 w-64 transition-transform duration-300 md:translate-x-0"
+    class="fixed top-16 bottom-0 left-0 z-30 w-64 bg-linear-to-b from-leather to-transparent transition-transform duration-300 md:translate-x-0"
     :class="isOpen ? 'translate-x-0' : '-translate-x-full'"
     aria-label="Dashboard sidebar"
   >
     <div class="flex h-full flex-col overflow-y-auto px-3 py-5">
+      <a href="/" class="flex items-center space-x-3 rtl:space-x-reverse">
+        <img src="@/assets/logos/emblem.png" class="w-300px" alt="Taverns&Tomes Logo" />
+      </a>
       <section v-for="section in navigationSections" :key="section.title" class="mb-8">
         <h2 class="text-light/45 px-3 pb-3 text-xs font-bold tracking-widest uppercase">
           {{ section.title }}

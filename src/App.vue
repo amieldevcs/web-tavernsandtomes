@@ -22,4 +22,14 @@ import ToolBar from './components/elements/ToolBar.vue';
   </div>
 </template>
 
-<style scoped></style>
+<style>
+body {
+  background: url('@/assets/app/background.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  min-height: 100vh;
+  margin: 0;
+}
+
+</style>

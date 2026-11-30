@@ -9,7 +9,7 @@ let campaignName = ref(null);
 <template>
 
     <div>
-        <h1>Adventure and Stories<span>: {{  }}</span></h1>
+        <h1>Adventure and Stories<span>: {{ campaignName }}</span></h1>
     </div>
 
 
