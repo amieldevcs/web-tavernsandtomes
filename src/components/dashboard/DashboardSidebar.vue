@@ -6,6 +6,7 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import Separator from '../elements/Separator.vue'
 
 type SidebarLink = {
   label: string
@@ -55,7 +56,7 @@ const navigationSections: SidebarSection[] = [
 
   <aside
     id="dashboard-sidebar"
-    class="fixed top-16 bottom-0 left-0 z-30 w-64 bg-linear-to-b from-leather/90 to-leather/20 transition-transform duration-300 md:translate-x-0"
+    class="fixed top-16 bottom-0 left-0 z-30 w-64 border-r border-timber bg-linear-to-b from-leather/90 to-leather/20 transition-transform duration-300 md:translate-x-0"
     :class="isOpen ? 'translate-x-0' : '-translate-x-full'"
     aria-label="Dashboard sidebar"
   >
@@ -68,10 +69,7 @@ const navigationSections: SidebarSection[] = [
       </a>
       <section v-for="section in navigationSections" :key="section.title" class="mb-8">
 
-        <div class="separator">
-          <img src="@/assets/app/divider-2.png" alt="" class="py-5 px-3 w-300px">
-        </div>
-        
+        <Separator />
 
         <ul class="space-y-2 font-medium">
           <li v-for="item in section.links" :key="item.label">
@@ -94,11 +92,6 @@ const navigationSections: SidebarSection[] = [
             </component>
           </li>
         </ul>
-
-        <!-- <div class="separator">
-          <img src="@/assets/app/divider-2.png" alt="" class="py-5 px-3 w-300px rotate-180">
-        </div> -->
-        
       </section>
     </div>
   </aside>

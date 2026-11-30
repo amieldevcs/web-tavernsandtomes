@@ -1,29 +1,11 @@
-<script setup lang="tsx">
-
-import {ref} from 'vue';
-
-let title = ref('Lorem Ipsum');
-let mainTitle = ref('Dolor Sit Amet');
-
-let buttons = ref({});
-let instructions = ref('"Sed ut perspiciatis unde omnis iste natus error sit')
-
+<script setup lang="ts">
+defineOptions({ name: 'UiPanel' })
 </script>
 
 <template>
-    <div>
-        <h3>{{ title }}</h3>
-        <h2>{{ mainTitle }}</h2>
-
-        <p>
-            {{ instructions }}
-        </p>
+    <div class="border-1 border-leather bg-linear-to-r from-almond/90 from-1 via-parchment/90 via-50% to-almond to-90% py-5 px-[30px] rounded-lg">
         <div>
-
+            <slot />
         </div>
     </div>
 </template>
-
-<style>
-
-</style>

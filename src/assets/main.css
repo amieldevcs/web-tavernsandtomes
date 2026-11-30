@@ -20,10 +20,11 @@
   --color-timber: #A8713B;
   --color-almond: #6A553A;
   --color-leather: #3E2719;
+  --color-parchment: #F1E9D2;
   /* --color-brown: #2e1908; */
 
   /* Accents */
-  --color-moss: #575B42
+  --color-moss: #575B42;
   --color-forest: #212A19;
   --color-jade: #1FA774;
 
@@ -47,8 +48,9 @@
 
   /* Fonts */
   --font-display: "Playwrite US Trad", cursive;
-  --font-sans: "Open Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
   --font-tavern: "MedievalSharp", cursive;
+  --font-jim: "Jim Nightshade", cursive;
 }
 
 @layer base {

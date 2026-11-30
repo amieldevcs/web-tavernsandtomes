@@ -1,6 +1,6 @@
 <template>
   <div>
-    <nav class="bg-leather/90 border-b border-brown fixed start-0 top-0 z-20 w-full border-b">
+    <nav class="bg-leather/90 border-b border-timber fixed start-0 top-0 z-20 w-full border-b">
       <div class="mx-auto flex max-w-screen flex-wrap items-center justify-between px-5 py-4">
         <a href="/" class="flex items-center space-x-3 rtl:space-x-reverse">
           <span class="font-display md:text-gold self-center text-xl font-semibold whitespace-nowrap"></span>
