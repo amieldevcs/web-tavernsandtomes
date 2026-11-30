@@ -48,6 +48,7 @@
   /* Fonts */
   --font-display: "Playwrite US Trad", cursive;
   --font-sans: "Open Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-tavern: "MedievalSharp", cursive;
 }
 
 @layer base {

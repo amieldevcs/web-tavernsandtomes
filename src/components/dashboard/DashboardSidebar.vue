@@ -3,41 +3,32 @@ import {
   faBars,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons'
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { ref, type Component } from 'vue'
+import { ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import IconHelmet from '../icons/IconHelmet.vue'
-import IconBook from '../icons/IconBook.vue'
-import IconFeather from '../icons/IconFeather.vue'
-import IconQuest from '../icons/IconQuest.vue'
-import IconItems from '../icons/IconItems.vue'
-import IconTable from '../icons/IconTable.vue'
-import IconSwordAndSheild from '../icons/IconSwordAndSheild.vue'
 
 type SidebarLink = {
   label: string
   to?: string
-} & ({ iconType: 'fontawesome'; icon: IconDefinition } | { iconType: 'svg'; icon: Component })
+  icon?: string
+}
 
 type SidebarSection = { title: string; links: SidebarLink[] }
 
 const isOpen = ref(false)
+const sidebarIcons = import.meta.glob<string>('/src/assets/icons/*.png', {
+  eager: true,
+  import: 'default',
+  query: '?url',
+})
 
 const navigationSections: SidebarSection[] = [
   {
     title: 'Tavern',
     links: [
-      { label: 'Adventurer\'s Hall', iconType: 'svg', icon: IconTable },
-      { label: 'Campaign', to: '/campaign', iconType: 'svg', icon: IconTable },
-      { label: 'Game Sessions', to: '/game-sessions', iconType: 'svg', icon: IconFeather },
-      {
-        label: 'Character Sheets',
-        to: '/character-sheets',
-        iconType: 'svg',
-        icon: IconSwordAndSheild,
-      },
-      { label: 'Quest Log', iconType: 'svg', icon: IconQuest },
+      { label: 'Adventurer\'s Hall', to:'/', icon:'sign-gold'},
+      { label: 'Campaign', to: '/campaign', icon: 'lamp-gold'},
+      { label: 'Game Sessions', to: '/game-sessions', icon: 'ink-gold' }
     ],
   }
 ]
@@ -64,18 +55,23 @@ const navigationSections: SidebarSection[] = [
 
   <aside
     id="dashboard-sidebar"
-    class="fixed top-16 bottom-0 left-0 z-30 w-64 bg-linear-to-b from-leather to-transparent transition-transform duration-300 md:translate-x-0"
+    class="fixed top-16 bottom-0 left-0 z-30 w-64 bg-linear-to-b from-leather/90 to-leather/20 transition-transform duration-300 md:translate-x-0"
     :class="isOpen ? 'translate-x-0' : '-translate-x-full'"
     aria-label="Dashboard sidebar"
   >
     <div class="flex h-full flex-col overflow-y-auto px-3 py-5">
-      <a href="/" class="flex items-center space-x-3 rtl:space-x-reverse">
-        <img src="@/assets/logos/emblem.png" class="w-300px" alt="Taverns&Tomes Logo" />
+      <a href="/" class="flex items-center space-x-3 rtl:space-x-reverse flex-col mb-5">
+        <img src="@/assets/logos/tavernsandtomes-colored.png" class="size-35 mx-auto block" alt="Taverns&Tomes Logo" />
+        <div class="block mt-[-10px]">
+          <span class="font-tavern md:text-gold self-center text-[25px] font-semibold whitespace-nowrap">Taverns&Tomes</span>
+        </div>
       </a>
       <section v-for="section in navigationSections" :key="section.title" class="mb-8">
-        <h2 class="text-light/45 px-3 pb-3 text-xs font-bold tracking-widest uppercase">
-          {{ section.title }}
-        </h2>
+
+        <div class="separator">
+          <img src="@/assets/app/divider-2.png" alt="" class="py-5 px-3 w-300px">
+        </div>
+        
 
         <ul class="space-y-2 font-medium">
           <li v-for="item in section.links" :key="item.label">
@@ -87,22 +83,22 @@ const navigationSections: SidebarSection[] = [
               :title="item.to ? undefined : `${item.label} is coming soon`"
               @click="isOpen = false"
             >
-              <FontAwesomeIcon
-                v-if="item.iconType === 'fontawesome'"
-                :icon="item.icon"
-                class="h-5 w-5 shrink-0"
+              <img
+                v-if="item.icon"
+                :src="sidebarIcons[`/src/assets/icons/${item.icon}.png`]"
+                alt=""
+                class="h-6 w-6 shrink-0 object-contain"
                 aria-hidden="true"
               />
-              <component
-                :is="item.icon"
-                v-else
-                class="h-5 w-5 shrink-0"
-                aria-hidden="true"
-              />
-              <span class="ms-3">{{ item.label }}</span>
+              <span class="ms-3 text-gold">{{ item.label }}</span>
             </component>
           </li>
         </ul>
+
+        <!-- <div class="separator">
+          <img src="@/assets/app/divider-2.png" alt="" class="py-5 px-3 w-300px rotate-180">
+        </div> -->
+        
       </section>
     </div>
   </aside>

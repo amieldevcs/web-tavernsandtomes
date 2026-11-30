@@ -7,12 +7,13 @@ import ToolBar from './components/elements/ToolBar.vue';
 </script>
 
 <template>
-  <MainHeader />
+  
   <!-- <ToolBar /> -->
 
 
   <div class="min-h-screen pt-16">
     <DashboardSidebar />
+    <MainHeader />
     <main class="px-4 pt-20 pb-8 md:ml-64 md:px-8 md:pt-8">
 
       <RouterView />
