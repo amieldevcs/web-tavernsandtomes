@@ -85,7 +85,7 @@ const navigationSections: SidebarSection[] = [
                 v-if="item.icon"
                 :src="sidebarIcons[`/src/assets/icons/${item.icon}.png`]"
                 alt=""
-                class="h-6 w-6 shrink-0 object-contain"
+                class="h-8 w-8 shrink-0 object-contain"
                 aria-hidden="true"
               />
               <span class="ms-3 text-gold">{{ item.label }}</span>
