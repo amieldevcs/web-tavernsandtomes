@@ -47,10 +47,12 @@
   
 
   /* Fonts */
-  --font-display: "Playwrite US Trad", cursive;
+  --font-display: "Kings", cursive;
+  --font-kings: "Kings", cursive; /* Might be good for names */
+  --font-island: "Island Moments", cursive;
   --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
-  --font-tavern: "MedievalSharp", cursive;
-  --font-jim: "Jim Nightshade", cursive;
+  --font-tavern: "MedievalSharp", cursive; /* Might be titles */
+  --font-jim: "Jim Nightshade", cursive; /* use for text */
 }
 
 @layer base {

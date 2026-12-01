@@ -56,18 +56,20 @@ const navigationSections: SidebarSection[] = [
 
   <aside
     id="dashboard-sidebar"
-    class="fixed top-16 bottom-0 left-0 z-30 w-64 border-r border-timber bg-linear-to-b from-leather/90 to-leather/20 transition-transform duration-300 md:translate-x-0"
+    class="fixed top-15 bottom-0 left-0 z-30 w-64 border-r border-timber bg-linear-to-b from-leather/90 to-leather/20 transition-transform duration-300 md:translate-x-0"
     :class="isOpen ? 'translate-x-0' : '-translate-x-full'"
     aria-label="Dashboard sidebar"
   >
-    <div class="flex h-full flex-col overflow-y-auto px-3 py-5">
-      <a href="/" class="flex items-center space-x-3 rtl:space-x-reverse flex-col mb-5">
-        <img src="@/assets/logos/tavernsandtomes-colored.png" class="size-35 mx-auto block" alt="Taverns&Tomes Logo" />
-        <div class="block mt-[-10px]">
-          <span class="font-tavern md:text-gold self-center text-[25px] font-semibold whitespace-nowrap">Taverns&Tomes</span>
-        </div>
-      </a>
-      <section v-for="section in navigationSections" :key="section.title" class="mb-8">
+    <div class="m-3 bg-cedar/80 h-[93vh] rounded-lg">
+      <div class="flex h-full flex-col overflow-y-auto px-2 py-5">
+        <a href="/" class="flex items-center space-x-3 rtl:space-x-reverse flex-col mb-5">
+          <img src="@/assets/logos/tavernsandtomes-colored.png" class="size-35 mx-auto block" alt="Taverns&Tomes Logo" />
+          <div class="block mt-[-10px]">
+            <span class="font-tavern md:text-gold self-center text-[25px] font-semibold whitespace-nowrap">Taverns&Tomes</span>
+          </div>
+        </a>
+
+        <section v-for="section in navigationSections" :key="section.title" class="mb-8">
 
         <Separator />
 
@@ -92,7 +94,12 @@ const navigationSections: SidebarSection[] = [
             </component>
           </li>
         </ul>
+        
       </section>
+
+      </div>
+      <!-- end flex -->
     </div>
-  </aside>
+    <!-- end inner sidebar -->
+</aside>
 </template>
