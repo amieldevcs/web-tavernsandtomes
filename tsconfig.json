@@ -9,6 +9,10 @@
     },
     {
       "path": "./tsconfig.vitest.json"
-    }
-  ]
+    },
+  ],
+  "compilerOptions": {
+    "paths": { "@/*": ["./src/*"] },
+    "types": ["vite/client", "unplugin-icons/types/vue"]
+  }
 }

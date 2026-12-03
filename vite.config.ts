@@ -22,6 +22,6 @@ export default defineConfig({
   server: { 
     watch: { usePolling: true },
     host: true,   // listen on all addresses, not just inside the container
-    port: 5173,
+    port: 5174,
    }
 })

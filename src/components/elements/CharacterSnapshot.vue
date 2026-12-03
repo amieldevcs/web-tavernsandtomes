@@ -16,7 +16,7 @@ import Separator2 from './Separator2.vue';
                 </div>
             </div>
             <!-- end basis -->
-            <div class="basis-full mb-3 relative">
+            <div class="basis-full mb-3 relative character-image-container">
                 <div class="character-image">
                     <img src="@/assets/app/gorthar.jpg" alt="">
                 </div>
@@ -37,10 +37,7 @@ import Separator2 from './Separator2.vue';
                         <span class="font-bold text-red font-tavern uppercase">Class:</span> Paladin
                     </div>
                     <div>
-                        <span class="font-bold text-red font-tavern uppercase">AC:</span> 21
-                    </div>
-                    <div>
-                        <span class="font-bold text-red font-tavern uppercase">Alignment:</span> Lawful Neutral
+                        <span class="font-bold text-red font-tavern uppercase">Subclass:</span> <br />Oath of Redemption
                     </div>
                 </div>
             </div>
@@ -53,18 +50,50 @@ import Separator2 from './Separator2.vue';
 
 <style scoped>
 .character-card {
-    max-width: 300px;
+    max-width: 250px;
     width: 100%;
 
 }
 .character-image {
-    
-    
-}
-.character-image img {
     border-radius: 50%;
     border: 3px solid var(--color-gold);
     border-radius: 30px;
+
+    max-height: 150px;
+    overflow: hidden;
+    position: relative;
+}
+.character-image-container::before {
+    content: '';
+    position: absolute;
+    height: 130px;
+    width: 130px;
+    background-image: url(@/assets/app/gold-card-ornament.png);
+    background-size: contain;
+    background-repeat: no-repeat;
+    z-index: 10;
+    top: -15px;
+    left: -20px;
+}
+
+.character-image-container::after {
+    content: '';
+    position: absolute;
+    height: 130px;
+    width: 130px;
+    background-image: url(@/assets/app/gold-card-ornament.png);
+    background-size: contain;
+    background-repeat: no-repeat;
+    z-index: 10;
+    bottom: -15px;
+    right: -20px;
+    transform: rotate(180deg);
+}
+
+.character-image img {
+    /* border-radius: 50%;
+    border: 3px solid var(--color-gold);
+    border-radius: 30px; */
 }
 .character-level {
     position: absolute;

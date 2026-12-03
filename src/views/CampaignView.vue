@@ -12,10 +12,25 @@ import IconFace  from '~icons/material-symbols/Face'
 import IconShield  from '~icons/material-symbols/Shield'
 
 import campaignImage from "@/assets/icons/lamp-gold.png";
-
 import CharacterSnapshot from '@/components/elements/CharacterSnapshot.vue';
 
-let campaignName = ref('Campaign Name');
+import {onMounted} from 'vue';
+import {api} from '@/lib/api';
+
+
+const campaignName = ref('Campaign Name');
+const memberCount = ref(0);
+
+onMounted(async () => {
+
+        const {data} = await api.get('/campaigns');
+        campaignName.value = data?.data?.[0]?.campaign_name ?? 'Campaign Name';
+        memberCount.value = data?.data?.[0]?.member_count ?? 0;
+
+        console.log(data);
+});
+
+
 
 </script>
 

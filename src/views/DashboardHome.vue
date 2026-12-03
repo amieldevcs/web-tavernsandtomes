@@ -42,7 +42,7 @@ const campaignBg = ref('@/assets/logos/tavernsandtomes-colored.png');
                         <div class="basis-2/3">
                             <!-- <img src="@/assets/app/img-placeholder.jpg" alt="Campaign Placeholder" class="rounded-lg size-36"> -->
                             <h3 class="text-[28px] font-tavern">Test Campaign</h3>
-                            <p class="font-jim text-[20px]">
+                            <p class="font-jim text-[20px] max-w-[600px]">
                                 Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
                             </p>
                         </div>
