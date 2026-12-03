@@ -2,6 +2,7 @@
 
 import { ref, type Component } from 'vue'
 import Panel from "../components/elements/Panel.vue";
+import PanelTitle from "@/components/elements/PanelTitle.vue";
 import Separator from '../components/elements/Separator.vue'
 
 import IconBolt from '~icons/material-symbols/Bolt'
@@ -9,6 +10,8 @@ import IconDraw from '~icons/material-symbols/Draw'
 import IconNote from '~icons/material-symbols/Note'
 import IconFace  from '~icons/material-symbols/Face'
 import IconShield  from '~icons/material-symbols/Shield'
+
+import campaignImage from "@/assets/icons/lamp-gold.png";
 
 import CharacterSnapshot from '@/components/elements/CharacterSnapshot.vue';
 
@@ -19,26 +22,7 @@ let campaignName = ref('Campaign Name');
 <template>
 
     <div class="mb-5">
-        <Panel>
-            <div class="flex flex-row flex-wrap">
-                <div class="basis-2/3">
-                    <small class="text-lg font-tavern uppercase text-gold">Adventures & Sagas</small>
-                    <h1 class="text-[35px] font-tavern text-almond font-bold"><span>{{ campaignName }}</span></h1>
-
-                    <Separator />
-
-                    <div class="flex gap-2">
-                        <a href="" class="mb-3 text-white bg-ink hover:bg-crimson rounded box-border border-transparent focusring-4 px-4 py-2 flex gap-2 items-center">
-                            <IconDraw /> <span>Edit Campaign</span>
-                        </a>
-                    </div>
-                </div>
-
-                <div class="basis-1/3 items-end flex justify-end items-start">
-                    <img src="@/assets/icons/lamp-gold.png" alt="Lamp" class="rounded-full border-3 border-gold w-[150px] p-3">
-                </div>
-            </div>
-        </Panel>
+        <PanelTitle :img-src="campaignImage" :title="campaignName"  subTitle="Adventures & Saga" />
     </div>
 
 

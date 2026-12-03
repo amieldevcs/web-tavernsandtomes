@@ -5,12 +5,15 @@ import Separator from '../components/elements/Separator.vue'
 import Panel from "../components/elements/Panel.vue";
 import SessionTimeline from "../components/elements/SessionTimeline.vue";
 import RecentActivityTimeline from "../components/elements/RecentActivityTimeline.vue";
+import PanelTitle from "@/components/elements/PanelTitle.vue";
 
 import IconSportsBar from '~icons/material-symbols/SportsBar';
 import IconHistoryEdu from '~icons/material-symbols/HistoryEdu';
 import IconSupervisorAccount from '~icons/material-symbols/SupervisorAccount';
 import IconAutoStories from '~icons/material-symbols/AutoStories';
 import IconEvent from '~icons/material-symbols/Event';
+
+import dashboardImage from "@/assets/icons/sign-gold.png";
 
 let adventurer = ref('Adventurer');
 const campaignName = ref('Current Campaign')
@@ -21,18 +24,7 @@ const campaignBg = ref('@/assets/logos/tavernsandtomes-colored.png');
 <template>
 
     <div class="mb-5">
-        <Panel>
-            <small class="text-lg font-tavern uppercase text-gold"> tavern hearth</small>
-            <h1 class="text-[35px] font-tavern text-almond font-bold">Welcome Back, <span>{{ adventurer }}</span></h1>
-
-            <Separator />
-
-            <div class="flex flex-row gap-3">
-                <a href="#">
-                    
-                </a>
-            </div>
-        </Panel>
+        <PanelTitle :img-src="dashboardImage" :title="`Welcome Back, ${adventurer}`"  subTitle="Tavern Hearth" />
     </div>
 
     <div class="flex flex-row mb-5">
