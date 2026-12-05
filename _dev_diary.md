@@ -1,0 +1,64 @@
+Might be good for session logs UI or general UI for lists
+https://ph.pinterest.com/pin/628392954304660363/
+
+
+Current Items inspired UI
+https://ph.pinterest.com/pin/298504281577539836/
+
+character file - viewing other player's file
+https://ph.pinterest.com/pin/1084523154039771629/
+https://ph.pinterest.com/pin/491103534381749008/ - card stuff for character image
+https://ph.pinterest.com/pin/610800768211136655/ - attributes?
+https://ph.pinterest.com/pin/553590979206383775/  - equipments
+
+
+Ribbon samples
+https://ph.pinterest.com/pin/679973243781830941/
+https://ph.pinterest.com/pin/481533385168039162/
+
+general UI
+https://ph.pinterest.com/pin/1120481582323298456/
+
+
+
+Session Start screen
+https://ph.pinterest.com/pin/874190977691550849/
+
+Card UI samples
+https://ph.pinterest.com/pin/1042442645003096996/
+https://ph.pinterest.com/pin/1091489659724757977/
+https://ph.pinterest.com/pin/803822233515616111/
+
+Sidebar or Icon direction
+https://ph.pinterest.com/pin/823103269411276133/
+
+
+logo color
+https://ph.pinterest.com/pin/1097682109199681053/
+
+Color direction
+https://ph.pinterest.com/pin/799740846368224179/
+https://ph.pinterest.com/pin/811633164119822154/
+https://ph.pinterest.com/pin/616641374024821729/
+https://ph.pinterest.com/pin/1110418851931145290/
+https://ph.pinterest.com/pin/1121044532272471083/
+https://ph.pinterest.com/pin/809029520607072548/
+
+
+[] review D&D games
+[] Damage type colors maybe?
+[] logo for rituals
+
+
+Damage Types:
+[] Acid - green
+[] Cold - light blue
+[] Fire - red
+[] Force - dark blue
+[] Lightning - yellow
+[] necrotic - black
+[] non-magical - gray
+[] poison - violet
+[] psychic - purple
+[] radiant - orange
+[] thunder - red violet

@@ -37,9 +37,16 @@ onMounted(async () => {
 <template>
 
     <div class="mb-5">
-        <PanelTitle :img-src="campaignImage" :title="campaignName"  subTitle="Adventures & Saga" />
+        <Panel>
+            <div class="flex flex-row flex-wrap">
+                <a href="/new-campaign" class="text-white bg-jade hover:bg-moss rounded box-border border-transparent focusring-4 px-4 py-2 flex gap-2 items-center">Start New Campaign</a>
+            </div>
+        </Panel>
     </div>
 
+    <div class="mb-5">
+        <PanelTitle :img-src="campaignImage" :title="campaignName"  subTitle="Adventures & Saga" />
+    </div>
 
     <div class="flex flex-row gap-5">
         <div class="basis-3/4">
