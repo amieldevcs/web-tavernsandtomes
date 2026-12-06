@@ -57,7 +57,7 @@
 
 @layer base {
   body {
-    background-color: var(--color-coal);
+    background-color: var(--color-charcoal);
     font-family: var(--font-sans);
   }
 }

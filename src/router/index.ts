@@ -1,50 +1,86 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
 import CampaignView from '../views/CampaignView.vue'
 import DashboardHome from '../views/DashboardHome.vue'
 import NewCampaign from '../views/campaign/NewCampaignView.vue'
 
+// Tell TypeScript which flags our routes may carry in `meta`.
+declare module 'vue-router' {
+  interface RouteMeta {
+    requiresAuth?: boolean // must be logged in
+    requiresVerified?: boolean // must also have verified their email (UX only, see note below)
+    guestOnly?: boolean // logged-in users are bounced away (login, register...)
+    layout?: 'auth' // bare page without the sidebar/header
+  }
+}
+
+// Every page of the app itself needs a logged-in, verified user. Adding the
+// flags here once beats repeating them on each route.
+const appRoutes: RouteRecordRaw[] = [
+  { path: '/', name: 'home', component: DashboardHome },
+  { path: '/campaign', name: 'campaign', component: CampaignView },
+  { path: '/game-sessions', name: 'game-sessions', component: DashboardHome },
+  { path: '/character-sheets', name: 'character-sheets', component: DashboardHome },
+  { path: '/spells', name: 'spells', component: DashboardHome },
+  { path: '/new-campaign', name: 'new-campaign', component: NewCampaign },
+  // Was `component: () => {}`, which renders nothing. Lazy-loads the real page.
+  { path: '/about', name: 'about', component: () => import('../views/About.vue') },
+].map((route) => ({ ...route, meta: { requiresAuth: true, requiresVerified: true } }))
+
+const authRoutes: RouteRecordRaw[] = [
+  {
+    path: '/login',
+    name: 'login',
+    component: () => import('@/views/auth/LoginView.vue'),
+    meta: { guestOnly: true, layout: 'auth' },
+  },
+  {
+    path: '/register',
+    name: 'register',
+    component: () => import('@/views/auth/RegisterView.vue'),
+    meta: { guestOnly: true, layout: 'auth' },
+  },
+  {
+    path: '/forgot-password',
+    name: 'forgot-password',
+    component: () => import('@/views/auth/ForgotPasswordView.vue'),
+    meta: { guestOnly: true, layout: 'auth' },
+  },
+  {
+    // Not guestOnly: someone already logged in can still follow a reset email.
+    path: '/reset-password',
+    name: 'reset-password',
+    component: () => import('@/views/auth/ResetPasswordView.vue'),
+    meta: { layout: 'auth' },
+  },
+  {
+    // Logged in but not yet verified.
+    path: '/verify-email',
+    name: 'verify-email',
+    component: () => import('@/views/auth/VerifyEmailView.vue'),
+    meta: { requiresAuth: true, layout: 'auth' },
+  },
+]
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [
-    {
-      path: '/',
-      name: 'home',
-      component: DashboardHome,
-    },
-    {
-      path: '/campaign',
-      name: 'campaign',
-      component: CampaignView,
-    },
-    {
-      path: '/game-sessions',
-      name: 'game-sessions',
-      component: DashboardHome,
-    },
-    {
-      path: '/character-sheets',
-      name: 'character-sheets',
-      component: DashboardHome,
-    },
-    {
-      path: '/spells',
-      name: 'spells',
-      component: DashboardHome,
-    },
-    {
-      path: '/new-campaign',
-      name: 'new-campaign',
-      component: NewCampaign,
-    },
-    {
-      path: '/about',
-      name: 'about',
-      // route level code-splitting
-      // this generates a separate chunk (About.[hash].js) for this route
-      // which is lazy-loaded when the route is visited.
-      component: () => {},
-    },
-  ],
+  routes: [...appRoutes, ...authRoutes],
+})
+
+// Runs before every navigation.
+router.beforeEach(async (to) => {
+  const auth = useAuthStore()
+  await auth.init() // first time: asks the API who we are; afterwards: instant
+
+  if (to.meta.requiresAuth && !auth.isAuthenticated) {
+    return { name: 'login', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } }
+  }
+  if (to.meta.guestOnly && auth.isAuthenticated) {
+    return { name: 'home' }
+  }
+  if (to.meta.requiresVerified && auth.isAuthenticated && !auth.isVerified) {
+    return { name: 'verify-email' }
+  }
 })
 
 export default router

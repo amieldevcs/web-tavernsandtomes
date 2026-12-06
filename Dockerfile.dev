@@ -6,7 +6,7 @@ COPY package*.json ./
 RUN npm ci
 
 COPY . .
-EXPOSE 5173
+EXPOSE 5174
 
 # --host 0.0.0.0 is essential: by default Vite only listens inside the
 # container, so your browser could never reach it
