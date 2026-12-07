@@ -32,7 +32,7 @@ async function submit() {
     try {
         await auth.login(form)
         await router.replace(safeRedirect())
-    } catch( e) {
+    } catch(e) {
         const parsed = parseApiError(e)
         message.value = parsed.message
         errors.value = parsed.fields
@@ -44,8 +44,8 @@ async function submit() {
 
 <template>
 
-<div class="login-view" id="login-view">
-    <AuthCard title="Enter the Tavern" subtitle="Welcome Back">
+<div class="login-view min-h-screen p-7" id="login-view">
+    <AuthCard title="Login Form">
         <p v-if="route.query.reset" class="text-jade mb-4 text-sm">
             Password updated. Please sign in.
         </p>
@@ -65,11 +65,7 @@ async function submit() {
 <style>
 
 .login-view {
-    background-image: url('@/assets/app/login_border.webp');
-    background-size: contain;
-    max-width: 800px;
-    width: 100%;
-    height: auto;
+    
 }
 
 </style> 

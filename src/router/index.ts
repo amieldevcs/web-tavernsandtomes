@@ -44,7 +44,7 @@ const authRoutes: RouteRecordRaw[] = [
     path: '/forgot-password',
     name: 'forgot-password',
     component: () => import('@/views/auth/ForgotPasswordView.vue'),
-    meta: { guestOnly: true, layout: 'auth' },
+    meta: { guestOnly: true, layout: 'auth' },  
   },
   {
     // Not guestOnly: someone already logged in can still follow a reset email.
