@@ -13,31 +13,26 @@ const model = defineModel<string>({required: true})
 
 <template>
 
-<div class="mb-5">
-    <div class="group relative z-0 w-full">
+<div class="mb-5 w-full">
+    <div class="relative z-0 w-full group">
         <input 
-            :type="type ?? 'text'"
+            :type="type ?? 'text'" 
             :id="id"
             :name="id"
             v-model="model"
             :autocomplete="autocomplete"
-            :required="required"
-            placeholder=""
-            class=""
+            class="block w-full py-2.5 px-0 text-heading bg-transparent border-0 border-b-2 border-stone appearance-none focus:outline-none focus:ring-0 focus:border-gold peer text-white" 
             :class="error ? 'border-red' : 'border-stone'"
+            placeholder=""
+            :required="required"
         />
-
         <label 
-        for="id"
-        class="font-tavern text-red absolute top-3 -z-10 origin-[0] -translate-y-6 scale-75 transform font-bold duration-300 peer-placeholder-shown:translate-y-0 peer-placeholder-shown:scale-100 peer-focus:start-0 peer-focus:-translate-y-6 peer-focus:scale-75">
-            {{ label }}
+            :for="id"
+            class="absolute text-body font-tavern font-bold text-stone duration-300 transform -translate-y-6 scale-75 top-3 left-2 -z-10 origin-[0] peer-focus:start-0 peer-focus:text-gold peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto">
+                {{ label }}
         </label>
     </div>
     <p v-if="error" cclass="text-red mt-1 text-sm font-jim" role="alert">{{ error }}</p>
 </div>
 
 </template>
-
-<style scoped>
-
-</style>
