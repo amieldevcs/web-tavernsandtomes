@@ -1,3 +1,15 @@
+<script setup lang="ts">
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+
+const auth = useAuthStore()
+const router = useRouter()
+
+async function logout() {
+  await auth.logout()
+  await router.replace({ name: 'login' })
+}
+</script>
 <template>
   <div>
     <nav class="bg-leather/90 border-b border-timber fixed start-0 top-0 z-20 w-full border-b">
@@ -49,6 +61,10 @@
                 href="#"
                 class="md:text-cream block px-3 py-2 text-white md:p-0"
                 aria-current="page">Credits</a>
+            </li> 
+            <li v-if="auth.user" class="md:text-cream block px-3 py-2 text-white md:p-0">
+              <span class="mr-3 normal-case">{{ auth.user.name }}</span>
+              <button type="button" class="underline" @click="logout">Log out</button>
             </li>
           </ul>
         </div>

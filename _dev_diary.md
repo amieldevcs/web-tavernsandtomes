@@ -39,6 +39,8 @@ https://ph.pinterest.com/pin/1042442645003096996/
 https://ph.pinterest.com/pin/1091489659724757977/
 https://ph.pinterest.com/pin/803822233515616111/
 
+https://inspira-ui.com/docs/en/components/cards/floating-card
+
 Sidebar or Icon direction
 https://ph.pinterest.com/pin/823103269411276133/
 

@@ -15,7 +15,7 @@ import campaignImage from "@/assets/icons/lamp-gold.png";
 import CharacterSnapshot from '@/components/elements/CharacterSnapshot.vue';
 
 import {onMounted} from 'vue';
-import {api} from '@/lib/api';
+import api from '@/api/client';
 
 
 const campaignName = ref('Campaign Name');
