@@ -25,7 +25,7 @@ onMounted(async () => {
 
         const {data} = await api.get('/campaigns');
         campaignName.value = data?.data?.[0]?.campaign_name ?? 'Campaign Name';
-        memberCount.value = data?.data?.[0]?.member_count ?? 0;
+        memberCount.value = data?.data?.[0]?.members_count ?? 0;
 
         console.log(data);
 });
