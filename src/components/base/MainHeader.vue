@@ -44,7 +44,7 @@ async function logout() {
         </button>
         <div class="hidden w-full md:block md:w-auto" id="navbar-default">
           <ul class="uppercase mt-4 flex flex-col border p-4 font-medium md:mt-0 md:flex-row md:space-x-8 md:border-0 md:p-0 rtl:space-x-reverse">
-            <li>
+            <!-- <li>
               <a
                 href="#"
                 class="md:text-cream block px-3 py-2 text-white md:p-0"
@@ -61,7 +61,7 @@ async function logout() {
                 href="#"
                 class="md:text-cream block px-3 py-2 text-white md:p-0"
                 aria-current="page">Credits</a>
-            </li> 
+            </li>  -->
             <li v-if="auth.user" class="md:text-cream block px-3 py-2 text-white md:p-0">
               <span class="mr-3 normal-case">{{ auth.user.name }}</span>
               <button type="button" class="underline" @click="logout">Log out</button>
