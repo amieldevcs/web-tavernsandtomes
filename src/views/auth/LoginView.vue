@@ -15,6 +15,7 @@ const form = reactive({ email: '', password: '', remember: false })
 const loading = ref(false)
 const message = ref('')
 const errors = ref<FieldErrors>({})
+const hasErrors = ref(false)
 
 function safeRedirect(): string {
     const target = route.query.redirect
@@ -36,6 +37,7 @@ async function submit() {
         const parsed = parseApiError(e)
         message.value = parsed.message
         errors.value = parsed.fields
+        hasErrors.value = (Object.keys(errors.value).length > 0)
     } finally {
         loading.value = false
     }
@@ -49,10 +51,7 @@ async function submit() {
         <p v-if="route.query.reset" class="text-jade mb-4 text-sm">
             Password updated. Please sign in.
         </p>
-        <p v-if="message && !Object.keys(errors).length" class="text-red mb-4 text-sm">
-            {{ message }}
-        </p>            
-
+            
         <form @submit.prevent="submit" class="w-full">
             <TextField id="login-email" label="Email" type="email" autocomplete="email" v-model="form.email" :errors="errors.email?.[0]" required />
             <TextField id="login-password   " label="Password" type="password" autocomplete="current-password" v-model="form.password" :errors="errors.password?.[0]" required />
@@ -72,6 +71,10 @@ async function submit() {
                 class="bg-jade hover:bg-moss w-full rounded px-4 py-2 text-white disabled:opacity-60">
                 {{ loading ? 'Signing in…' : 'Sign in' }}
             </button>
+
+            <p v-if="message && hasErrors" class="text-red my-4 text-sm">
+                {{ message }}
+            </p>
 
         </form>
 
