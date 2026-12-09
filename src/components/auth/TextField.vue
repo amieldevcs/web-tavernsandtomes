@@ -22,7 +22,7 @@ const model = defineModel<string>({required: true})
             v-model="model"
             :autocomplete="autocomplete"
             class="block w-full py-2.5 px-0 text-heading bg-transparent border-0 border-b-2 border-stone appearance-none focus:outline-none focus:ring-0 focus:border-gold peer text-white" 
-            :class="error ? 'border-red' : 'border-stone'"
+            :class="errors ? 'border-red' : 'border-stone'"
             placeholder=""
             :required="required"
         />
