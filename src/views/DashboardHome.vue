@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
+import { RouterLink } from 'vue-router'
+
+import { useCampaignStore } from '@/stores/campaign.ts';
+import { formatDate } from "@/lib/format";
+
+const campaignStore = useCampaignStore();
+const campaign = computed(() => campaignStore.current);
 
 import Separator from '../components/elements/Separator.vue'
 import Panel from "../components/elements/Panel.vue";
@@ -15,10 +22,8 @@ import IconEvent from '~icons/material-symbols/Event';
 
 import dashboardImage from "@/assets/icons/sign-gold.png";
 
-let adventurer = ref('Adventurer');
-const campaignName = ref('Current Campaign')
-let playerCount = ref(5);
-const campaignBg = ref('@/assets/logos/tavernsandtomes-colored.png');
+const adventurer = ref('Adventurer');
+
 
 </script>
 <template>
@@ -31,7 +36,10 @@ const campaignBg = ref('@/assets/logos/tavernsandtomes-colored.png');
         <div class="w-[100%]">
             <Panel>
                 <div class="text-[24px] font-tavern text-almond flex"><IconSportsBar /> 
-                    <div class="ms-2">{{ campaignName }}</div>
+                    <div class="ms-2">{{  }}</div>
+                     <p class="font-jim text-[20px] max-w-[600px]">
+                        
+                    </p>
                 </div>
 
                 <Separator padding="px-2 py-1"/>
@@ -41,7 +49,7 @@ const campaignBg = ref('@/assets/logos/tavernsandtomes-colored.png');
                     <div class="flex flex-row mb-3 gap-5">
                         <div class="basis-2/3">
                             <!-- <img src="@/assets/app/img-placeholder.jpg" alt="Campaign Placeholder" class="rounded-lg size-36"> -->
-                            <h3 class="text-[28px] font-tavern">Test Campaign</h3>
+                            <h3 class="text-[28px] font-tavern">{{  }}</h3>
                             <p class="font-jim text-[20px] max-w-[600px]">
                                 Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
                             </p>
@@ -49,7 +57,7 @@ const campaignBg = ref('@/assets/logos/tavernsandtomes-colored.png');
                         <div class="basis-1/3">
                             <div class="flex items-center justify-between">
                                 <a href="#" class="flex flex-col items-center gap-2">
-                                    <span class="text-[25px] text-gold"><IconSupervisorAccount /></span>{{ playerCount }} Players
+                                    <span class="text-[25px] text-gold"><IconSupervisorAccount /></span>{{  }} Players
                                 </a>
 
                                 <a href="#" class="flex flex-col items-center gap-2">

@@ -43,5 +43,5 @@ async function start() {
 </script>
 
 <template>
-
+<!-- TODO: Template to start the campaign -->
 </template>

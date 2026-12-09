@@ -5,7 +5,7 @@ const props = withDefaults(defineProps<{
   rotation?: string
   padding?: string
 }>(), {
-  padding: 'px-3 py-5',
+  padding: 'py-5',
 })
 </script>
 

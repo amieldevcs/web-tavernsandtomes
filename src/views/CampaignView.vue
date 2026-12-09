@@ -1,6 +1,7 @@
 <script setup lang="ts">
 
 import { ref, type Component } from 'vue'
+import { RouterLink } from 'vue-router'
 import Panel from "../components/elements/Panel.vue";
 import PanelTitle from "@/components/elements/PanelTitle.vue";
 import Separator from '../components/elements/Separator.vue'
@@ -23,11 +24,11 @@ const memberCount = ref(0);
 
 onMounted(async () => {
 
-        const {data} = await api.get('/campaigns');
-        campaignName.value = data?.data?.[0]?.campaign_name ?? 'Campaign Name';
-        memberCount.value = data?.data?.[0]?.members_count ?? 0;
+    const {data} = await api.get('/campaigns');
+    campaignName.value = data?.data?.[0]?.campaign_name ?? 'Campaign Name';
+    memberCount.value = data?.data?.[0]?.members_count ?? 0;
 
-        console.log(data);
+    console.log(data);
 });
 
 
@@ -39,7 +40,7 @@ onMounted(async () => {
     <div class="mb-5">
         <Panel>
             <div class="flex flex-row flex-wrap">
-                <a href="/new-campaign" class="text-white bg-jade hover:bg-moss rounded box-border border-transparent focusring-4 px-4 py-2 flex gap-2 items-center">Start New Campaign</a>
+                <RouterLink to="/campaign/new" class="text-white bg-jade hover:bg-moss rounded box-border border-transparent focusring-4 px-4 py-2 flex gap-2 items-center">Start New Campaign</RouterLink>
             </div>
         </Panel>
     </div>

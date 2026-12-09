@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import api, { ensureCsrfCookie, rootUrl } from '@/api/client'
+import { useCampaignStore } from '@/stores/campaign'
 import type { LoginPayload, RegisterPayload, ResetPasswordPayload, User } from '@/types/auth'
 
 export const useAuthStore = defineStore('auth', () => {
@@ -48,6 +49,7 @@ export const useAuthStore = defineStore('auth', () => {
       await api.post(rootUrl('/logout'))
     } finally {
       user.value = null // even if the request failed, treat the UI as logged out
+      useCampaignStore().reset() // forget the previous user's campaigns
     }
   }
 
@@ -68,6 +70,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   function clearUser() {
     user.value = null
+    useCampaignStore().reset()
   }
 
   return {

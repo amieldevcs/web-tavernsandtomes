@@ -12,7 +12,7 @@ async function logout() {
 </script>
 <template>
   <div>
-    <nav class="bg-leather/90 border-b border-timber fixed start-0 top-0 z-20 w-full border-b">
+    <nav class="bg-leather/90 border-b border-timber fixed end-0 top-0 z-20 w-[85vw] border-b">
       <div class="mx-auto flex max-w-screen flex-wrap items-center justify-between px-5 py-4">
         <a href="/" class="flex items-center space-x-3 rtl:space-x-reverse">
           <span class="font-display md:text-gold self-center text-xl font-semibold whitespace-nowrap"></span>
@@ -21,7 +21,7 @@ async function logout() {
           data-collapse-toggle="navbar-default"
           type="button"
           class="text-body rounded-base hover:bg-neutral-secondary-soft hover:text-heading focus:ring-neutral-tertiary inline-flex h-10 w-10 items-center justify-center p-2 text-sm focus:ring-2 focus:outline-none md:hidden"
-          aria-controls="navbar-default"
+          aria-controls="navbar-default"  
           aria-expanded="false"
         >
           <span class="sr-only">Open main menu</span>

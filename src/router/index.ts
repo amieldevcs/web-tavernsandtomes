@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { useCampaignStore } from '@/stores/campaign'
 import CampaignView from '../views/CampaignView.vue'
 import DashboardHome from '../views/DashboardHome.vue'
 import NewCampaign from '../views/campaign/NewCampaignView.vue'
@@ -22,7 +23,7 @@ const appRoutes: RouteRecordRaw[] = [
   { path: '/game-sessions', name: 'game-sessions', component: DashboardHome },
   { path: '/character-sheets', name: 'character-sheets', component: DashboardHome },
   { path: '/spells', name: 'spells', component: DashboardHome },
-  { path: '/new-campaign', name: 'new-campaign', component: NewCampaign },
+  { path: '/campaign/new', name: 'campaign-new', component: NewCampaign },
   // Was `component: () => {}`, which renders nothing. Lazy-loads the real page.
   { path: '/about', name: 'about', component: () => import('../views/About.vue') },
 ].map((route) => ({ ...route, meta: { requiresAuth: true, requiresVerified: true } }))
@@ -71,6 +72,11 @@ const router = createRouter({
 router.beforeEach(async (to) => {
   const auth = useAuthStore()
   await auth.init() // first time: asks the API who we are; afterwards: instant
+
+  // Once we know who they are, also learn their current campaign (one small request, instant
+  // afterwards). The sidebar needs it to point its link, and awaiting it here means the link
+  // is right on first paint.
+  if (auth.isAuthenticated) await useCampaignStore().init()
 
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
     return { name: 'login', query: to.fullPath === '/' ? {} : { redirect: to.fullPath } }

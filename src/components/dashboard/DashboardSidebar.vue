@@ -4,8 +4,9 @@ import {
   faXmark,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import { useCampaignStore } from '@/stores/campaign.ts'
 import Separator from '../elements/Separator.vue'
 
 type SidebarLink = {
@@ -23,16 +24,23 @@ const sidebarIcons = import.meta.glob<string>('/src/assets/icons/*.png', {
   query: '?url',
 })
 
-const navigationSections: SidebarSection[] = [
+const campaignStore = useCampaignStore()
+// computed() so the links re-evaluate when the campaign store changes.
+// With no campaign yet, "Campaign" goes straight to the create form.
+const navigationSections = computed<SidebarSection[]>(() => [
   {
     title: 'Tavern',
     links: [
-      { label: 'Adventurer\'s Hall', to:'/', icon:'sign-gold'},
-      { label: 'Campaign', to: '/campaign', icon: 'lamp-gold'},
-      { label: 'Game Sessions', to: '/game-sessions', icon: 'ink-gold' }
+      { label: 'Adventurer\'s Hall', to: '/', icon: 'sign-gold' },
+      {
+        label: 'Campaign',
+        to: campaignStore.hasCampaign ? '/campaign' : '/campaign/new',
+        icon: 'lamp-gold',
+      },
+      { label: 'Game Sessions', to: '/game-sessions', icon: 'ink-gold' },
     ],
-  }
-]
+  },
+])
 </script>
 
 <template>
@@ -56,11 +64,11 @@ const navigationSections: SidebarSection[] = [
 
   <aside
     id="dashboard-sidebar"
-    class="fixed top-15 bottom-0 left-0 z-30 w-64 border-r border-timber bg-linear-to-b from-leather/90 to-leather/20 transition-transform duration-300 md:translate-x-0"
+    class="fixed top-0 bottom-0 left-0 z-30 w-[15vw] border-r border-timber bg-linear-to-b from-leather/90 to-leather/20 transition-transform duration-300 md:translate-x-0"
     :class="isOpen ? 'translate-x-0' : '-translate-x-full'"
     aria-label="Dashboard sidebar"
   >
-    <div class="m-3 bg-cedar/80 h-[93vh] rounded-lg">
+    <div class="m-3 bg-cedar/80 h-[98vh] rounded-lg">
       <div class="flex h-full flex-col overflow-y-auto px-2 py-5">
         <a href="/" class="flex items-center space-x-3 rtl:space-x-reverse flex-col mb-5">
           <img src="@/assets/logos/tavernsandtomes-colored.png" class="size-35 mx-auto block" alt="Taverns&Tomes Logo" />

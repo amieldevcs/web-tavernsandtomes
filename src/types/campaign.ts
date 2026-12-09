@@ -2,6 +2,7 @@
 export interface Campaign {
     campaign_id: string
     campaign_name: string
+    description: string | null
     ruleset: string
     created_by: number
     is_creator: boolean
@@ -27,6 +28,7 @@ export interface CampaignMember {
 // What POST /campaigns accepts. created_by is set by the server
 export interface CampaignPayload {
     campaign_name: string
+    description?: string | null
     ruleset?: string
 }
 
