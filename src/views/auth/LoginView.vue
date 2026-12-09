@@ -54,7 +54,7 @@ async function submit() {
             
         <form @submit.prevent="submit" class="w-full">
             <TextField id="login-email" label="Email" type="email" autocomplete="email" v-model="form.email" :errors="errors.email?.[0]" required />
-            <TextField id="login-password   " label="Password" type="password" autocomplete="current-password" v-model="form.password" :errors="errors.password?.[0]" required />
+            <TextField id="login-password" label="Password" type="password" autocomplete="current-password" v-model="form.password" :errors="errors.password?.[0]" required />
 
             <!-- <p class="w-full text-center">New Adventurer? <a href="/">Register Now</a></p> -->
 

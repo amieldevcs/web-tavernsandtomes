@@ -4,7 +4,7 @@ defineProps<{
     label: string
     type?: string
     autocomplete?: string
-    error?: string
+    errors?: string
     required?: boolean
 }>()
 
@@ -32,7 +32,7 @@ const model = defineModel<string>({required: true})
                 {{ label }}
         </label>
     </div>
-    <p v-if="error" cclass="text-red mt-1 text-sm font-jim" role="alert">{{ error }}</p>
+    <p v-if="error" class="text-red mt-1 text-sm font-jim" role="alert">{{ error }}</p>
 </div>
 
 </template>

@@ -33,11 +33,9 @@ async function submit() {
         })
 
         // The API already made this the current campaign, so show the campaign page
-        // await router.push({ name: 'campaign'})
+        await router.push({ name: 'campaign'})
 
-        console.log('test')
-
-        // return 
+        return 
     } catch (error) {
         const parsed = parseApiError(error)
         message.value = parsed.message
