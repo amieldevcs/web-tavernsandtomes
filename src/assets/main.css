@@ -69,6 +69,8 @@
   --font-playfair: "Playfair Display", serif;
 }
 
+
+
 @layer base {
   body {
     background-color: var(--color-charcoal);

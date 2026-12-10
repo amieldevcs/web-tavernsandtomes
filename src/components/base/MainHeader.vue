@@ -3,14 +3,9 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import CampaignSwitcher from '../campaign/CampaignSwitcher.vue'
 import Notifications from '../elements/Notifications.vue'
+import UserProfile from '../auth/UserProfile.vue';
 
-const auth = useAuthStore()
-const router = useRouter()
 
-async function logout() {
-  await auth.logout()
-  await router.replace({ name: 'login' })
-}
 </script>
 <template>
   <div>
@@ -22,7 +17,6 @@ async function logout() {
           <span class="font-display md:text-gold self-center text-xl font-semibold whitespace-nowrap"></span>
         </a> -->
         <button
-          data-collapse-toggle="navbar-default"
           type="button"
           class="text-body rounded-base hover:bg-neutral-secondary-soft hover:text-heading focus:ring-neutral-tertiary inline-flex h-10 w-10 items-center justify-center p-2 text-sm focus:ring-2 focus:outline-none md:hidden"
           aria-controls="navbar-default"  
@@ -66,20 +60,14 @@ async function logout() {
         <!-- end searchbar -->
 
         <!-- notifications start -->
-        <div class="notifications-container mx-3" id="notification-container">
+        <div class="notifications-container mx-2" id="notification-container">
           <Notifications />
         </div>
         <!-- end notifications -->
 
-        <div class="hidden w-full mx-3 md:block md:w-auto" id="navbar-default">
-          <ul class="uppercase mt-4 flex flex-col border p-4 font-medium md:mt-0 md:flex-row md:space-x-8 md:border-0 md:p-0 rtl:space-x-reverse">
-            <li v-if="auth.user" class="md:text-cream block px-3 py-2 text-white md:p-0">
-              <span class="mr-3 normal-case">{{ auth.user.name }}</span>
-              <button type="button" class="underline" @click="logout">Log out</button>
-            </li>
-          </ul>
+        <div class="user-profile-container" id="user-profile-container">
+          <UserProfile />
         </div>
-        <!-- end navbar-default -->
         
       </div>
       <!-- mx-auto -->

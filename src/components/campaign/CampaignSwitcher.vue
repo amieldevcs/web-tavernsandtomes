@@ -67,7 +67,7 @@ async function choose(campaignId: string) {
     <!-- End Campaign toggler -->
 
     <RouterLink v-else to="/campaign/new" class="text-cream underline">
-        Start a Campaign
+        Create a Campaign
     </RouterLink>
 
     <!-- Popup Switcher -->
