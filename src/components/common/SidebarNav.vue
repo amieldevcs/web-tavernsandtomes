@@ -1,0 +1,139 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useRoute, RouterLink } from 'vue-router'
+
+const route = useRoute();
+const isOpen = ref(false)
+defineProps<{
+    label: string
+    to?: string
+    icon?: string
+    sidebarIcon?: string
+    color?: string
+}>();
+</script>
+
+<template>
+    <component
+        :is="to ? RouterLink : 'a'"
+        v-bind="to ? { to: to } : { href: '#' }"
+        class="
+            flex items-center 
+            rounded 
+            px-3 py-2.5 my-3
+            link-arcane bg-transparent overflow-hidden
+            hover:bg-leather"
+        :class="[`arcane-${color}`, (route.path === to) ? 'is-active' : '']"
+        :aria-disabled="to ? undefined : 'true'"
+        :title="to ? undefined : `${label} is coming soon`"
+        @click="isOpen = false"
+    >
+        <span v-if="icon" class="nav-icon shrink-0">
+            <img
+                :src="sidebarIcon"
+                alt=""
+                class="h-7 w-7 object-contain"
+                aria-hidden="true"
+            />
+        </span>
+
+        <span class="ms-5 text-light" :class="to ? 'text-light' : 'text-stone/60'">
+            {{ label }}
+        </span>
+    </component>
+</template>
+<style>
+
+.link-arcane {
+    transition: all 0.3s;
+    border: 1px solid transparent;
+    box-sizing: border-box;
+}
+
+.link-arcane span {
+
+}
+
+/* hover states */
+.link-arcane:hover {
+
+}
+.link-arcane:hover span {
+    text-shadow:
+        0 0 2px var(--arcane-color),
+        0 0 5px var(--arcane-color),
+        0 0 15px var(--arcane-color);
+}
+
+/* active state */
+.link-arcane.is-active {
+    background-color: var(--color-leather);
+} 
+
+.link-arcane.is-active span {
+    text-shadow:
+        0 0 10px var(--arcane-color),
+        0 0 15px var(--arcane-color),
+        0 0 35px var(--arcane-color),
+        0 0 55px var(--arcane-color);
+}
+
+/* icon */
+
+/* Icon wrapper */
+.nav-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    isolation: isolate;
+}
+
+/* Gold diamond */
+.nav-icon::before {
+    content: '';
+    position: absolute;
+    width: 25px;
+    height: 25px;
+    border: 1px solid var(--color-dark-gold);
+    /* border-radius: 2px; */
+    background: rgba(200, 155, 53, 0.08);
+    transform: rotate(45deg);
+    z-index: -1;
+    transition: all 0.3s ease;
+}
+
+.nav-icon::after {
+    content: '';
+    position: absolute;
+    width: 35px;
+    height: 35px;
+    border: 1px solid var(--color-dark-gold);
+    border-radius: 2px;
+    background: rgba(81, 216, 254, 0.12);
+    transform: rotate(45deg);
+    z-index: -1;
+    transition: all 0.3s ease;
+}
+
+/* Existing icon */
+.nav-icon img {
+    position: relative;
+    z-index: 1;
+}
+
+/* Magical hover */
+.link-arcane:hover .nav-icon::after,
+.link-arcane.is-active .nav-icon::after {
+    border-color: var(--arcane-color);
+    animation: neon-pulse-large 1s ease-in-out infinite alternate;
+
+    /* box-shadow:
+        0 0 3px var(--arcane-color),
+        0 0 5px var(--arcane-color),
+        0 0 20px var(--arcane-color),
+        0 0 35px rgba(var(--arcane-rgb), 0.5); */
+}
+</style>

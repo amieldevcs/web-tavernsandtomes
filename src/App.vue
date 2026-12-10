@@ -16,7 +16,7 @@ const route = useRoute()
   <div v-else class="min-h-screen pt-16">
     <DashboardSidebar />
     <MainHeader />
-    <main class="px-4 pt-20 pb-8 md:ml-64 md:px-8 md:pt-8">
+    <main class="px-4 pt-20 pb-8 md:ml-70 md:px-8 md:pt-8">
 
       <RouterView />
       <StatusBar />

@@ -5,15 +5,16 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { computed, ref } from 'vue'
-import { RouterLink } from 'vue-router'
 import { useCampaignStore } from '@/stores/campaign.ts'
 import Separator from '../elements/Separator.vue'
 import { useAuthStore } from '@/stores/auth.ts'
+import SidebarNav from '../common/SidebarNav.vue'
 
 type SidebarLink = {
   label: string
   to?: string
   icon?: string
+  color: string
 }
 
 type SidebarSection = { title: string; links: SidebarLink[] }
@@ -34,14 +35,15 @@ const navigationSections = computed<SidebarSection[]>(() => [
   {
     title: 'Tavern',
     links: [
-      { label: 'Adventurer\'s Hall', to: '/', icon: 'sign-gold' },
+      { label: 'Adventurer\'s Hall', to: '/', icon: 'sign-gold', color: 'purple' },
       {
         label: 'Campaign',
         to: campaignStore.hasCampaign ? '/campaign' : '/campaign/new',
         icon: 'lamp-gold',
+        color: 'blue'
       },
-      { label: 'Game Sessions', to: '/game-sessions', icon: 'ink-gold' },
-      { label: 'Characters', icon: 'd20-gold' }
+      { label: 'Game Sessions', to: '/game-sessions', icon: 'ink-gold', color: 'orange' },
+      { label: 'Characters', icon: 'd20-gold', color: 'green' }
     ],
   },
 ])
@@ -68,7 +70,7 @@ const navigationSections = computed<SidebarSection[]>(() => [
 
   <aside
     id="dashboard-sidebar"
-    class="fixed top-0 bottom-0 left-0 z-30 w-[15vw] border-r border-gold bg-element-base transition-transform duration-300 md:translate-x-0"
+    class="fixed top-0 bottom-0 left-0 z-30 w-[17vw] border-r border-gold bg-element-base transition-transform duration-300 md:translate-x-0"
     :class="isOpen ? 'translate-x-0' : '-translate-x-full'"
     aria-label="Dashboard sidebar"
   >
@@ -77,37 +79,23 @@ const navigationSections = computed<SidebarSection[]>(() => [
         <a href="/" class="flex items-center space-x-3 rtl:space-x-reverse flex-col mb-5">
           <img src="@/assets/logos/tavernsandtomes-colored.png" class="size-35 mx-auto block" alt="Taverns&Tomes Logo" />
           <div class="block mt-[-10px]">
-            <span class="font-tavern md:text-gold self-center text-[25px] font-semibold whitespace-nowrap">Taverns&Tomes</span>
+            <span class="font-tavern md:text-cream self-center text-[25px] font-semibold whitespace-nowrap">Taverns<span class="font-playfair text-gold">&</span>Tomes</span>
           </div>
         </a>
 
         <section v-for="section in navigationSections" :key="section.title" class="mb-8">
 
-        <Separator />
+        <Separator class="mx-auto"/>
+
+        <h3 class="uppercase text-almond ms-3 font-bold text-[13px]">{{ section.title }}</h3>
 
         <ul class="space-y-2 font-medium">
           <li v-for="item in section.links" :key="item.label">
-            <component
-              :is="item.to ? RouterLink : 'a'"
-              v-bind="item.to ? { to: item.to } : { href: '#' }"
-              class="flex items-center rounded-lg px-3 py-2.5"
-              :aria-disabled="item.to ? undefined : 'true'"
-              :title="item.to ? undefined : `${item.label} is coming soon`"
-              @click="isOpen = false"
-            >
-              <img
-                v-if="item.icon"
-                :src="sidebarIcons[`/src/assets/icons/${item.icon}.png`]"
-                alt=""
-                class="h-8 w-8 shrink-0 object-contain"
-                aria-hidden="true"
-              />
-              <span class="ms-3 text-light" :class="item.to ? 'text-light' : 'text-stone/60' ">{{ item.label }}</span>
-            </component>
+            <SidebarNav :label="item.label" :to="item.to" :icon="item.icon" :color="item.color" :sidebarIcon="sidebarIcons[`/src/assets/icons/${item.icon}.png`]" />
           </li>
         </ul>
 
-        <Separator />
+        <Separator class="mx-auto"/>
 
         
         

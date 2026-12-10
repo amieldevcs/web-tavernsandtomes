@@ -4,6 +4,7 @@
 import Separator from '@/components/elements/Separator.vue'
 
 import {defineProps} from "vue";
+import Buttons from '../common/Buttons.vue';
 
 defineOptions({ name: 'PanelTitle' });
 
@@ -27,12 +28,16 @@ const props = withDefaults(defineProps<{
         <div aria-hidden="true" class="pointer-events-none absolute inset-2.5 rounded-xl border border-[#d0a37045]"></div>
 
         <div class="w-full px-7 py-9 sm:px-11 lg:px-12">
-        <div class="flex flex-row flex-wrap">
+            <div class="flex flex-row flex-wrap">
                 <div class="basis-2/3">
                     <small class="text-lg font-tavern uppercase text-yellow">{{ props.subTitle }}</small>
                     <h1 class="text-[35px] font-tavern text-cream font-bold">{{ props.title }}</h1>
 
                     <Separator />
+
+                    <Buttons color="red">
+                        <span>Start a Campaign</span>
+                    </Buttons>
                 </div>
                 <!-- end basis -->
 
@@ -44,6 +49,7 @@ const props = withDefaults(defineProps<{
         <!-- end flex -->
         </div>
         <!-- end w-full -->
+
     </section>
 
 </template>

@@ -1,6 +1,7 @@
 Might be good for session logs UI or general UI for lists
 https://ph.pinterest.com/pin/628392954304660363/
-
+Session Start screen
+https://ph.pinterest.com/pin/874190977691550849/
 
 
 Current Items inspired UI
@@ -24,14 +25,8 @@ https://ph.pinterest.com/pin/481533385168039162/
 
 
 general UI
-https://ph.pinterest.com/pin/1120481582323298456/
-https://ph.pinterest.com/pin/30328997482497738/ - hover?
-
-
-
-Session Start screen
-https://ph.pinterest.com/pin/874190977691550849/
-
+https://ph.pinterest.com/pin/30328997482497738/ - hover? done
+https://ph.pinterest.com/pin/1125125919706480218/
 
 
 Card UI samples
@@ -64,22 +59,22 @@ https://ph.pinterest.com/pin/337840409567608525/
 
 
 
-\[] review D\&D games
-\[] Damage type colors maybe?
-\[] logo for rituals
+[] review D&D games
+[] Damage type colors maybe?
+[] logo for rituals
 
 
 
 Damage Types:
-\[] Acid - green
-\[] Cold - light blue
-\[] Fire - red
-\[] Force - dark blue
-\[] Lightning - yellow
-\[] necrotic - black
-\[] non-magical - gray
-\[] poison - violet
-\[] psychic - purple
-\[] radiant - orange
-\[] thunder - red violet
+[] Acid - green
+[] Cold - light blue
+[] Fire - red
+[] Force - dark blue
+[] Lightning - yellow
+[] necrotic - black
+[] non-magical - gray
+[] poison - violet
+[] psychic - purple
+[] radiant - orange
+[] thunder - red violet
 

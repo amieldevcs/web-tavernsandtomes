@@ -1,12 +1,9 @@
 <script setup lang="ts">
 defineOptions({ name: 'UiSeparator' })
 
-const props = withDefaults(defineProps<{
-  rotation?: string
-  padding?: string
-}>(), {
-  padding: 'py-5',
-})
+const props = defineProps<{
+  class?: string
+}>()
 </script>
 
 <template>
@@ -14,8 +11,8 @@ const props = withDefaults(defineProps<{
     <img
       src="@/assets/app/divider-2.png"
       alt=""
-      class="w-[220px]"
-      :class="[props.rotation, props.padding]"
+      class="w-[220px] py-5"
+      :class="[props.class]"
     />
   </div>
 </template>
