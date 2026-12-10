@@ -1,6 +1,6 @@
 <script setup lang="ts">
 
-import Panel from "@/components/elements/Panel.vue";
+// import Panel from "@/components/elements/Panel.vue";
 import Separator from '@/components/elements/Separator.vue'
 
 import {defineProps} from "vue";
@@ -20,23 +20,32 @@ const props = withDefaults(defineProps<{
 </script>
 
 <template>
-<Panel>
-    <div class="flex flex-row flex-wrap">
-        <div class="basis-2/3">
-            <small class="text-lg font-tavern uppercase text-gold">{{ props.subTitle }}</small>
-            <h1 class="text-[35px] font-tavern text-almond font-bold">{{ props.title }}</h1>
 
-            <Separator />
-        </div>
-        <!-- end basis -->
+    <section aria-label="Welcome" class="relative isolate flex min-h-[310px] items-center overflow-hidden rounded-2xl border border-timber bg-dark-brown shadow-[0_12px_32px_#09060463]">
+        <img src="@/assets/app/background.jpg" alt="" class="absolute inset-0 -z-20 size-full object-cover object-[62%_49%]">
+        <div aria-hidden="true" class="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#110d0cf5_0%,#170f0be8_25%,#1b110cc2_46%,#1d130c25_78%),linear-gradient(0deg,#140d0cbb,transparent_58%)]"></div>
+        <div aria-hidden="true" class="pointer-events-none absolute inset-2.5 rounded-xl border border-[#d0a37045]"></div>
 
-        <div v-if="props.imgSrc" class="basis-1/3 items-end flex justify-end items-start">
-            <img :src="props.imgSrc" :alt="props.title" class="rounded-full border-3 border-gold w-[150px] p-3 you-got-the-glow">
+        <div class="w-full px-7 py-9 sm:px-11 lg:px-12">
+        <div class="flex flex-row flex-wrap">
+                <div class="basis-2/3">
+                    <small class="text-lg font-tavern uppercase text-yellow">{{ props.subTitle }}</small>
+                    <h1 class="text-[35px] font-tavern text-cream font-bold">{{ props.title }}</h1>
+
+                    <Separator />
+                </div>
+                <!-- end basis -->
+
+                <div v-if="props.imgSrc" class="basis-1/3 items-end flex justify-end items-start">
+                    <img :src="props.imgSrc" :alt="props.title" class="rounded-full border-3 border-gold w-[150px] p-3 you-got-the-glow">
+                </div>
+                <!-- end basis -->
+            </div>
+        <!-- end flex -->
         </div>
-        <!-- end basis -->
-    </div>
-    <!-- end flex -->
-</Panel>
+        <!-- end w-full -->
+    </section>
+
 </template>
 
 <style scoped>

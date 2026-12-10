@@ -27,11 +27,12 @@ const route = useRoute()
 
 <style>
 body {
-  background: url('@/assets/app/background.jpg');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  min-height: 100vh;
+  /* background: url('@/assets/app/background.jpg'); */
+  /* background-size: cover; */
+  /* background-position: center; */
+  /* background-repeat: no-repeat; */
+  /* min-height: 100vh; */
+  background-color: var(--color-app-base);
   margin: 0;
 }
 

@@ -12,11 +12,13 @@ async function logout() {
 </script>
 <template>
   <div>
-    <nav class="bg-leather/90 border-b border-timber fixed end-0 top-0 z-20 w-[85vw] border-b">
+    <nav class="bg-element-base/98 border-b border-gold fixed end-0 top-0 z-20 w-[85vw] border-b">
+      
       <div class="mx-auto flex max-w-screen flex-wrap items-center justify-between px-5 py-4">
-        <a href="/" class="flex items-center space-x-3 rtl:space-x-reverse">
+        
+        <!-- <a href="/" class="flex items-center space-x-3 rtl:space-x-reverse">
           <span class="font-display md:text-gold self-center text-xl font-semibold whitespace-nowrap"></span>
-        </a>
+        </a> -->
         <button
           data-collapse-toggle="navbar-default"
           type="button"
@@ -42,33 +44,30 @@ async function logout() {
             />
           </svg>
         </button>
+
+        <div class="campaign-switcher-container">
+          
+        </div>
+
+
+        <div class="search-bar relative order-last w-full sm:order-0 sm:ml-auto sm:2-[240px] lg:w-[285px]" id="search-bar">
+          <label for=""></label>
+          <input type="text" />
+        </div>
+
         <div class="hidden w-full md:block md:w-auto" id="navbar-default">
           <ul class="uppercase mt-4 flex flex-col border p-4 font-medium md:mt-0 md:flex-row md:space-x-8 md:border-0 md:p-0 rtl:space-x-reverse">
-            <!-- <li>
-              <a
-                href="#"
-                class="md:text-cream block px-3 py-2 text-white md:p-0"
-                aria-current="page">Home</a>
-            </li>
-            <li>
-              <a
-                href="#"
-                class="md:text-cream block px-3 py-2 text-white md:p-0"
-                aria-current="page">About</a>
-            </li>
-            <li>
-              <a
-                href="#"
-                class="md:text-cream block px-3 py-2 text-white md:p-0"
-                aria-current="page">Credits</a>
-            </li>  -->
             <li v-if="auth.user" class="md:text-cream block px-3 py-2 text-white md:p-0">
               <span class="mr-3 normal-case">{{ auth.user.name }}</span>
               <button type="button" class="underline" @click="logout">Log out</button>
             </li>
           </ul>
         </div>
+        <!-- end navbar-default -->
+        
       </div>
+      <!-- mx-auto -->
+
     </nav>
   </div>
 </template>

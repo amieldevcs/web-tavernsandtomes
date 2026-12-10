@@ -8,6 +8,7 @@ import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useCampaignStore } from '@/stores/campaign.ts'
 import Separator from '../elements/Separator.vue'
+import { useAuthStore } from '@/stores/auth.ts'
 
 type SidebarLink = {
   label: string
@@ -24,7 +25,9 @@ const sidebarIcons = import.meta.glob<string>('/src/assets/icons/*.png', {
   query: '?url',
 })
 
+const auth = useAuthStore()
 const campaignStore = useCampaignStore()
+
 // computed() so the links re-evaluate when the campaign store changes.
 // With no campaign yet, "Campaign" goes straight to the create form.
 const navigationSections = computed<SidebarSection[]>(() => [
@@ -38,6 +41,7 @@ const navigationSections = computed<SidebarSection[]>(() => [
         icon: 'lamp-gold',
       },
       { label: 'Game Sessions', to: '/game-sessions', icon: 'ink-gold' },
+      { label: 'Characters', icon: 'd20-gold' }
     ],
   },
 ])
@@ -64,11 +68,11 @@ const navigationSections = computed<SidebarSection[]>(() => [
 
   <aside
     id="dashboard-sidebar"
-    class="fixed top-0 bottom-0 left-0 z-30 w-[15vw] border-r border-timber bg-linear-to-b from-leather/90 to-leather/20 transition-transform duration-300 md:translate-x-0"
+    class="fixed top-0 bottom-0 left-0 z-30 w-[15vw] border-r border-gold bg-element-base transition-transform duration-300 md:translate-x-0"
     :class="isOpen ? 'translate-x-0' : '-translate-x-full'"
     aria-label="Dashboard sidebar"
   >
-    <div class="m-3 bg-cedar/80 h-[98vh] rounded-lg">
+    <div class="m-3 bg-leather/80 h-[98vh] rounded-lg">
       <div class="flex h-full flex-col overflow-y-auto px-2 py-5">
         <a href="/" class="flex items-center space-x-3 rtl:space-x-reverse flex-col mb-5">
           <img src="@/assets/logos/tavernsandtomes-colored.png" class="size-35 mx-auto block" alt="Taverns&Tomes Logo" />
@@ -98,12 +102,29 @@ const navigationSections = computed<SidebarSection[]>(() => [
                 class="h-8 w-8 shrink-0 object-contain"
                 aria-hidden="true"
               />
-              <span class="ms-3 text-gold">{{ item.label }}</span>
+              <span class="ms-3 text-light">{{ item.label }}</span>
             </component>
           </li>
         </ul>
+
+        <Separator />
+
+        
         
       </section>
+
+      <div v-if="auth.user" class="mt-auto">
+          <p class="mb-2 px-2 text-xs font-bold tracking-[.21em] text-muted uppercase">Seated as</p>
+          <button type="button" class="bg-parchment parchment-sheet rounded-xl border border-paper-edge flex min-h-[62px] w-full items-center gap-2.5 p-2.5 text-left"">
+            <span class="grid size-8 shrink-0 place-items-center rounded-full border border-[#ab7845] bg-[radial-gradient(circle_at_30%_20%,#805235,#352119)] font-playfair text-sm font-bold text-[#ffe0ab]">
+              AM
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate text-sm font-semibold">{{ auth.user.name }}</span>
+              <span class="block text-sm text-paper-muted">Player</span>
+            </span>
+          </button>
+        </div>
 
       </div>
       <!-- end flex -->
