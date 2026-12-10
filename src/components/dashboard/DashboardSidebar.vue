@@ -90,7 +90,7 @@ const navigationSections = computed<SidebarSection[]>(() => [
             <component
               :is="item.to ? RouterLink : 'a'"
               v-bind="item.to ? { to: item.to } : { href: '#' }"
-              class="text-light flex items-center rounded-lg px-3 py-2.5"
+              class="flex items-center rounded-lg px-3 py-2.5"
               :aria-disabled="item.to ? undefined : 'true'"
               :title="item.to ? undefined : `${item.label} is coming soon`"
               @click="isOpen = false"
@@ -102,7 +102,7 @@ const navigationSections = computed<SidebarSection[]>(() => [
                 class="h-8 w-8 shrink-0 object-contain"
                 aria-hidden="true"
               />
-              <span class="ms-3 text-light">{{ item.label }}</span>
+              <span class="ms-3 text-light" :class="item.to ? 'text-light' : 'text-stone/60' ">{{ item.label }}</span>
             </component>
           </li>
         </ul>

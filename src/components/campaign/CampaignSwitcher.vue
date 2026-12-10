@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeMount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useCampaignStore } from '@/stores/campaign'
 
@@ -7,30 +7,113 @@ import IconExpandMore from '~icons/material-symbols/ExpandMore'
 import IconCheck from '~icons/material-symbols/Check'
 import IconAdd from '~icons/material-symbols/Add'
 
-const store = useCampaignStore;
+import { faTent } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+
+const store = useCampaignStore();
 
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)
 const errorMessage = ref('')
 
+// The list is only downloaded the first time the dropdown is opened.
 async function toggle() {
   open.value = !open.value
   if (open.value) await store.loadCampaigns()
 }
 
-async function choose( campaignId: string ) {
-    errorMessage.value = ''
-    try {
-        await store.setCurrent(campaignId)
-        open.value = false
-    } catch {
-        errorMessage.value = 'Could not switch campaign. Please try again'
-    }
+async function choose(campaignId: string) {
+  errorMessage.value = ''
+  try {
+    await store.setCurrent(campaignId)
+    open.value = false
+  } catch {
+    errorMessage.value = 'Could not switch campaign. Please try again.'
+  }
 }
+
 
 
 </script>
 
 <template>
-<!-- TODO: Create template switcher -->
+    <button
+        v-if="store.hasCampaign"
+        class="button border border-timber px-2 py-1" 
+        id="campaign-switcher"
+        @click="toggle"
+        aria-haspopup="listbox"
+        :aria-expanded="open"
+        >
+        
+        <div class="text-stone">
+            <FontAwesomeIcon :icon="faTent" class=""/>
+            Current Campaign
+        </div>
+        <div id="current-campaign-button">
+        <div class="flex">
+            <div class="basis-1/3">
+                <img src="" alt="">
+            </div>
+            <div class="basis-2/3">
+                <span>{{  }}</span>
+            </div>
+            <!-- end basis -->
+        </div>
+        <!-- end flex -->
+        </div>
+        <!-- end current campaign -->
+    </button>
+    <!-- End Campaign toggler -->
+
+    <RouterLink v-else to="/campaign/new" class="text-cream underline">
+        Start a Campaign
+    </RouterLink>
+
+    <!-- Popup Switcher -->
+    <div
+      v-if="open"
+      class="absolute right-0 z-50 mt-3 w-64 rounded-lg border border-timber bg-cream text-leather shadow-lg"
+    >
+      <p v-if="store.loadingList" class="px-4 py-3 text-sm">Loading campaigns…</p>
+
+      <div v-else-if="store.listError" class="px-4 py-3 text-sm">
+        Could not load your campaigns.
+        <button type="button" class="underline" @click="store.loadCampaigns(true)">Retry</button>
+      </div>
+
+      <ul v-else role="listbox" aria-label="Switch campaign" class="max-h-72 overflow-y-auto py-1">
+        <li v-for="campaign in store.campaigns" :key="campaign.campaign_id" role="presentation">
+          <button
+            type="button"
+            role="option"
+            :aria-selected="campaign.is_current"
+            :disabled="store.switching"
+            class="flex w-full items-center justify-between gap-2 px-4 py-2 text-left hover:bg-parchment disabled:opacity-60"
+            @click="choose(campaign.campaign_id)"
+          >
+            <span class="truncate" :class="{ 'font-bold': campaign.is_current }">
+              {{ campaign.campaign_name }}
+            </span>
+            <IconCheck v-if="campaign.is_current" class="shrink-0 text-jade" aria-hidden="true" />
+          </button>
+        </li>
+      </ul>
+
+      <p v-if="errorMessage" class="px-4 pb-2 text-sm text-red">{{ errorMessage }}</p>
+
+      <div class="flex flex-col border-t border-timber/40 py-1 text-sm">
+        <RouterLink to="/campaign" class="px-4 py-2 hover:bg-parchment" @click="open = false">
+          Manage campaigns
+        </RouterLink>
+        <RouterLink
+          to="/new-campaign"
+          class="flex items-center gap-1 px-4 py-2 hover:bg-parchment"
+          @click="open = false"
+        >
+          <IconAdd aria-hidden="true" /> New campaign
+        </RouterLink>
+      </div>
+    </div>
+
 </template>
