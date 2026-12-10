@@ -65,7 +65,7 @@ const adventurer = ref('Adventurer');
                                 </a>
 
                                 <a href="#" class="flex flex-col items-center gap-2">
-                                    <span class="text-[25px] text-moss"><IconEvent /></span>Last: Nov 29, 2026
+                                    <span class="text-[25px] text-cyan"><IconEvent /></span>Last: Nov 29, 2026
                                 </a>
 
                             </div>

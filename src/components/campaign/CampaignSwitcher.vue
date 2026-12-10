@@ -95,7 +95,7 @@ async function choose(campaignId: string) {
             <span class="truncate" :class="{ 'font-bold': campaign.is_current }">
               {{ campaign.campaign_name }}
             </span>
-            <IconCheck v-if="campaign.is_current" class="shrink-0 text-jade" aria-hidden="true" />
+            <IconCheck v-if="campaign.is_current" class="shrink-0 text-blue" aria-hidden="true" />
           </button>
         </li>
       </ul>

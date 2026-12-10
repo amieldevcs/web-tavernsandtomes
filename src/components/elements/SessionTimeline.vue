@@ -16,7 +16,7 @@ const gameSessions = ref({});
                 <p class="mb-4 text-base font-normal text-body">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam</p>
             </li>
             <li class="mb-10 ms-4">
-                <div class="absolute w-3 h-3 bg-jade rounded-full mt-1.5 -start-1.5 border border-jade"></div>
+                <div class="absolute w-3 h-3 bg-blue rounded-full mt-1.5 -start-1.5 border border-blue"></div>
                 <time class="text-sm font-normal leading-none text-body">October 2026</time>
                 <h3 class="text-lg font-semibold font-tavern text-heading my-2">Duis aute irure dolor in reprehenderit</h3>
                 <p class="text-base font-normal text-body">Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum."</p>

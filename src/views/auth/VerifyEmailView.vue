@@ -44,11 +44,11 @@ watch(() => auth.isVerified, (verified) => {
                 We sent a verification link to <strong>{{ auth.user?.email }}</strong>.
                 Click it to unlock the tavern.
             </p>
-            <p v-if="sent" class="text-jade mb-4 text-sm">A new link is on its way.</p>
+            <p v-if="sent" class="text-blue mb-4 text-sm">A new link is on its way.</p>
             <p v-if="error" class="text-red mb-4 text-sm" role="alert">{{ error }}</p>
 
             <button type="button" @click="resend"
-                class="bg-jade hover:bg-moss w-full rounded px-4 py-2 text-white">
+                class="bg-blue hover:bg-cyan w-full rounded px-4 py-2 text-white">
                     Resend verification email
             </button>
 

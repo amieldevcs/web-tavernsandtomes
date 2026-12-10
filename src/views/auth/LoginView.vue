@@ -48,15 +48,13 @@ async function submit() {
 
 <div class="login-view min-h-screen p-7 flex justify-end items-center w-full" id="login-view">
     <AuthCard title="Begin Your Adventure">
-        <p v-if="route.query.reset" class="text-jade mb-4 text-sm">
+        <p v-if="route.query.reset" class="text-blue mb-4 text-sm">
             Password updated. Please sign in.
         </p>
             
         <form @submit.prevent="submit" class="w-full">
             <TextField id="login-email" label="Email" type="email" autocomplete="email" v-model="form.email" :errors="errors.email?.[0]" required />
             <TextField id="login-password" label="Password" type="password" autocomplete="current-password" v-model="form.password" :errors="errors.password?.[0]" required />
-
-            <!-- <p class="w-full text-center">New Adventurer? <a href="/">Register Now</a></p> -->
 
             <div class="mb-6 flex items-center justify-between text-sm">
                 <label class="flex items-center gap-2">
@@ -68,7 +66,7 @@ async function submit() {
             </div>
 
             <button type="submit" :disabled="loading"
-                class="bg-jade hover:bg-moss w-full rounded px-4 py-2 text-white disabled:opacity-60">
+                class="bg-blue hover:bg-cyan w-full rounded px-4 py-2 text-white disabled:opacity-60 cursor-pointer">
                 {{ loading ? 'Signing in…' : 'Sign in' }}
             </button>
 

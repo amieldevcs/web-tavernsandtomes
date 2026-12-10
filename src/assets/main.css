@@ -15,12 +15,12 @@
   
 
   /* Browns */
-  --color-cedar: #6C4830;
+  --color-cedar: #6C4830; /* brownish */
   --color-brown: var(--color-cedar);
 
-  --color-timber: #A8713B;
-  --color-almond: #6A553A;
-  --color-leather: #3E2719;
+  --color-timber: #A8713B; /* light brown */
+  --color-almond: #6A553A; /* dirty brown */
+  --color-leather: #3E2719; /* dark brown */
 
   
   --color-dark-brown: #1E1712;

@@ -40,7 +40,7 @@ onMounted(async () => {
     <div class="mb-5">
         <Panel>
             <div class="flex flex-row flex-wrap">
-                <RouterLink to="/campaign/new" class="text-white bg-jade hover:bg-moss rounded box-border border-transparent focusring-4 px-4 py-2 flex gap-2 items-center">Start New Campaign</RouterLink>
+                <RouterLink to="/campaign/new" class="text-white bg-blue hover:bg-cyan rounded box-border border-transparent focusring-4 px-4 py-2 flex gap-2 items-center">Start New Campaign</RouterLink>
             </div>
         </Panel>
     </div>

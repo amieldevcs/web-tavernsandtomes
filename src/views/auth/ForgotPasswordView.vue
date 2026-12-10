@@ -32,13 +32,13 @@ async function submit() {
 
     <div class="forgot-password-view min-h-screen p-7 flex justify-end items-center w-full" id="forgot-password-view">
         <AuthCard title="Lost Your Key">
-            <p v-if="status" class="text-jade mb-4 text-sm">{{ status }}</p>
+            <p v-if="status" class="text-blue mb-4 text-sm">{{ status }}</p>
 
             <form @submit.prevent="submit">
                 <TextField id="email" label="Email" type="email" autocomplete="email"
                     v-model="email" :error="errors.email?.[0]" required />
                 <button type="submit" :disabled="loading"
-                    class="bg-jade hover:bg-moss w-full rounded px-4 py-2 text-white disabled:opacity-60">
+                    class="bg-blue hover:bg-cyan w-full rounded px-4 py-2 text-white disabled:opacity-60">
                     {{ loading ? 'Sending…' : 'Email me a reset link' }}
                 </button>
             </form>

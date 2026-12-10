@@ -34,10 +34,6 @@ const props = withDefaults(defineProps<{
                     <h1 class="text-[35px] font-tavern text-cream font-bold">{{ props.title }}</h1>
 
                     <Separator />
-
-                    <Buttons color="red">
-                        <span>Start a Campaign</span>
-                    </Buttons>
                 </div>
                 <!-- end basis -->
 
