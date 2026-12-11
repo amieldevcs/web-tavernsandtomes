@@ -41,7 +41,7 @@ import UserProfile from '../auth/UserProfile.vue';
           </svg>
         </button>
 
-        <div class="campaign-switcher-container mx-3" id="campaign-switcher-container">
+        <div class="campaign-switcher-container block" id="campaign-switcher-container">
           <CampaignSwitcher />
         </div>
 

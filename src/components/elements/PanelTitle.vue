@@ -6,16 +6,25 @@ import Separator from '@/components/elements/Separator.vue'
 import {defineProps} from "vue";
 import Buttons from '../common/Buttons.vue';
 
+type panelButtons = {
+    text: string
+    to?: string
+    color: string
+    icon?: string      
+}
+
 defineOptions({ name: 'PanelTitle' });
 
 
 const props = withDefaults(defineProps<{
     imgSrc?: string,
     title: string,
-    subTitle?: string
+    subTitle?: string,
+    buttons?: panelButtons[]
 }>(), {
     title: 'Panel Title',
 })
+
 
 
 </script>

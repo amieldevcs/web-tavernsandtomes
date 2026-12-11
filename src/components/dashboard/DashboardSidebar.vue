@@ -76,15 +76,16 @@ const navigationSections = computed<SidebarSection[]>(() => [
   >
     <div class="m-3 bg-leather/80 h-[98vh] rounded-lg">
       <div class="flex h-full flex-col overflow-y-auto px-2 py-5">
-        <a href="/" class="flex items-center rtl:space-x-reverse flex-row flex-wrap items-center">
-          <div class="basis-1/3">
-            <img src="@/assets/logos/tavernsandtomes-colored.png" class="size-18 block" alt="Taverns&Tomes Logo" />
+        <a href="/" class="flex items-center space-x-2 rtl:space-x-reverse flex-row flex-wrap items-center justify-center">
+          <img src="@/assets/logos/tavernsandtomes-colored.png" class="size-18 block" alt="Taverns&Tomes Logo" />
+          <div>
+            <span class="font-tavern md:text-cream self-center text-[22px] font-semibold whitespace-nowrap block">Taverns<span class="font-playfair text-gold">&</span>Tomes</span>
+            <span class="font-playfair text-gold font-bold">Campaign Dashboard</span>
           </div>
-          <div class="basis-2/3">
-            <span class="font-tavern md:text-cream self-center text-[18px] font-semibold whitespace-nowrap block">Taverns<span class="font-playfair text-gold">&</span>Tomes</span>
-          </div>
-          <div class="basis-full">
-            <span class="font-playfair text-almond font-bold">D&D Campaign Dashboard</span>
+          
+          
+          <div class="basis-full w-full text-center">
+            
           </div>
         </a>
 

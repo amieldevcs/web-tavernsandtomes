@@ -1,6 +1,6 @@
 <script setup lang="ts">
 
-import Separator2 from './Separator2.vue';
+import Separator2 from '@/components/elements/Separator2.vue';
 
 </script>
 

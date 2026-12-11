@@ -13,87 +13,50 @@ import IconFace  from '~icons/material-symbols/Face'
 import IconShield  from '~icons/material-symbols/Shield'
 
 import campaignImage from "@/assets/icons/lamp-gold.png";
-import CharacterSnapshot from '@/components/elements/CharacterSnapshot.vue';
+import CharacterSnapshot from '@/components/characters/CharacterSnapshot.vue';
 
 import {onMounted} from 'vue';
 import api from '@/api/client';
 
+import { useCampaignStore } from '@/stores/campaign.ts';
 
-const campaignName = ref('Campaign Name');
-const memberCount = ref(0);
+const campaign = useCampaignStore();
 
-onMounted(async () => {
-
-    const {data} = await api.get('/campaigns');
-    campaignName.value = data?.data?.[0]?.campaign_name ?? 'Campaign Name';
-    memberCount.value = data?.data?.[0]?.members_count ?? 0;
-
-    console.log(data);
-});
+console.log(campaign.current?.campaign_name);
 
 
+const buttons = [{
+    text: 'Start Campaign',
+    icon: IconShield,
+    color: 'red'
+}]
 
 </script>
 
 <template>
 
-    <div class="mb-5">
+    <div v-if="campaign.hasCampaign && campaign.current?.is_admin" class="mb-5">
         <Panel>
             <div class="flex flex-row flex-wrap">
-                <RouterLink to="/campaign/new" class="text-white bg-blue hover:bg-cyan rounded box-border border-transparent focusring-4 px-4 py-2 flex gap-2 items-center">Start New Campaign</RouterLink>
+                <RouterLink to="/campaign/new" class="text-white bg-blue hover:bg-cyan rounded box-border border-transparent focusring-4 px-4 py-2 flex gap-2 items-center">
+                    New Campaign
+                </RouterLink>
             </div>
         </Panel>
     </div>
 
     <div class="mb-5">
-        <PanelTitle :img-src="campaignImage" :title="campaignName"  subTitle="Adventures & Saga" />
+        <PanelTitle :img-src="campaignImage" :title="campaign.current.campaign_name" subTitle="Adventures & Saga" :buttons="buttons" />
     </div>
 
     <div class="flex flex-row gap-5">
         <div class="basis-3/4">
-            <Panel>
-                <div class="text-[24px] text-almond flex items-center">
-                    <IconShield /> 
-                    <div class="ms-1">
-                        <span class="font-tavern">Guild:</span> <span>Dyowa Unchained</span>
-                    </div>
-                </div>
-
-                <Separator padding="px-2 py-1 mb-10"/>
-
-                <div class="flex flex-row flex-wrap gap-3">
-                    <CharacterSnapshot />
-                    <CharacterSnapshot />
-                    <CharacterSnapshot />
-                    <CharacterSnapshot />
-                    <CharacterSnapshot />
-                    <CharacterSnapshot />
-                </div>
-            </Panel>
+            
         </div>
         <!-- end basis -->
 
         <div class="basis-1/4">
-            <Panel>
-                <div class="text-[24px] font-tavern text-almond flex">
-                    <IconBolt /> 
-                    <div class="ms-2">Quick Actions</div>
-                </div>
-
-                <Separator padding="px-2 py-1 mb-5"/>
-
-                <div class="flex flex-col w-full">
-                    <a href="" class="mb-3 text-white bg-red hover:bg-crimson rounded box-border border-transparent focusring-4 px-4 py-2 flex gap-2 items-center">
-                        <IconDraw /> <span>Log a Session</span>
-                    </a>
-                    <a href="" class="mb-3 text-white bg-red hover:bg-crimson rounded box-border border-transparent focusring-4 px-4 py-2 flex gap-2 items-center">
-                        <IconNote /><span>Create Quest</span>
-                    </a>
-                    <a href="" class="mb-3 text-white bg-red hover:bg-crimson rounded box-border border-transparent focusring-4 px-4 py-2 flex gap-2 items-center">
-                        <IconFace /><span>Add NPC</span>
-                    </a>
-                </div>
-            </Panel>
+            
         </div>
         <!-- end basis -->
     </div>

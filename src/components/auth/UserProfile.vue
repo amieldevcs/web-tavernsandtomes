@@ -50,7 +50,7 @@ onMounted( () => {
         <div class="p-3">
             
             <div class="mb-2 pb-2 border-b border-stone">
-                <span class="font-bold">{{ auth.user.name }}</span>
+                <span class="font-bold">{{ auth.user?.name }}</span>
             </div>
 
             <ul>
