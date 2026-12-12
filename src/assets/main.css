@@ -209,3 +209,13 @@
         0 0 20px var(--arcane-color),
         0 0 35px rgba(var(--arcane-rgb), 0.5);
 }
+
+
+.arcane-text {
+    color: var(--arcane-color);
+     text-shadow:
+        0 0 2px var(--arcane-color),
+        0 0 3px var(--arcane-color),
+        0 0 40px var(--arcane-color);
+
+}

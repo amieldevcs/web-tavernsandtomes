@@ -7,7 +7,7 @@ import IconExpandMore from '~icons/material-symbols/ExpandMore'
 import IconCheck from '~icons/material-symbols/Check'
 import IconAdd from '~icons/material-symbols/Add'
 
-import { faTent } from '@fortawesome/free-solid-svg-icons'
+import { faDungeon } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
 const store = useCampaignStore();
@@ -34,10 +34,13 @@ async function choose(campaignId: string) {
 
 // Close when clicking anywhere outside the dropdown, or pressing Escape.
 function onDocumentClick(event: MouseEvent) {
-  if (root.value && !root.value.contains(event.target as Node)) open.value = false
+  if (root.value && (root.value === null) ) open.value = false
 
-  console.log(event.target);
+  console.log('----')
+  console.log(root.value)
+  console.log(event.target as Node);
   console.log(Node)
+  console.log('----')
 }
 function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') open.value = false
@@ -67,21 +70,22 @@ onBeforeUnmount(() => {
           :aria-expanded="open"
           >
           
-          <div class="text-stone text-sm">
-              <FontAwesomeIcon :icon="faTent" class=""/>
-              Current Campaign
-          </div>
-          <div id="current-campaign-button">
-          <div class="flex">
-              <div class="basis-full">
-                  <span class="text-[20px] text-gold font-tavern">{{ store.current?.campaign_name }}</span>
-                  <IconExpandMore aria-hidden="true" />
+          
+          <div class="flex flex-wrap flex-row items-center" id="current-campaign-button">
+              <div class="me-3">
+                  <FontAwesomeIcon :icon="faDungeon" class="text-shine arcane-shine arcane-text text-[20px]"/>
               </div>
-              <!-- end basis -->
-          </div>
-          <!-- end flex -->
-          </div>
-          <!-- end current campaign -->
+              <div class="flex flex-col items-start">
+                <div class="text-stone text-xs">
+                    Current Campaign:
+                </div>
+                <div class="flex flex-row items-center">
+                    <span class="text-gold font-tavern">{{ store.current?.campaign_name }}</span>
+                    <IconExpandMore aria-hidden="true" class="text-gold"/>
+                </div>
+              </div>
+            </div>
+            <!-- end current-campaign-button -->
       </button>
       <!-- End Campaign toggler -->
 
@@ -126,7 +130,7 @@ onBeforeUnmount(() => {
             Manage campaigns
           </RouterLink>
           <RouterLink
-            to="/new-campaign"
+            to="/campaign/new"
             class="flex items-center gap-1 px-4 py-2 hover:bg-parchment"
             @click="open = false"
           >

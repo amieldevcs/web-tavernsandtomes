@@ -9,7 +9,7 @@ import UserProfile from '../auth/UserProfile.vue';
 </script>
 <template>
   <div>
-    <nav class="bg-element-base/98 border-b border-gold fixed end-0 top-0 z-20 w-[83vw] border-b">
+    <nav class="bg-element-base/98 border-b border-gold fixed end-0 top-0 z-20 w-[82vw] border-b">
       
       <div class="mx-auto flex max-w-screen flex-wrap items-center justify-between px-5 py-4">
         

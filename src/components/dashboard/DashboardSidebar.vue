@@ -75,7 +75,7 @@ const navigationSections = computed<SidebarSection[]>(() => [
     aria-label="Dashboard sidebar"
   >
     <div class="m-3 bg-leather/80 h-[98vh] rounded-lg">
-      <div class="flex h-full flex-col overflow-y-auto px-2 py-5">
+      <div class="flex h-full flex-col overflow-y-auto px-2 py-5 scrollbar-thin overflow-auto">
         <a href="/" class="flex items-center space-x-2 rtl:space-x-reverse flex-row flex-wrap items-center justify-center">
           <img src="@/assets/logos/tavernsandtomes-colored.png" class="size-18 block" alt="Taverns&Tomes Logo" />
           <div>
