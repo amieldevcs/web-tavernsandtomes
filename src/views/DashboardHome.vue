@@ -36,7 +36,7 @@ const adventurer = ref('Adventurer');
         <div class="w-[100%]">
             <Panel>
                 <div class="text-[24px] font-tavern text-almond flex"><IconSportsBar /> 
-                    <div class="ms-2">{{  }}</div>
+                    <div class="ms-2">Your Current Campaign</div>
                      <p class="font-jim text-[20px] max-w-[600px]">
                         
                     </p>
@@ -49,9 +49,9 @@ const adventurer = ref('Adventurer');
                     <div class="flex flex-row mb-3 gap-5">
                         <div class="basis-2/3">
                             <!-- <img src="@/assets/app/img-placeholder.jpg" alt="Campaign Placeholder" class="rounded-lg size-36"> -->
-                            <h3 class="text-[28px] font-tavern">{{  }}</h3>
+                            <h3 class="text-[28px] font-tavern">{{ campaign?.campaign_name }}</h3>
                             <p class="font-jim text-[20px] max-w-[600px]">
-                                Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+                                {{ campaign?.description }}
                             </p>
                         </div>
                         <div class="basis-1/3">

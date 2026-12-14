@@ -44,6 +44,10 @@ https://ph.pinterest.com/pin/823103269411276133/
 logo color
 https://ph.pinterest.com/pin/1097682109199681053/
 
+icons
+https://ph.pinterest.com/pin/403353710383126491/
+https://ph.pinterest.com/pin/582371795547630650/
+
 Color direction
 https://ph.pinterest.com/pin/799740846368224179/
 https://ph.pinterest.com/pin/811633164119822154/
