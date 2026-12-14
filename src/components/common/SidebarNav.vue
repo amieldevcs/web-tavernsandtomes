@@ -11,6 +11,8 @@ defineProps<{
     sidebarIcon?: string
     color?: string
 }>();
+
+console.log(route.fullPath);
 </script>
 
 <template>

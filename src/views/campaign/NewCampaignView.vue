@@ -2,6 +2,7 @@
 import { ref, type Component, reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Panel from "@/components/elements/Panel.vue";
+import InviteMembers from '@/components/elements/InviteMembers.vue';
 import { createCampaign } from '@/api/campaign';
 import { parseApiError, type FieldErrors } from '@/lib/error';
 import Buttons from '@/components/common/Buttons.vue';
@@ -48,6 +49,17 @@ async function submit() {
 
 }
 
+const inviteComponent = ref(null)
+
+const sendInvitations = () => {
+    const emails = inviteComponent.value?.emails ?? []
+
+    console.log('Emails to invite:', emails)
+
+    // Later: Submit to Laravel using Inertia router
+}
+
+
 </script>
 <template>
 
@@ -75,6 +87,8 @@ async function submit() {
             <!-- <button type="submit" :disabled="loading" class="text-white bg-blue hover:bg-cyan rounded box-border border-transparent focusring-4 px-4 py-2 flex gap-2 items-center">
                 {{ loading ? 'Creating…' : 'Create Campaign' }}
             </button> -->
+
+              <InviteMembers ref="inviteComponent" />
 
             <Buttons type="submit" :disabled="loading" color="green">
                 <FontAwesomeIcon :icon="faPenClip" class="fa-lg"/>

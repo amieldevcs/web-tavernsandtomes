@@ -34,13 +34,7 @@ async function choose(campaignId: string) {
 
 // Close when clicking anywhere outside the dropdown, or pressing Escape.
 function onDocumentClick(event: MouseEvent) {
-  if (root.value && (root.value === null) ) open.value = false
-
-  console.log('----')
-  console.log(root.value)
-  console.log(event.target as Node);
-  console.log(Node)
-  console.log('----')
+  if (root.value && !root.value.contains(event.target as Node)) open.value = false
 }
 function onKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape') open.value = false
@@ -60,7 +54,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="relative">
+    <div ref="root" class="relative">
       <button
           v-if="store.hasCampaign"
           class="button border border-timber px-2 py-1" 
@@ -112,7 +106,7 @@ onBeforeUnmount(() => {
               role="option"
               :aria-selected="campaign.is_current"
               :disabled="store.switching"
-              class="flex w-full items-center justify-between gap-2 px-4 py-2 text-left hover:bg-parchment disabled:opacity-60"
+              class="flex w-full items-center justify-between gap-2 px-4 py-2 text-left disabled:opacity-60"
               @click="choose(campaign.campaign_id)"
             >
               <span class="truncate" :class="{ 'font-bold': campaign.is_current }">
@@ -126,12 +120,12 @@ onBeforeUnmount(() => {
         <p v-if="errorMessage" class="px-4 pb-2 text-sm text-red">{{ errorMessage }}</p>
 
         <div class="flex flex-col border-t border-timber/40 py-1 text-sm">
-          <RouterLink to="/campaign" class="px-4 py-2 hover:bg-parchment" @click="open = false">
+          <RouterLink to="/campaign" class="px-4 py-2" @click="open = false">
             Manage campaigns
           </RouterLink>
           <RouterLink
             to="/campaign/new"
-            class="flex items-center gap-1 px-4 py-2 hover:bg-parchment"
+            class="flex items-center gap-1 px-4 py-2"
             @click="open = false"
           >
             <IconAdd aria-hidden="true" /> New campaign
