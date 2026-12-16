@@ -123,6 +123,7 @@ const arcaneClass = computed(() => `arcane-${props.arcaneColor}`)
     font-size: 14px;
     font-weight: 600;
     letter-spacing: 0.02em;
+    overflow: hidden;
 
     cursor: pointer;
     isolation: isolate;
@@ -160,16 +161,16 @@ const arcaneClass = computed(() => `arcane-${props.arcaneColor}`)
     height: 24px;
     width: 24px;
     left: -10px;
-    border: 2px solid var(--color-gray);
+    border: 2px solid #C2C2C2;
     z-index: 2;
     transition: all 0.35s
 }
 
 .glyph-icon::after {
-    height: 30px;
-    width: 30px;
+    height: 36px;
+    width: 36px;
     left: 5px;
-    border: 1px solid var(--color-gray);
+    border: 1px solid #C2C2C2;
     z-index: 1;
     transition: all 0.35s ease
 }
@@ -219,8 +220,8 @@ const arcaneClass = computed(() => `arcane-${props.arcaneColor}`)
     border-color: var(--color-gold);
     left: 0px;
     transform: rotate(130deg);
-    /* height: 35px;
-    width: 35px; */
+    height: 30px;
+    width: 30px;
     box-shadow:
         0 0 8px rgba(var(--arcane-rgb), 0.8),
         0 0 16px rgba(var(--arcane-rgb), 0.5);
