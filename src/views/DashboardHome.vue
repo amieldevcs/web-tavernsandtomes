@@ -37,9 +37,6 @@ const playerCount = ref(1);
             <Panel>
                 <div class="text-[28px] font-bold font-tavern text-almond flex"><IconSportsBar /> 
                     <div class="ms-2">Your Current Campaign</div>
-                     <p class="font-jim text-[20px] max-w-[600px]">
-                        
-                    </p>
                 </div>
 
                 <Separator padding="px-2 py-1"/>

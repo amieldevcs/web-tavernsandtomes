@@ -37,6 +37,12 @@ const buttons = [{
 
     <div class="mb-5">
         <PanelTitle :img-src="campaignImage" :title="campaign.current.campaign_name" subTitle="Adventures & Saga" :buttons="buttons" />
+        <!-- 
+        TODO: 
+        - Party Members overview + number of characters
+        - Current Number of sessions overview
+        
+        -->
     </div>
 
     <div v-if="campaign.hasCampaign && campaign.current?.is_admin" class="mb-5">

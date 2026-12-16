@@ -32,7 +32,7 @@ const model = defineModel<string>({required: true})
                 {{ label }}
         </label>
     </div>
-    <p v-if="errors" class="text-red mt-1 text-sm font-jim" role="alert">{{ errors }}</p>
+    <p v-if="errors" class="text-red mt-1 text-sm font-playfair" role="alert">{{ errors }}</p>
 </div>
 
 </template>

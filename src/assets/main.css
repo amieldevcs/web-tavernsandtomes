@@ -66,8 +66,12 @@
   --font-island: "Island Moments", cursive;
   --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
   --font-tavern: "MedievalSharp", cursive; /* Might be titles */
-  --font-jim: "Jim Nightshade", cursive; /* use for text */
   --font-playfair: "Playfair Display", serif;
+  --font-quarrel: font-family: "Lovers Quarrel", cursive;
+
+  --font-title: var(--font-tavern);
+  --font-sans-serif: var(--font-playfair);
+  --font-cursive: var(--font-quarrel);
 }
 
 
