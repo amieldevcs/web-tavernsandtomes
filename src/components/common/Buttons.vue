@@ -18,7 +18,7 @@
 <style>
 .btn-arcane {
     border: 2px solid transparent;
-    border-bottom-color: var(--color-stone);
+    /* border-bottom-color: var(--color-stone); */
     color: var(--color-ink);
     background: transparent;
     cursor: pointer;

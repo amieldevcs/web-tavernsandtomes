@@ -39,7 +39,7 @@ const props = withDefaults(defineProps<{
         <div class="w-full px-7 py-9 sm:px-11 lg:px-12">
             <div class="flex flex-row flex-wrap">
                 <div class="basis-2/3">
-                    <small class="text-lg font-tavern uppercase text-yellow">{{ props.subTitle }}</small>
+                    <small class="text-lg font-playfair uppercase text-yellow">{{ props.subTitle }}</small>
                     <h1 class="text-[35px] font-tavern text-cream font-bold">{{ props.title }}</h1>
 
                     <Separator />

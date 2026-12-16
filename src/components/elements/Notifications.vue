@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { faCrow } from '@fortawesome/free-solid-svg-icons'
+import RpgIcon from '../common/RpgIcon.vue';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { initFlowbite } from 'flowbite'
 import { onMounted } from 'vue'
@@ -16,7 +16,7 @@ onMounted( () => {
         id="app-notifications">
         
         <div class="bg-timber rounded-full px-2 py-1">
-            <FontAwesomeIcon :icon="faCrow" class=""/>
+            <RpgIcon name="raven" class="text-[20px]"/>
         </div>
 
     </button>

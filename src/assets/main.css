@@ -48,6 +48,7 @@
   --color-lime: #C8DF31; /* psychic */
   --color-shine: #FFEAA6; /* radient */
   --color-pink: #FE00A6; /* thunder */
+  --color-crimson: #2D011F;
   
   /* bootstrap color names*/
   --color-light: var(--color-cream);
@@ -145,7 +146,6 @@
     }
 }
 
-/* Magical color variations */
 /* Magical color variations */
 
 .arcane-pearl {

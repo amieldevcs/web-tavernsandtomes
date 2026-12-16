@@ -16,14 +16,14 @@ import PanelTitle from "@/components/elements/PanelTitle.vue";
 
 import IconSportsBar from '~icons/material-symbols/SportsBar';
 import IconHistoryEdu from '~icons/material-symbols/HistoryEdu';
-import IconSupervisorAccount from '~icons/material-symbols/SupervisorAccount';
-import IconAutoStories from '~icons/material-symbols/AutoStories';
-import IconEvent from '~icons/material-symbols/Event';
+import RpgIcon from '@/components/common/RpgIcon.vue';
+import { faDragon, faFeather } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
 import dashboardImage from "@/assets/icons/sign-gold.png";
 
 const adventurer = ref('Adventurer');
-
+const playerCount = ref(1);
 
 </script>
 <template>
@@ -35,7 +35,7 @@ const adventurer = ref('Adventurer');
     <div class="flex flex-row mb-5">
         <div class="w-[100%]">
             <Panel>
-                <div class="text-[24px] font-tavern text-almond flex"><IconSportsBar /> 
+                <div class="text-[28px] font-bold font-tavern text-almond flex"><IconSportsBar /> 
                     <div class="ms-2">Your Current Campaign</div>
                      <p class="font-jim text-[20px] max-w-[600px]">
                         
@@ -50,22 +50,22 @@ const adventurer = ref('Adventurer');
                         <div class="basis-2/3">
                             <!-- <img src="@/assets/app/img-placeholder.jpg" alt="Campaign Placeholder" class="rounded-lg size-36"> -->
                             <h3 class="text-[28px] font-tavern">{{ campaign?.campaign_name }}</h3>
-                            <p class="font-jim text-[20px] max-w-[600px]">
+                            <p class="font-island text-[30px] max-w-[600px] leading-8">
                                 {{ campaign?.description }}
                             </p>
                         </div>
                         <div class="basis-1/3">
                             <div class="flex items-center justify-between">
                                 <a href="#" class="flex flex-col items-center gap-2">
-                                    <span class="text-[25px] text-gold"><IconSupervisorAccount /></span>{{  }} Players
+                                    <span class="text-[25px] text-gold"><RpgIcon name="helmet"/></span>{{ playerCount }} Players
                                 </a>
 
                                 <a href="#" class="flex flex-col items-center gap-2">
-                                    <span class="text-[25px] text-crimson"><IconAutoStories /></span> D&D 5e
+                                    <span class="text-[25px] text-gold"><FontAwesomeIcon :icon="faDragon" /></span> D&D 5e 2014
                                 </a>
 
                                 <a href="#" class="flex flex-col items-center gap-2">
-                                    <span class="text-[25px] text-cyan"><IconEvent /></span>Last: Nov 29, 2026
+                                    <span class="text-[25px] text-gold"><FontAwesomeIcon :icon="faFeather" /></span>Last: Nov 29, 2026
                                 </a>
 
                             </div>
@@ -90,7 +90,7 @@ const adventurer = ref('Adventurer');
                     <IconHistoryEdu /> <div class="ms-2">Recent Notes</div>
                 </div>
                 
-                <Separator padding="px-2 py-1"/>
+                <!-- <Separator padding="px-2 py-1"/> -->
 
                 <RecentActivityTimeline />
 
@@ -100,7 +100,7 @@ const adventurer = ref('Adventurer');
         <div class="basis-1/2">
             <Panel>
                 <div class="text-[24px] font-tavern text-almond flex"><IconHistoryEdu /> <div class="ms-2">The Chronicles</div></div>
-                <Separator padding="px-2 py-1"/>
+                <!-- <Separator padding="px-2 py-1"/> -->
 
                 <SessionTimeline />
 

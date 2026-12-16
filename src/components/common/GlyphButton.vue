@@ -1,0 +1,265 @@
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useRoute, RouterLink } from 'vue-router'
+
+import RpgIcon from './RpgIcon.vue';
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+
+const route = useRoute()
+
+const props = defineProps({
+    label: {
+        type: String,
+        default: 'New Button'
+    },
+    to: {
+        type: String,
+        required: false
+    },
+    type: {
+        type: String,
+        default: 'button'
+    },
+    arcaneColor: {
+        type: String,
+        default: 'blue',
+        validator: (value) => [
+            'pearl',
+            'cyan',
+            'red',
+            'blue',
+            'orange',
+            'black',
+            'purple'
+        ].includes(value)
+    },
+    iconType: {
+        type: String,
+        default: 'rpg',
+        validator: (value) => [
+            'rpg',
+            'fontawesome',
+            'material'
+        ].includes(value)
+    },
+    icon: {
+        type: [String, Object, Function],
+        required: false
+    }
+})
+
+const emit = defineEmits(['click'])
+
+const letters = computed(() => Array.from(props.label))
+
+const arcaneClass = computed(() => `arcane-${props.arcaneColor}`)
+</script>
+
+<template>
+    <component
+        :is="to ? RouterLink : 'button'"
+        v-bind="to ? {to: to} : ''" 
+        :type="type"
+        :class="['glyph-button', arcaneClass]"
+        @click="emit('click', $event)"
+    >
+        <!-- Floating Icon -->
+        <div class="glyph-icon" v-if="icon">
+
+            <!-- RPG / Game Icons -->
+            <RpgIcon
+                v-if="iconType === 'rpg'"
+                :name="icon"
+                class="rotate-[25deg] block relative z-5 text-[40px] me-3 text-cream leading-0"
+            />
+
+                <!-- Font Awesome -->
+            <FontAwesomeIcon
+                v-else-if="iconType === 'fontawesome'"
+                :icon="icon"
+                class="block relative z-5 text-[20px] me-3 text-cream leading-0"
+            />
+
+            <!-- Material Design / Vue Component -->
+            <component
+                v-else-if="iconType === 'material'"
+                :is="icon"
+                class="block relative z-5 text-[45px] me-3 text-cream leading-0"
+            />
+
+        </div>
+
+        <!-- Animated Text -->
+        <span class="glyph-button-text">
+            <span
+                v-for="(letter, index) in letters"
+                :key="index"
+                class="glyph-letter"
+                :style="{ '--letter-index': index }"
+            >
+                {{ letter === ' ' ? '\u00A0' : letter }}
+            </span>
+        </span>
+    </component>
+</template>
+
+<style scoped>
+.glyph-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 5px 16px 5px 16px;
+    margin-left: 16px;
+
+    background: var(--color-stone);
+    color: var(--color-cream);
+
+    border: 2px solid var(--color-stone);
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+
+    cursor: pointer;
+    isolation: isolate;
+
+    transition: all 0.3s;
+}
+
+.glyph-icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    isolation: isolate;
+    width: 40px;
+    margin-right: 10px;
+
+    transition: all 0.3s;
+}
+
+/* Floating Icon */
+
+.glyph-icon::before,
+.glyph-icon::after {
+    content: '';
+    border: 3px solid var(--color-gold);
+    transform:  rotate(45deg);
+    z-index: -1;
+
+    position: absolute;
+
+    transition: all 0.35s,
+}
+
+.glyph-icon::before {
+    height: 24px;
+    width: 24px;
+    left: -10px;
+    border: 2px solid var(--color-gray);
+    z-index: 2;
+    transition: all 0.35s
+}
+
+.glyph-icon::after {
+    height: 30px;
+    width: 30px;
+    left: 5px;
+    border: 1px solid var(--color-gray);
+    z-index: 1;
+    transition: all 0.35s ease
+}
+
+/* Universal icon sizing */
+.glyph-icon :deep(svg),
+.glyph-icon :deep(i) {
+    width: 30px;
+    height: 30px;
+    font-size: 30px;
+    transition: transform 0.35s ease;
+}
+
+/* Text */
+.glyph-button-text {
+    position: relative;
+    display: inline-flex;
+    white-space: pre;
+    z-index: 1;
+}
+
+.glyph-letter {
+    display: inline-block;
+    transition:
+        color 0.15s ease,
+        text-shadow 0.15s ease;
+}
+
+/* Button Hover */
+.glyph-button:hover {
+    box-shadow:
+        0 0 3px var(--arcane-color),
+        0 0 5px var(--arcane-color),
+        0 0 10px rgba(var(--arcane-rgb), 0.8),
+        0 0 55px rgba(var(--arcane-rgb), 0.2);
+}
+
+/* Icon activates first */
+.glyph-button:hover .glyph-icon::before {
+    border-color: var(--color-gold);
+    left: 0px;
+    height: 30px;
+    width: 30px;
+    transform: rotate(90deg);
+}
+.glyph-button:hover .glyph-icon::after {
+    border-color: var(--color-gold);
+    left: 0px;
+    transform: rotate(130deg);
+    /* height: 35px;
+    width: 35px; */
+    box-shadow:
+        0 0 8px rgba(var(--arcane-rgb), 0.8),
+        0 0 16px rgba(var(--arcane-rgb), 0.5);
+}
+
+/* Progressive text activation */
+.glyph-button:hover .glyph-letter {
+    color: var(--arcane-color);
+
+    text-shadow:
+        0 0 2px var(--arcane-color),
+        0 0 3px var(--arcane-color),
+        0 0 40px var(--arcane-color);
+
+    transition-delay: calc(var(--letter-index) * 25ms);
+}
+
+/* Keyboard accessibility */
+.glyph-button:focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 5px;
+}
+
+.glyph-button:focus-visible .glyph-letter {
+    color: var(--arcane-color);
+    text-shadow:
+        0 0 3px rgba(var(--arcane-rgb), 0.8),
+        0 0 8px rgba(var(--arcane-rgb), 0.5);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .glyph-button,
+    .glyph-icon,
+    .glyph-icon :deep(svg),
+    .glyph-icon :deep(i),
+    .glyph-letter {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+</style>

@@ -2,7 +2,7 @@
 import { ref, type Component, reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Panel from "@/components/elements/Panel.vue";
-import InviteMembers from '@/components/elements/InviteMembers.vue';
+import InviteMembers from '@/components/campaign/InviteMembers.vue';
 import { createCampaign } from '@/api/campaign';
 import { parseApiError, type FieldErrors } from '@/lib/error';
 import Buttons from '@/components/common/Buttons.vue';
@@ -51,13 +51,13 @@ async function submit() {
 
 const inviteComponent = ref(null)
 
-const sendInvitations = () => {
-    const emails = inviteComponent.value?.emails ?? []
+// const sendInvitations = () => {
+//     const emails = inviteComponent.value?.emails ?? []
 
-    console.log('Emails to invite:', emails)
+//     console.log('Emails to invite:', emails)
 
-    // Later: Submit to Laravel using Inertia router
-}
+//     // Later: Submit to Laravel using Inertia router
+// }
 
 
 </script>
@@ -88,10 +88,10 @@ const sendInvitations = () => {
                 {{ loading ? 'Creating…' : 'Create Campaign' }}
             </button> -->
 
-              <InviteMembers ref="inviteComponent" />
+            <InviteMembers ref="inviteComponent" class="mb-3"/>
 
-            <Buttons type="submit" :disabled="loading" color="green">
-                <FontAwesomeIcon :icon="faPenClip" class="fa-lg"/>
+            <Buttons type="submit" :disabled="loading" color="green" class="ms-auto">
+                <FontAwesomeIcon :icon="faPenClip" class="fa-lg text-shine bg-charcoal p-1 rounded-full"/>
                 <span>{{ loading ? 'Creating…' : 'Create Campaign' }}</span>
             </Buttons>
         </form>

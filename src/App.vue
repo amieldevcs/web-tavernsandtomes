@@ -4,6 +4,7 @@ import MainHeader from './components/base/MainHeader.vue'
 import DashboardSidebar from './components/dashboard/DashboardSidebar.vue'
 import StatusBar from './components/dashboard/StatusBar.vue';
 import ToolBar from './components/elements/ToolBar.vue';
+import 'rpg-awesome/css/rpg-awesome.min.css';
 
 const route = useRoute()
 </script>

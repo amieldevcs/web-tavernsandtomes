@@ -11,8 +11,6 @@ defineProps<{
     sidebarIcon?: string
     color?: string
 }>();
-
-console.log(route.fullPath);
 </script>
 
 <template>
@@ -21,7 +19,7 @@ console.log(route.fullPath);
         v-bind="to ? { to: to } : { href: '#' }"
         class="
             flex items-center 
-            rounded 
+            rounded
             px-3 py-2.5 my-3
             link-arcane bg-transparent overflow-hidden
             hover:bg-leather"

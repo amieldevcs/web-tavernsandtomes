@@ -9,6 +9,7 @@ import IconAdd from '~icons/material-symbols/Add'
 
 import { faDungeon } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import RpgIcon from '../common/RpgIcon.vue'
 
 const store = useCampaignStore();
 
@@ -67,7 +68,8 @@ onBeforeUnmount(() => {
           
           <div class="flex flex-wrap flex-row items-center" id="current-campaign-button">
               <div class="me-3">
-                  <FontAwesomeIcon :icon="faDungeon" class="text-shine arcane-shine arcane-text text-[20px]"/>
+                  <!-- <FontAwesomeIcon :icon="faDungeon" class="text-shine arcane-shine arcane-text text-[20px]"/> -->
+                  <RpgIcon name="wooden-sign" class="text-shine" size="2x"/>
               </div>
               <div class="flex flex-col items-start">
                 <div class="text-stone text-xs">

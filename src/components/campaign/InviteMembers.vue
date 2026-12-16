@@ -55,15 +55,15 @@ defineExpose({
 </script>
 
 <template>
-    <div class="w-full max-w-xl rounded-xl border border-[#66513A] bg-[#30271F] p-6">
+    <div class="w-full">
 
         <!-- Header -->
         <div class="mb-5">
-            <h2 class="text-xl font-semibold text-[#F5EBDD]">
+            <h2 class="text-xl font-semibold">
                 Invite Adventurers
             </h2>
 
-            <p class="mt-2 text-sm text-[#B7A99A]">
+            <p class="mt-2 text-sm">
                 Invite your fellow adventurers to join your campaign.
             </p>
         </div>
@@ -77,7 +77,7 @@ defineExpose({
                 placeholder="Enter an email address..."
                 @keyup.enter="addEmail"
                 @input="errorMessage = ''"
-                class="min-w-0 flex-1 rounded-lg border border-[#66513A] bg-[#211B17] px-4 py-3 text-sm text-[#F5EBDD] outline-none transition placeholder:text-[#8D8175] focus:border-[#51D8FE] focus:ring-2 focus:ring-[#51D8FE]/20"
+                class="min-w-0 flex-1 border-b-1 border-stone bg-transparent px-4 py-3 text-sm outline-none transition placeholder:text-[#8D8175] focus:border-[#51D8FE] focus:ring-2 focus:ring-[#51D8FE]/20"
             />
 
             <button
@@ -102,7 +102,7 @@ defineExpose({
         <!-- Email List Header -->
         <div class="mb-3 flex items-center justify-between">
 
-            <h3 class="text-sm font-semibold text-[#F5EBDD]">
+            <h3 class="text-sm font-semibold">
                 Adventurers to invite
             </h3>
 
@@ -171,7 +171,7 @@ defineExpose({
 
         </div>
 
-        <p class="mt-4 text-xs text-[#A99A89]">
+        <p class="mt-4 text-xs">
             These adventurers will receive an invitation to your campaign.
         </p>
 
