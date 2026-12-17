@@ -16,7 +16,7 @@ import campaignImage from "@/assets/icons/lamp-gold.png";
 import CharacterSnapshot from '@/components/characters/CharacterSnapshot.vue';
 import GlyphButton from '@/components/common/GlyphButton.vue';
 import QuickAction from '@/components/elements/QuickAction.vue';
-import SessionSummary from '@/components/session/SessionSummary.vue';
+import SessionSummary from '@/components/session/LastSessionSummary.vue';
 
 import {onMounted} from 'vue';
 import api from '@/api/client';

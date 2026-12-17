@@ -67,7 +67,7 @@
   --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
   --font-tavern: "MedievalSharp", cursive; /* Might be titles */
   --font-playfair: "Playfair Display", serif;
-  --font-quarrel: font-family: "Lovers Quarrel", cursive;
+  --font-quarrel: "Lovers Quarrel", cursive;
 
   --font-title: var(--font-tavern);
   --font-sans-serif: var(--font-playfair);

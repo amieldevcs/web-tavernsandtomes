@@ -1,9 +1,11 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useCampaignStore } from '@/stores/campaign'
-import CampaignView from '../views/CampaignView.vue'
-import DashboardHome from '../views/DashboardHome.vue'
-import NewCampaign from '../views/campaign/NewCampaignView.vue'
+import CampaignView from '@/views/CampaignView.vue'
+import DashboardHome from '@/views/DashboardHome.vue'
+import NewCampaign from '@/views/campaign/NewCampaignView.vue'
+import GameSessionView from '@/views/session/GameSessionView.vue'
+import NewSessionView from '@/views/session/NewSessionView.vue'
 
 // Tell TypeScript which flags our routes may carry in `meta`.
 declare module 'vue-router' {
@@ -20,10 +22,12 @@ declare module 'vue-router' {
 const appRoutes: RouteRecordRaw[] = [
   { path: '/', name: 'home', component: DashboardHome },
   { path: '/campaign', name: 'campaign', component: CampaignView },
-  { path: '/game-sessions', name: 'game-sessions', component: DashboardHome },
+  { path: '/game-sessions', name: 'game-sessions', component: GameSessionView },
+  { path: '/game-sessions/new', name: 'game-sessions-new', component: NewSessionView },
   { path: '/character-sheets', name: 'character-sheets', component: DashboardHome },
   { path: '/spells', name: 'spells', component: DashboardHome },
   { path: '/campaign/new', name: 'campaign-new', component: NewCampaign },
+
   // Was `component: () => {}`, which renders nothing. Lazy-loads the real page.
   { path: '/about', name: 'about', component: () => import('../views/About.vue') },
 ].map((route) => ({ ...route, meta: { requiresAuth: true, requiresVerified: true } }))
