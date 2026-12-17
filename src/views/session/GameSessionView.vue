@@ -25,10 +25,10 @@ const sessions = [
     </div>
 
 
-    <div class="all-sessions" id="all-sessions">
-
+    <div class="all-sessions flex flex-col gap-3" id="all-sessions">
         <SessionSummary />
-
+        <SessionSummary />
+        <SessionSummary />
     </div>
 
 </template>

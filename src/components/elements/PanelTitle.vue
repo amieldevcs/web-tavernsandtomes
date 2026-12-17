@@ -31,7 +31,7 @@ const props = withDefaults(defineProps<{
 
 <template>
 
-    <section aria-label="Welcome" class="relative isolate flex min-h-[310px] items-center overflow-hidden rounded-2xl border border-timber bg-dark-brown shadow-[0_12px_32px_#09060463]">
+    <section aria-label="Welcome" class="relative isolate flex min-h-[270px] items-center overflow-hidden rounded-2xl border border-timber bg-dark-brown shadow-[0_12px_32px_#09060463]">
         <img src="@/assets/app/background.jpg" alt="" class="absolute inset-0 -z-20 size-full object-cover object-[62%_49%]">
         <div aria-hidden="true" class="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#110d0cf5_0%,#170f0be8_25%,#1b110cc2_46%,#1d130c25_78%),linear-gradient(0deg,#140d0cbb,transparent_58%)]"></div>
         <div aria-hidden="true" class="pointer-events-none absolute inset-2.5 rounded-xl border border-[#d0a37045]"></div>

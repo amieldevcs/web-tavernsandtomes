@@ -71,7 +71,7 @@ const arcaneClass = computed(() => `arcane-${props.arcaneColor}`)
             <RpgIcon
                 v-if="iconType === 'rpg'"
                 :name="icon"
-                class="rotate-[25deg] block relative z-5 text-[40px] me-3 text-cream leading-0"
+                class="block relative z-5 text-[40px] me-3 text-cream leading-0"
             />
 
                 <!-- Font Awesome -->
@@ -111,8 +111,7 @@ const arcaneClass = computed(() => `arcane-${props.arcaneColor}`)
     align-items: center;
     justify-content: center;
 
-    padding: 5px 16px 5px 16px;
-    margin-left: 16px;
+    padding: 5px 16px 5px 16px;    
 
     background: var(--color-stone);
     color: var(--color-cream);
