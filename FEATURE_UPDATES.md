@@ -43,3 +43,7 @@
 **Combat lines read as a sentence, with misses.** Attack and Cast Spell lines now read like "Gor'thar — Attack Goblin for 35 dmg" and "Elowen — Cast Spell Fireball (lvl 3) at Goblin for 20 dmg", and the Damage box sits right next to Target in the form. Cast Spell gained an optional Damage box, and an attack or spell saved without damage shows a "Missed" badge.
 
 **Finish Session marks the session Done and locks it.** Finish Session now saves a Done status through the API. A done session shows "Done" in its banner and on its list card, with a lock notice above the log. The quick logs, log editing and the Session Details / Loots inputs are disabled for everyone except campaign admins, who keep full editing.
+
+**Short Rest and Long Rest log to the session.** One click on Short Rest or Long Rest now adds a "Party — Short Rest / Long Rest" line (log type `rest`), with its own coloured badge and timeline icon. They're disabled during combat, and rest lines can be deleted but not edited, since there's nothing to fill in yet.
+
+**Tinted milestone entries; README refresh.** Short Rest, Long Rest and Roll Initiative entries now have a light tint of their badge colour (about 15% mixed into parchment) with a soft matching outline, so they stand out without hiding the text. The README now covers rests, misses, dice lines, session status and locking, the sidebar shortcut and the scrollbars. Rests and the finished state are crossed off the roadmap, replaced by "rest details" and "reopen a session".

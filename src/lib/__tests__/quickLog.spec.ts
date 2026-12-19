@@ -9,6 +9,7 @@ import {
   isMiss,
   kindOfEvent,
   previewEvent,
+  restPayload,
   validateForm,
 } from '@/lib/quickLog'
 import { describeEvent, describeRoll } from '@/lib/sessionLog'
@@ -161,6 +162,15 @@ describe('log line display', () => {
   it('preview is shaped like a saved line', () => {
     const preview = previewEvent({ ...emptyForm('travel'), destination: 'Luskan' })
     expect(preview).toMatchObject({ id: 'preview', log_action: 'arrived', details: { destination: 'Luskan' } })
+  })
+})
+
+describe('rests', () => {
+  it('logs a short/long rest for the whole party and labels it', () => {
+    expect(restPayload('long_rest')).toEqual({ log_type: 'rest', log_action: 'long_rest', log_characters: 'Party' })
+    expect(eventLook({ log_action: 'short_rest' })).toMatchObject({ label: 'Short Rest', color: 'green' })
+    // Rest lines have no quick-log form, so they are delete-only.
+    expect(kindOfEvent({ log_action: 'long_rest' })).toBeNull()
   })
 })
 

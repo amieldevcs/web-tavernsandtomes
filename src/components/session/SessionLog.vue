@@ -7,7 +7,7 @@ import Badge from '../common/Badge.vue';
 import Avatar from '../common/Avatar.vue';
 
 import { describeEvent, formatTime } from '@/lib/sessionLog'
-import { badgeColor, eventLook, isMiss } from '@/lib/quickLog'
+import { badgeColor, eventLook, isMiss, isTinted } from '@/lib/quickLog'
 import { sortInitiative } from '@/lib/initiative'
 import type { SessionEvent } from '@/types/session'
 
@@ -23,6 +23,11 @@ const look = computed(() => eventLook(props.event))
 const color = computed(() => badgeColor(look.value.color))
 const described = computed(() => describeEvent(props.event))
 const missed = computed(() => isMiss(props.event))
+// Rests and Roll Initiative: a light wash of the badge colour behind the whole entry.
+// Done with a CSS variable because Tailwind can't see class names built at runtime.
+const tint = computed(() =>
+    isTinted(props.event) ? { '--entry-tint': `var(--color-${color.value})` } : undefined,
+)
 
 // Dice roll line: 🎲 Perception Roll: 15 (+2 = 17): Passed
 const roll = computed(() => described.value.roll)
@@ -39,7 +44,7 @@ const resultClass = computed(() =>
 const initiative = computed(() => (props.event.details?.initiative ? sortInitiative(props.event.details.initiative) : []))
 </script>
 <template>
-    <div class="p-2 flex flex-row items-start rounded-md bg-parchment/40">
+    <div class="p-2 flex flex-row items-start rounded-md bg-parchment/40" :class="{ 'entry-tinted': tint }" :style="tint">
         <div class="w-full flex justify-between gap-3">
             <div class="flex items-start min-w-0">
                 <div class="avatar me-4">
@@ -99,6 +104,13 @@ const initiative = computed(() => (props.event.details?.initiative ? sortInitiat
     </div>
 </template>
 <style>
+/* Light tint: ~15% of the entry's colour mixed into parchment, so the text stays easy to
+   read, plus a soft border in the same colour. */
+.entry-tinted {
+    background-color: color-mix(in srgb, var(--entry-tint) 15%, var(--color-parchment));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--entry-tint) 35%, transparent);
+}
+
 /* A natural 20: gold, glowing, gently pulsing. */
 .nat-20 {
     font-weight: 800;

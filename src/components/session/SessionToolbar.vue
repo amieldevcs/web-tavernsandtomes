@@ -10,7 +10,15 @@ import InitiativeDialog from './InitiativeDialog.vue';
 import { useGameSessionStore } from '@/stores/gameSession'
 import { COMBAT_END, deriveCombat } from '@/lib/combat'
 import { parseApiError } from '@/lib/error'
-import { COMBAT_KINDS, NORMAL_KINDS, QUICK_LOG_KINDS, kindOfEvent, type QuickLogKind } from '@/lib/quickLog'
+import {
+  COMBAT_KINDS,
+  NORMAL_KINDS,
+  QUICK_LOG_KINDS,
+  kindOfEvent,
+  restPayload,
+  type QuickLogKind,
+  type RestAction,
+} from '@/lib/quickLog'
 import type { SessionEvent } from '@/types/session'
 
 // The quick-log window at the bottom of the session page.
@@ -67,6 +75,21 @@ async function finishCombat() {
     finishing.value = false
   }
 }
+// Short / Long Rest: one click = one "Party — Short Rest" line, no form. Not during combat
+// (you can't rest mid-fight), and one at a time so a double-click doesn't log two rests.
+const resting = ref<RestAction | null>(null)
+async function rest(action: RestAction) {
+  if (resting.value || combat.value.active) return
+  resting.value = action
+  message.value = ''
+  try {
+    await store.addEvent(restPayload(action))
+  } catch (err) {
+    message.value = parseApiError(err).message
+  } finally {
+    resting.value = null
+  }
+}
 </script>
 <template>
     <nav
@@ -99,17 +122,25 @@ async function finishCombat() {
                 <span v-if="combat.active" class="font-tavern text-lg text-cream">Round {{ combat.round }}</span>
                 <GlyphButton
                     size="sm"
-                    label="Short Rest"  
+                    :label="resting === 'short_rest' ? 'Resting…' : 'Short Rest'"
                     iconType="rpg"
                     icon="vial"
                     arcaneColor="green"
+                    :disabled="!!resting || combat.active"
+                    :title="combat.active ? 'Finish combat before resting' : 'Log a short rest for the party'"
+                    class="disabled:cursor-not-allowed disabled:opacity-50"
+                    @click="rest('short_rest')"
                 />
                 <GlyphButton
                     size="sm"
-                    label="Long Rest"
+                    :label="resting === 'long_rest' ? 'Resting…' : 'Long Rest'"
                     iconType="rpg"
                     icon="campfire"
                     arcaneColor="lime"
+                    :disabled="!!resting || combat.active"
+                    :title="combat.active ? 'Finish combat before resting' : 'Log a long rest for the party'"
+                    class="disabled:cursor-not-allowed disabled:opacity-50"
+                    @click="rest('long_rest')"
                 />
                 <ArcaneButton
                     v-if="!combat.active"

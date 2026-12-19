@@ -1,10 +1,12 @@
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import {
+  faCampground,
   faCrosshairs,
   faDiceSix,
   faFlagCheckered,
   faHeartCrack,
   faMapLocationDot,
+  faMugHot,
   faPencil,
   faToolbox,
   faWandMagicSparkles,
@@ -447,7 +449,31 @@ export function isMiss(event: Pick<SessionEvent, 'log_action' | 'details'>): boo
   return !!kind && !!QUICK_LOG_KINDS[kind].missable && event.details?.damage == null
 }
 
+// Short / Long Rest: one click on the toolbar writes one of these (log_type 'rest', no form).
+// For now they are plain lines; rest details (hit dice, spell slots…) can come later.
+export const REST_ACTIONS = {
+  short_rest: { label: 'Short Rest', color: 'green', icon: faMugHot },
+  long_rest: { label: 'Long Rest', color: 'lime', icon: faCampground },
+} as const satisfies Record<string, EventLook>
+
+export type RestAction = keyof typeof REST_ACTIONS
+
+// Milestone lines that get a lightly tinted background in the log, so rests and the start of
+// a fight stand out when scrolling, without drowning the text (see SessionLog.vue).
+const TINTED_ACTIONS: string[] = ['short_rest', 'long_rest', COMBAT_START]
+
+export function isTinted(event: Pick<SessionEvent, 'log_action'>): boolean {
+  return TINTED_ACTIONS.includes(event.log_action)
+}
+
+export function restPayload(action: RestAction): SessionEventPayload {
+  return { log_type: 'rest', log_action: action, log_characters: WHOLE_PARTY }
+}
+
 export function eventLook(event: Pick<SessionEvent, 'log_action'>): EventLook {
+  const rest = REST_ACTIONS[event.log_action as RestAction]
+  if (rest) return rest
+
   const kind = kindOfEvent(event)
   if (kind) {
     const config = QUICK_LOG_KINDS[kind]
