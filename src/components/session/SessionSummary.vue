@@ -7,7 +7,7 @@ import ArcaneButton from '@/components/common/ArcaneButton.vue';
 </script>
 <template>
     <Panel
-            classs="" 
+            class="" 
             id="session-1">
 
             <!-- Panel header -->
@@ -21,7 +21,7 @@ import ArcaneButton from '@/components/common/ArcaneButton.vue';
                     <h2 class="session-title font-title text-[40px] text-crimson font-bold">The Title</h2>
                     <div class="text-sm text-charcoal/80 font-semibold">
                         <span>Dec 10, 2026</span>
-                        <span classs="text-gold"> - </span>
+                        <span class="text-gold"> - </span>
                         <span>Clark City Front</span>
                     </div>
                 </div>
@@ -60,7 +60,7 @@ import ArcaneButton from '@/components/common/ArcaneButton.vue';
                         <RpgIcon name="helmet"/>
                         <span class="ms-2 font-tavern">8</span>
                     </div>
-                    <div id="tooltip-characters-session-25" role="tooltip"class="
+                    <div id="tooltip-characters-session-25" role="tooltip" class="
                         absolute z-10 invisible inline-block 
                         text-sm text-light
                         transition-opacity duration-300 
@@ -81,7 +81,7 @@ import ArcaneButton from '@/components/common/ArcaneButton.vue';
                         <FontAwesomeIcon :icon="faCoins"/>
                         <span class="ms-2 font-tavern text-green">+12.500g</span>
                     </div>
-                    <div id="tooltip-characters-gold-25" role="tooltip"class="
+                    <div id="tooltip-characters-gold-25" role="tooltip" class="
                         absolute z-10 invisible inline-block 
                         text-sm text-light
                         transition-opacity duration-300 
@@ -102,7 +102,7 @@ import ArcaneButton from '@/components/common/ArcaneButton.vue';
                         <FontAwesomeIcon :icon="faGem"/>
                         <span class="ms-2 font-tavern">5</span>
                     </div>
-                    <div id="tooltip-characters-loot-25" role="tooltip"class="
+                    <div id="tooltip-characters-loot-25" role="tooltip" class="
                         absolute z-10 invisible inline-block 
                         text-sm text-light
                         transition-opacity duration-300 

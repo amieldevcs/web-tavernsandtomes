@@ -22,7 +22,7 @@ const props = defineProps({
     iconType: {
         type: String,
         default: 'rpg',
-        validator: (value) => [
+        validator: (value: string) => [
             'rpg',
             'fontawesome',
             'material'
@@ -35,7 +35,7 @@ const props = defineProps({
     arcaneColor: {
         type: String,
         default: 'blue',
-        validator: (value) => [
+        validator: (value: string) => [
             'pearl',
             'cyan',
             'red',
@@ -75,7 +75,7 @@ const arcaneClass = computed( () => `arcane-${props.arcaneColor}` )
             <!-- RPG / Game Icons -->
             <RpgIcon
                 v-if="iconType === 'rpg'"
-                :name="icon"
+                :name="icon as string"
                 class="rotate-[25deg] block relative z-5 text-[40px] me-3 text-cream leading-0"
             />
 

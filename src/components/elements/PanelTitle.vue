@@ -3,14 +3,14 @@
 // import Panel from "@/components/elements/Panel.vue";
 import Separator from '@/components/elements/Separator.vue'
 
-import {defineProps} from "vue";
+import type { Component } from "vue";
 import Buttons from '../common/Buttons.vue';
 
 type panelButtons = {
     text: string
     to?: string
     color: string
-    icon?: string      
+    icon?: string | Component
 }
 
 defineOptions({ name: 'PanelTitle' });

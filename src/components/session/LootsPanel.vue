@@ -41,7 +41,7 @@ import LootItemEntry from './LootItemEntry.vue';
 
         <div class="basis-1/4">
             <label class="mb-2">
-                <input type="number" name="" id="" placeholder="Amout" class="bg-parchment/80 border border-gold text-sm w-full p-1">
+                <input type="number" name="" id="" placeholder="Amount" class="bg-parchment/80 border border-gold text-sm w-full p-1">
             </label>
             <GlyphButton label="Add" class="text-sm mt-2"/>
         </div>

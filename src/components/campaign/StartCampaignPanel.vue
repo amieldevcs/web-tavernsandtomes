@@ -10,7 +10,7 @@ const props = defineProps<{ campaign: Campaign }>()
 // the parent decide what to refresh after a start, we only announce what happened
 const emit = defineEmits<{ (e: 'started'): void }>()
 
-const memebrs = ref<CampaignMember[]>([])
+const members = ref<CampaignMember[]>([])
 const loading = ref(true)
 const loadError = ref(false)
 
@@ -33,7 +33,7 @@ async function start() {
             assigned_dungeon_master: dungeonMasterId.value
         })
     } catch(e) {
-        // Show the API's own mesage when there is one
+        // Show the API's own message when there is one
         errorMessage.value = (axios.isAxiosError(e) && e.response?.data?.message) || 'Could not start the campaign. Please try again'
     } finally {
         submitting.value = false

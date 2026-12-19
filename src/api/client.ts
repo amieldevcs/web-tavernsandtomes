@@ -24,7 +24,7 @@ const api = axios.create({
 
 // CSRF Cookies Hook
 // Laravel hands out XSRF-Token cookie from this route. We all it once before the first request that exchanges data
-// After that, every laravel respoonse refreshes the cookie itself and axios re-read it per request
+// After that, every laravel response refreshes the cookie itself and axios re-read it per request
 let csrfReady: Promise<void> | null = null
 
 export function ensureCsrfCookie(force = false): Promise<void> {
@@ -64,7 +64,7 @@ api.interceptors.response.use(
     const status = error.response?.status
 
     // 419 = CSRF token expired or missing
-    // Fetch a fresh cookie and retry the same request exactly oonce
+    // Fetch a fresh cookie and retry the same request exactly once
     if( 419 === status && config && !config._csrfRetried ) {
       config._csrfRetried = true
       await ensureCsrfCookie(true)

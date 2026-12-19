@@ -36,7 +36,7 @@ const buttons = [{
 <template>
 
     <div class="mb-5">
-        <PanelTitle :img-src="campaignImage" :title="campaign.current.campaign_name" subTitle="Adventures & Saga" :buttons="buttons" />
+        <PanelTitle :img-src="campaignImage" :title="campaign.current?.campaign_name ?? ''" subTitle="Adventures & Saga" :buttons="buttons" />
         <!-- 
         TODO: 
         - Party Members overview + number of characters

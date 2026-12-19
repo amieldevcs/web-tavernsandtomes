@@ -1,12 +1,12 @@
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed } from 'vue'
 
 // Email input
 const emailInput = ref('')
 
 // List of email addresses
-const emails = ref([])
+const emails = ref<string[]>([])
 
 // Error message
 const errorMessage = ref('')
@@ -41,7 +41,7 @@ const addEmail = () => {
 }
 
 // Remove email
-const removeEmail = (index) => {
+const removeEmail = (index: number) => {
     emails.value.splice(index, 1)
 }
 

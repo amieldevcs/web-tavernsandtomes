@@ -3,7 +3,7 @@ import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AuthCard from '@/components/auth/AuthCard.vue'
 import { useAuthStore } from '@/stores/auth'
-import { parseApiError } from '@/lib/errors'
+import { parseApiError } from '@/lib/error'
 
 const auth = useAuthStore()
 const router = useRouter()

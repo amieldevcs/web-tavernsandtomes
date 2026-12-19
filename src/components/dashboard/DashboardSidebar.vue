@@ -109,7 +109,7 @@ const navigationSections = computed<SidebarSection[]>(() => [
 
       <div v-if="auth.user" class="mt-auto">
           <p class="mb-2 px-2 text-xs font-bold tracking-[.21em] text-muted uppercase">Seated as</p>
-          <button type="button" class="bg-parchment parchment-sheet rounded-xl border border-paper-edge flex min-h-[62px] w-full items-center gap-2.5 p-2.5 text-left"">
+          <button type="button" class="bg-parchment parchment-sheet rounded-xl border border-paper-edge flex min-h-[62px] w-full items-center gap-2.5 p-2.5 text-left">
             <span class="grid size-8 shrink-0 place-items-center rounded-full border border-[#ab7845] bg-[radial-gradient(circle_at_30%_20%,#805235,#352119)] font-playfair text-sm font-bold text-[#ffe0ab]">
               AM
             </span>

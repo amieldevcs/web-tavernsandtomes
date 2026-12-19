@@ -12,7 +12,7 @@ const gameSession = ref({})
 <div>
     <Panel>
         <div class="inner-panel p-3 border border-gold rounded-xl">
-            <h2 classs="font-display h2">Last Session Summary</h2>
+            <h2 class="font-display h2">Last Session Summary</h2>
 
             <div>
 

@@ -19,7 +19,7 @@ const realWorldLocation = ref('');
     <div class="mb-5 flex gap-3 item-stretch">
         <div class="basis-3/4">
             
-            <PanelTitle :img-src="sessionImage" title="Sesssion Name" subTitle="session 26" class="mb-3"/>
+            <PanelTitle :img-src="sessionImage" title="Session Name" subTitle="session 26" class="mb-3"/>
 
             <Panel class="min-h-[28rem] overflow-y-auto">
                 <div class="panel-title border-b-1 border-gold pb-5 mb-5 flex justify-between items-center">
@@ -34,7 +34,7 @@ const realWorldLocation = ref('');
                 </div>
 
                 <!-- Session Body -->
-                <div clas="session-body flex flex-col gap-2 items-center justify-center relative">
+                <div class="session-body flex flex-col gap-2 items-center justify-center relative">
                     <ol class="relative border-s border-leather">  
                          <li class="mb-2 ms-6">
                             <div class="absolute w-3 h-3 bg-gold rounded-full mt-1.5 -start-1.5 border border-buffer"></div>

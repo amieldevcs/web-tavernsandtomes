@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import type { Component } from 'vue'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import RpgIcon from './RpgIcon.vue';
+import type { IconProp } from '@fortawesome/fontawesome-svg-core'
 
 interface Props {
-    icon?: string | object | Function;
+    icon?: string | object | Component;
     iconType?: string;
     label?: string;
     color: string;
@@ -19,8 +21,8 @@ const props = defineProps<Props>();
     :class="[`border-${color}`, `bg-${color}/40`]">
     
     <span class="inline-block">
-        <RpgIcon v-if="iconType === 'rpg'" :name="icon" class="inline-block me-1" />
-        <FontAwesomeIcon v-else-if="iconType === 'fontawesome'" :icon="icon" class="inline-block me-1"/> 
+        <RpgIcon v-if="iconType === 'rpg'" :name="icon as string" class="inline-block me-1" />
+        <FontAwesomeIcon v-else-if="iconType === 'fontawesome'" :icon="icon as IconProp" class="inline-block me-1"/> 
         <component v-else-if="iconType === 'material'" :is="icon" class="inline-block me-1" />
     </span>
 

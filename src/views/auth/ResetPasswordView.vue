@@ -12,7 +12,7 @@ const router = useRouter()
 
 const token = typeof route.query.token === 'string' ? route.query.token : ''
 const form = reactive ({
-    email: typeof route.query.email === 'string' ? route.query.emaiil : '',
+    email: typeof route.query.email === 'string' ? route.query.email : '',
     password: '',
     password_confirmation: ''
 })
