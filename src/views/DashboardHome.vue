@@ -22,6 +22,7 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
 import dashboardImage from "@/assets/icons/sign-gold.png";
 import PartyMembers from '@/components/campaign/PartyMembers.vue';
+import CreateCharacterPanel from '@/components/characters/CreateCharacterPanel.vue';
 
 const adventurer = ref('Adventurer');
 // Real party size from the campaign store (falls back to members_count until loaded).
@@ -32,6 +33,11 @@ const playerCount = computed(() => campaignStore.memberCount);
 
     <div class="mb-5">
         <PanelTitle :img-src="dashboardImage" :title="`Welcome Back, ${adventurer}`"  subTitle="Tavern Hearth" />
+    </div>
+
+    <!-- Only renders when the user has no character in the current campaign. -->
+    <div v-if="campaignStore.hasCampaign && !campaignStore.hasCharacter" class="mb-5">
+        <CreateCharacterPanel />
     </div>
 
     <div class="flex flex-row mb-5">

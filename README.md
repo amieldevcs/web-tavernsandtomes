@@ -18,7 +18,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 - See the party at a glance: compact chips on the Adventurer's Hall, full member rows on the Campaign page.
 
 ### 📜 Game sessions
-- **Every session of the campaign**, newest first, with its number, title, date, party gold and a summary block. The summary is ready for an AI recap later.
+- **Every session of the campaign**, newest first, with its number, title, date, party gold, an **In Progress / Done** status and a summary block. The summary is ready for an AI recap later.
 - **A New Session form.** The session number comes from the database (with a ✒️ pen button to override it), plus the title, real-world location (*whose basement?*), Forgotten Realms location and notes.
 
 ### ⚡ Quick logs: less typing, more playing
@@ -33,23 +33,36 @@ One toolbar, four buttons, one sentence each:
 
 - Every quick log has a one-line **Notes** box.
 - A **Current Entry** preview shows exactly how the line will look before you hit **+ Add Entry**.
+- ☕ **Short Rest** and 🏕️ **Long Rest** add a party rest to the log with a single click. They're disabled mid-fight, because nobody naps during a goblin ambush.
 
 ### ⚔️ Combat mode
 Hit **Roll Initiative** and the quick-log window **turns red**:
 - Enter each character's roll and the turn order is sorted for you.
 - The buttons switch to **Attack · Cast Spell · Skill Check · Status · Notes**, and each line is tagged with the round.
+- Hits read like a sentence: *Gor'thar — Attack Goblin for 35 dmg*. Leave the damage empty and the line gets a **Missed** badge.
 - **Finish Combat** turns the window back to normal.
 
 Combat state is *read from the log itself*, so a page refresh never loses the fight.
 
 ### 🪶 The session log
-- A timeline of every entry, **newest on top**.
+- A timeline of every entry, **newest on top**, each with a coloured icon marker that matches its badge.
+- Dice rolls get their own line, e.g. *🎲 Perception Roll: 15 (+2 = 17): **PASSED***. A natural 1 turns red, and a natural 20 glows gold. ✨
+- Rests and Roll Initiative entries have a light tint so the milestones stand out as you scroll.
+- The log grows up to 600px, then scrolls, so the page doesn't keep getting longer.
 - Drag lines to reorder them, or use the ↑ ↓ buttons (keyboard-friendly).
 - Edit a line in the same quick-log form, or delete it (with a confirmation).
-- **Finish Session** in the banner closes any open fight and takes you back to the sessions list.
+- While a session is running, the sidebar's **Game Sessions** link takes you straight back to it. **All Sessions** in the banner opens the full list.
+
+### 🔒 Finishing a session
+**Finish Session** closes any open fight, marks the session **Done** and **locks** it:
+- The quick logs disappear.
+- Log lines can't be edited, moved or deleted.
+- The session details can't be changed.
+
+Campaign **admins** can still edit a finished session, for example to fix a typo after the fact.
 
 ### 🔐 Roles that make sense
-Any campaign member can **read** the log. Admins, story writers and the DM can **write** it. Only admins and story writers can **delete** a session. Write controls are hidden from people who can't use them, and the API enforces the same rules.
+Any campaign member can **read** the log. Admins, story writers and the DM can **write** it. Only admins and story writers can **delete** a session. Once a session is **Done**, only admins can change it. Write controls are hidden from people who can't use them, and the API enforces the same rules.
 
 ---
 
@@ -58,10 +71,10 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 ### Next up on the session page
 - [ ] **Loots panel**: wire it to the real log (party gold and items gained are already calculated from log lines).
 - [ ] **Characters Present panel**: pick who's at the table this session.
-- [ ] **Short Rest / Long Rest** buttons (they're on the toolbar but don't log anything yet).
+- [ ] Rest details: hit dice spent, HP and spell slots regained, and who rested.
 - [ ] **Next Round** control in combat, and initiative turn tracking.
 - [ ] Initiative modifiers (DEX) pulled from character sheets.
-- [ ] A real *finished* state for sessions (today Finish Session only closes combat and leaves the page).
+- [ ] **Reopen** a finished session (admins can already edit one, but it stays Done).
 - [ ] NPCs met and in-game locations on the session page (the API endpoints already exist).
 - [ ] AI session summary in place of the lorem ipsum.
 
@@ -161,6 +174,7 @@ src/
 - **ArcaneButton** (the glowing orb) is for **session and campaign actions**. **GlyphButton** (the diamond rune) is for **app actions** and the quick-log type switcher. Both have `active` and `size="sm"`.
 - The colour names (`red`, `blue`, `purple`, `green`, `cyan`, `orange`, `pearl`, `lime`…) map to `.arcane-*` classes in `src/assets/main.css`.
 - Use plain `<select>` dropdowns in forms.
+- Scrollbars are themed globally (thin gold on dark brown, paper-edge inside parchment panels) at the bottom of `src/assets/main.css`, so don't restyle them per component.
 - Write controls are always behind `useSessionAccess()` / PanelTitle `roles`.
 
 ---

@@ -6,6 +6,7 @@ import {
   createEvent,
   deleteEvent,
   detachNamedThing,
+  finishSession,
   getSession,
   listEvents,
   reorderEvents,
@@ -116,6 +117,11 @@ export const useGameSessionStore = defineStore('gameSession', () => {
     s[key] = (s[key] ?? []).filter((t) => t.id !== id)
   }
 
+  // Finish Session: the API marks it done; keep our copy in step so the page locks at once.
+  async function finish(): Promise<void> {
+    session.value = await finishSession(requireSession().session_id)
+  }
+
   function reset(): void {
     loadRequest++
     session.value = null
@@ -127,6 +133,6 @@ export const useGameSessionStore = defineStore('gameSession', () => {
 
   return {
     session, events, loading, error, notFound, goldBefore, partyGold, loot,
-    load, reloadEvents, addEvent, editEvent, removeEvent, reorder, attach, detach, reset,
+    load, reloadEvents, addEvent, editEvent, removeEvent, reorder, attach, detach, finish, reset,
   }
 })

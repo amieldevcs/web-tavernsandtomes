@@ -27,7 +27,9 @@ const props = defineProps<{ id?: string }>()
 
 // Filled from the New Session form on /game-sessions (kept in sessionStorage as a draft).
 const sessionDraft = useSessionDraftStore();
-const draft = sessionDraft.draft;
+// The stored running session, but only when it IS the session on this page: opening another
+// session by id must not show the running one's title or locations.
+const draft = sessionDraft.draft && (!props.id || sessionDraft.draft.sessionId === props.id) ? sessionDraft.draft : null;
 const router = useRouter();
 const store = useGameSessionStore();
 const campaign = useCampaignStore();
@@ -41,27 +43,52 @@ watch(() => campaign.current?.campaign_id, () => campaign.loadMembers(), { immed
 // Don't flash this session's log when the next one opens.
 onBeforeUnmount(() => store.reset())
 
-// Quick logs only for writers (admin, DM, story writer) of the campaign this session is in.
-const canWrite = computed(
+// A finished session is locked: no quick logs, no edits, no detail changes. Campaign admins
+// are the exception (same rule as CampaignPolicy::editSession on the API).
+const isDone = computed(() => store.session?.status === 'done')
+const isAdmin = computed(() => !!campaign.current?.is_admin)
+
+// Writers (admin, DM, story writer) of the campaign this session is in, and not locked.
+const isWriter = computed(
     () => access.canWrite.value && !!store.session && store.session.campaign_id === campaign.current?.campaign_id,
+)
+const canWrite = computed(() => isWriter.value && (!isDone.value || isAdmin.value))
+
+// A writer opening a session makes it the running one, so the sidebar's "Game Sessions"
+// link brings them back here. Players only read, so their sidebar keeps the list.
+watch(
+    () => (canWrite.value && !isDone.value ? store.session : null),
+    (session) => { if (session) sessionDraft.track(session) },
+    { immediate: true },
+)
+
+// The running session was finished (here or by someone else): stop treating it as running,
+// so the sidebar's Game Sessions link goes back to the list.
+watch(
+    () => store.session,
+    (session) => {
+        if (session?.status === 'done' && sessionDraft.draft?.sessionId === session.session_id) sessionDraft.clear()
+    },
 )
 
 const title = computed(() => store.session?.title || draft?.title || 'Session Name')
 const sessionNumber = computed(() => store.session?.session_number ?? draft?.sessionNumber ?? '')
+const statusLabel = computed(() => (isDone.value ? 'Done' : 'In Progress'))
 
-// "Finish Session" in the banner. game_sessions has no "finished" column, so finishing
-// stores nothing new: it closes an open combat (so the log doesn't end mid-fight), forgets
-// the draft, and goes back to the sessions list. The log itself is already saved line by line.
+// "Finish Session" in the banner: closes an open combat (so the log doesn't end mid-fight),
+// marks the session done on the API (which locks it), forgets it as the running session,
+// and goes back to the sessions list.
 const finishing = ref(false)
 async function finishSession() {
     if (finishing.value) return
-    if (!window.confirm('Finish this session and go back to Game Sessions?')) return
+    if (!window.confirm('Finish this session? It will be marked Done and locked; only an admin can change it afterwards.')) return
     finishing.value = true
     try {
         const combat = deriveCombat(store.events)
         if (combat.active) {
             await store.addEvent({ log_type: 'combat', log_action: COMBAT_END, round: combat.round || null })
         }
+        await store.finish()
         sessionDraft.clear()
         await router.push({ name: 'game-sessions' })
     } catch (err) {
@@ -71,23 +98,32 @@ async function finishSession() {
     }
 }
 
-// Same roles as the API's manageSessions policy (admins, the DM, story writers).
-const titleSettings = computed<PanelTitleSettings | undefined>(() =>
-    canWrite.value
-        ? {
-              roles: ['admin', 'dm', 'story_writer'],
-              buttons: [
-                  {
-                      label: finishing.value ? 'Finishing…' : 'Finish Session',
-                      variant: 'arcane',
-                      icon: 'castle-flag',
-                      color: 'orange',
-                      onClick: finishSession,
-                  },
-              ],
-          }
-        : undefined,
-)
+// Banner buttons. "All Sessions" (app navigation, so a GlyphButton) is for everyone, because
+// the sidebar's Game Sessions link now opens the running session instead of the list.
+// "Finish Session" only for writers: same roles as the API's manageSessions policy.
+const titleSettings = computed<PanelTitleSettings | undefined>(() => {
+    if (!store.session) return undefined
+    const buttons: NonNullable<PanelTitleSettings['buttons']> = [
+        {
+            label: 'All Sessions',
+            to: { name: 'game-sessions' },
+            icon: 'scroll-unfurled',
+            color: 'blue',
+        },
+    ]
+    // Only while it's in progress: a done session is already finished.
+    if (isWriter.value && !isDone.value) {
+        buttons.push({
+            label: finishing.value ? 'Finishing…' : 'Finish Session',
+            variant: 'arcane',
+            icon: 'castle-flag',
+            color: 'orange',
+            onClick: finishSession,
+            roles: ['admin', 'dm', 'story_writer'],
+        })
+    }
+    return { buttons }
+})
 
 const forgottenRealms = ref(draft?.forgottenRealms ?? '');
 const realWorldLocation = ref(draft?.realWorldLocation ?? '');
@@ -112,9 +148,10 @@ watch(() => store.events, (events) => {
     <div class="flex gap-3 items-stretch">
         <div class="basis-3/4 flex flex-col">
             
-            <PanelTitle :img-src="sessionImage" :title="title" :subTitle="`session ${sessionNumber}`" :settings="titleSettings" class="mb-3"/>
+            <PanelTitle :img-src="sessionImage" :title="title" :subTitle="`session ${sessionNumber} · ${statusLabel}`" :settings="titleSettings" class="mb-3"/>
 
-            <Panel class="min-h-[28rem] flex-1 overflow-y-auto">
+            <!-- Grows with its entries up to 600px, then scrolls inside instead of stretching the page. -->
+            <Panel class="min-h-[28rem] max-h-[600px] flex-1 !overflow-y-auto">
                 <div class="panel-title border-b-1 border-gold pb-5 mb-5 flex justify-between items-center">
                     <h2 class="text-[45px] font-quarrel leading-0 flex items-center">
                         <RpgIcon name="scroll-unfurled" class="text-light me-2"/>
@@ -134,6 +171,10 @@ watch(() => store.events, (events) => {
                     </p>
                     <p v-else-if="store.loading" class="text-stone">Unrolling the scrolls…</p>
                     <p v-else-if="store.error" class="text-red" role="alert">{{ store.error }}</p>
+                    <p v-if="isDone && store.session" class="w-full rounded border border-gold bg-gold/15 p-2 text-sm text-cedar" role="status">
+                        🔒 This session is finished and locked.
+                        <template v-if="canWrite">As an admin you can still edit it.</template>
+                    </p>
                     <SessionLogWindow
                         v-else-if="store.session"
                         :can-write="canWrite"
@@ -147,6 +188,9 @@ watch(() => store.events, (events) => {
         
         <div class="basis-1/4 flex flex-col">
             <Panel class="mb-3">
+                <!-- A disabled fieldset disables every input inside it at once: the details
+                     can't be changed once the session is done (admins excepted). -->
+                <fieldset :disabled="isDone && !canWrite" class="contents">
                 <div>
                     <h3 class="font-tavern text-xl font-bold text-crimson">Session Details</h3>
                 </div>
@@ -218,10 +262,13 @@ watch(() => store.events, (events) => {
                 <div>
                     <TextField id="real-world-location" label="Real World Location" type="text" v-model="realWorldLocation"/>
                 </div>
+                </fieldset>
             </Panel>
 
             <Panel class="min-h-[28rem] flex-1">
-                <LootsPanel />
+                <fieldset :disabled="isDone && !canWrite" class="contents">
+                    <LootsPanel />
+                </fieldset>
             </Panel>
         </div>
     </div>

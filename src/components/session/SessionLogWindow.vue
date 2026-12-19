@@ -6,7 +6,7 @@ import { faArrowDown, faArrowUp, faPen, faTrash } from '@fortawesome/free-solid-
 import SessionLog from '@/components/session/SessionLog.vue'
 import { useGameSessionStore } from '@/stores/gameSession'
 import { parseApiError } from '@/lib/error'
-import { kindOfEvent } from '@/lib/quickLog'
+import { badgeColor, eventLook, kindOfEvent } from '@/lib/quickLog'
 import type { SessionEvent } from '@/types/session'
 
 // The session's log lines as a timeline, NEWEST FIRST.
@@ -104,6 +104,13 @@ async function remove(event: SessionEvent) {
   }
 }
 
+// Timeline marker: the line's icon in the same colour as its badge. The colour goes in through
+// a CSS variable, because Tailwind can't see class names built at runtime (bg-${color}).
+function marker(event: SessionEvent) {
+  const look = eventLook(event)
+  return { icon: look.icon, style: { '--marker-color': `var(--color-${badgeColor(look.color)})` } }
+}
+
 const canDrag = () => props.canWrite && props.editingId === null && !saving.value
 </script>
 
@@ -118,7 +125,7 @@ const canDrag = () => props.canWrite && props.editingId === null && !saving.valu
       <li
         v-for="(event, index) in shown"
         :key="event.id"
-        class="mb-2 ms-6 rounded-md border-2 transition-colors"
+        class="mb-2 ms-8 rounded-md border-2 transition-colors"
         :class="[
           overIndex === index && draggingIndex !== index ? 'border-gold' : 'border-transparent',
           draggingIndex === index ? 'opacity-50' : '',
@@ -131,7 +138,9 @@ const canDrag = () => props.canWrite && props.editingId === null && !saving.valu
         @drop.prevent="onDrop(index)"
         @dragend="onDragEnd"
       >
-        <div class="absolute w-3 h-3 bg-gold rounded-full mt-1.5 -start-1.5 border border-buffer"></div>
+        <div class="timeline-marker" :style="marker(event).style" aria-hidden="true">
+          <FontAwesomeIcon :icon="marker(event).icon" />
+        </div>
         <SessionLog :event="event">
           <!-- Icon-only controls; the aria-label/title say what each one does. -->
           <template v-if="canWrite" #actions>
@@ -185,6 +194,25 @@ const canDrag = () => props.canWrite && props.editingId === null && !saving.valu
 </template>
 
 <style scoped>
+/* Round marker on the timeline line, centred on the ol's left border. Same colour recipe as
+   Badge: a 40% tint of the colour as the fill, the full colour as the border. The parchment
+   under the tint keeps the timeline line from showing through. */
+.timeline-marker {
+  position: absolute;
+  inset-inline-start: -14px;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 1px solid var(--marker-color);
+  background: color-mix(in srgb, var(--marker-color) 40%, var(--color-parchment));
+  color: var(--color-leather);
+  font-size: 13px;
+}
+
 .log-icon-btn {
   display: inline-flex;
   align-items: center;

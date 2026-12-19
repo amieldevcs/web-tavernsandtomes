@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faDiceD20, faDiceD6 } from '@fortawesome/free-solid-svg-icons'
 
 import Badge from '../common/Badge.vue';
 import Avatar from '../common/Avatar.vue';
 
 import { describeEvent, formatTime } from '@/lib/sessionLog'
-import { eventLook } from '@/lib/quickLog'
+import { badgeColor, eventLook, isMiss, isTinted } from '@/lib/quickLog'
 import { sortInitiative } from '@/lib/initiative'
 import type { SessionEvent } from '@/types/session'
 
@@ -18,13 +20,31 @@ const props = defineProps<{
 }>()
 
 const look = computed(() => eventLook(props.event))
-// Pearl is a glow colour for the dark toolbar; on parchment a badge needs something darker.
-const badgeColor = computed(() => (look.value.color === 'pearl' ? 'almond' : look.value.color))
+const color = computed(() => badgeColor(look.value.color))
 const described = computed(() => describeEvent(props.event))
+const missed = computed(() => isMiss(props.event))
+// Rests and Roll Initiative: a light wash of the badge colour behind the whole entry.
+// Done with a CSS variable because Tailwind can't see class names built at runtime.
+const tint = computed(() =>
+    isTinted(props.event) ? { '--entry-tint': `var(--color-${color.value})` } : undefined,
+)
+
+// Dice roll line: 🎲 Perception Roll: 15 (+2 = 17): Passed
+const roll = computed(() => described.value.roll)
+const rollLabel = computed(() => (roll.value?.purpose ? `${roll.value.purpose} Roll` : 'Roll'))
+const rollModifier = computed(() => {
+    const r = roll.value
+    if (!r || !r.modifier || r.total === null) return ''
+    return `(${r.modifier > 0 ? '+' : ''}${r.modifier} = ${r.total})`
+})
+// Natural 1 = red, natural 20 = shining gold.
+const resultClass = computed(() =>
+    roll.value?.natural === 20 ? 'nat-20' : roll.value?.natural === 1 ? 'font-bold text-red-600' : 'font-bold',
+)
 const initiative = computed(() => (props.event.details?.initiative ? sortInitiative(props.event.details.initiative) : []))
 </script>
 <template>
-    <div class="p-2 flex flex-row items-start rounded-md bg-parchment/40">
+    <div class="p-2 flex flex-row items-start rounded-md bg-parchment/40" :class="{ 'entry-tinted': tint }" :style="tint">
         <div class="w-full flex justify-between gap-3">
             <div class="flex items-start min-w-0">
                 <div class="avatar me-4">
@@ -33,13 +53,33 @@ const initiative = computed(() => (props.event.details?.initiative ? sortInitiat
                 <div class="session-entry max-w-[600px] min-w-0">
                     <div class="session-entry--user mb-2">
                         <span v-if="event.log_characters" class="me-2">{{ event.log_characters }} —</span>
-                        <Badge :label="look.label" :color="badgeColor" :icon="look.icon" iconType="fontawesome"/>
+                        <!-- No icon on the badge: the icon sits on the timeline marker instead. -->
+                        <Badge :label="look.label" :color="color"/>
                         <span v-if="described.highlight" class="ms-2 item-looted font-medium rarity-uncommon text-almond">
-                            {{ described.highlight }}
-                        </span>
-                        <span v-else-if="preview" class="ms-2 text-stone italic">…</span>
+                            {{ described.highlight }}</span><span v-if="described.suffix" class="text-ink">{{ described.suffix }}</span>
+                        <!-- Attack / spell with no damage: it missed. -->
+                        <Badge v-if="missed" label="Missed" color="almond" class="ms-2"/>
+                        <span v-else-if="preview && !roll" class="ms-2 text-stone italic">…</span>
                         <span v-if="event.round" class="ms-2 text-xs text-almond">Round {{ event.round }}</span>
                     </div>
+
+                    <p v-if="roll" class="mb-1 flex flex-wrap items-center gap-x-1.5 text-sm text-ink">
+                        <FontAwesomeIcon :icon="roll.die && roll.die !== 'd20' ? faDiceD6 : faDiceD20" class="text-almond" :title="roll.die ?? 'd20'" />
+                        <span class="sr-only">{{ roll.die ?? 'd20' }}</span>
+                        <span>{{ rollLabel }}:</span>
+                        <template v-if="roll.result !== null">
+                            <span :class="resultClass">{{ roll.result }}</span>
+                            <span v-if="rollModifier" class="text-almond">{{ rollModifier }}</span>
+                        </template>
+                        <template v-if="roll.success !== null">
+                            <span v-if="roll.result !== null" class="-ms-1.5">:</span>
+                            <span class="font-bold uppercase" :class="roll.success ? 'text-green-700' : 'text-red-700'">
+                                {{ roll.success ? 'Passed' : 'Failed' }}
+                            </span>
+                        </template>
+                        <span v-if="roll.natural === 20" class="text-xs font-bold text-dark-gold">NAT 20!</span>
+                        <span v-else-if="roll.natural === 1" class="text-xs font-bold text-red-600">NAT 1</span>
+                    </p>
 
                     <p v-if="described.parts.length" class="text-sm text-ink mb-1">{{ described.parts.join(' · ') }}</p>
 
@@ -64,4 +104,30 @@ const initiative = computed(() => (props.event.details?.initiative ? sortInitiat
     </div>
 </template>
 <style>
+/* Light tint: ~15% of the entry's colour mixed into parchment, so the text stays easy to
+   read, plus a soft border in the same colour. */
+.entry-tinted {
+    background-color: color-mix(in srgb, var(--entry-tint) 15%, var(--color-parchment));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--entry-tint) 35%, transparent);
+}
+
+/* A natural 20: gold, glowing, gently pulsing. */
+.nat-20 {
+    font-weight: 800;
+    color: var(--color-dark-gold);
+    text-shadow:
+        0 0 4px var(--color-yellow),
+        0 0 10px var(--color-gold),
+        0 0 18px var(--color-shine);
+    animation: nat-20-shine 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes nat-20-shine {
+    from { text-shadow: 0 0 3px var(--color-yellow), 0 0 6px var(--color-gold); }
+    to   { text-shadow: 0 0 6px var(--color-yellow), 0 0 14px var(--color-gold), 0 0 24px var(--color-shine); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nat-20 { animation: none; }
+}
 </style>

@@ -28,6 +28,26 @@ const appRoutes: RouteRecordRaw[] = [
   // The same session page, for any session by id. props: true passes :id to the page as a
   // prop instead of it reading route.params itself.
   { path: '/game-sessions/:id', name: 'game-session', component: NewSessionView, props: true },
+  // "Characters" in the sidebar. With no character in the current campaign yet, go to
+  // character creation instead; with no campaign at all, make a campaign first (a character
+  // always belongs to one). beforeEnter runs after the global guard below, which has already
+  // loaded the current campaign, so hasCharacter is reliable here. Doing it in the route
+  // (not the sidebar) means typed URLs and bookmarks get the same redirect.
+  {
+    path: '/characters',
+    name: 'characters',
+    component: () => import('@/views/character/CharacterView.vue'),
+    beforeEnter: () => {
+      const campaign = useCampaignStore()
+      if (!campaign.hasCampaign) return { name: 'campaign-new' }
+      if (!campaign.hasCharacter) return { name: 'character-new' }
+    },
+  },
+  {
+    path: '/characters/new',
+    name: 'character-new',
+    component: () => import('@/views/character/NewCharacterView.vue'),
+  },
   { path: '/character-sheets', name: 'character-sheets', component: DashboardHome },
   { path: '/spells', name: 'spells', component: DashboardHome },
   { path: '/campaign/new', name: 'campaign-new', component: NewCampaign },

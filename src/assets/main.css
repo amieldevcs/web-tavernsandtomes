@@ -6,8 +6,8 @@
 
 /* Badge.vue builds its classes at runtime (`border-${color}`, `bg-${color}/40`), which Tailwind
    can't see in the source. These lines make sure the colours the session log uses exist. */
-@source inline("border-{blue,red,green,purple,cyan,orange,almond}");
-@source inline("bg-{blue,red,green,purple,cyan,orange,almond}/40");
+@source inline("border-{blue,red,green,purple,cyan,orange,almond,lime}");
+@source inline("bg-{blue,red,green,purple,cyan,orange,almond,lime}/40");
 
 
 @theme {
@@ -227,4 +227,56 @@
         0 0 3px var(--arcane-color),
         0 0 40px var(--arcane-color);
 
+}
+
+/* ---------------------------------------------------------------------------------------
+   Scrollbars: a thin gold thumb on a dark-brown track, everywhere (pages, sidebar, the
+   quick-log window). Parchment panels get a lighter, paper-edge thumb on no track.
+   scrollbar-color/scrollbar-width = Firefox and current Chrome/Edge; the ::-webkit-* rules
+   cover Safari and older Chromium.
+   --------------------------------------------------------------------------------------- */
+html,
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-gold) var(--color-dark-brown);
+}
+
+.parchment-sheet,
+.parchment-sheet * {
+    scrollbar-color: var(--color-paper-edge) transparent;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--color-dark-brown);
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--color-yellow), var(--color-gold) 40%, var(--color-dark-gold));
+    border: 2px solid var(--color-dark-brown);
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--color-yellow);
+}
+
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+.parchment-sheet ::-webkit-scrollbar-track,
+.parchment-sheet::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.parchment-sheet ::-webkit-scrollbar-thumb,
+.parchment-sheet::-webkit-scrollbar-thumb {
+    background: var(--color-paper-edge);
+    border-color: transparent;
+    background-clip: padding-box;
 }

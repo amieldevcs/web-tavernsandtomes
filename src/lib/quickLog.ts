@@ -1,10 +1,12 @@
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import {
+  faCampground,
   faCrosshairs,
   faDiceSix,
   faFlagCheckered,
   faHeartCrack,
   faMapLocationDot,
+  faMugHot,
   faPencil,
   faToolbox,
   faWandMagicSparkles,
@@ -61,6 +63,7 @@ export interface QuickLogKindConfig {
   noteLabel: string
   notePlaceholder: string
   noteRequired?: boolean // story notes ARE the note
+  missable?: boolean // attack / spell: no damage entered = it missed
 }
 
 export const QUICK_LOG_KINDS: Record<QuickLogKind, QuickLogKindConfig> = {
@@ -123,8 +126,9 @@ export const QUICK_LOG_KINDS: Record<QuickLogKind, QuickLogKindConfig> = {
     icon: faCrosshairs,
     color: 'red',
     logType: 'combat',
-    fields: ['target', 'roll', 'damage'],
+    fields: ['target', 'damage', 'roll'],
     character: 'required',
+    missable: true,
     noteLabel: 'Notes',
     notePlaceholder: 'Sneak attack, advantage…',
   },
@@ -133,8 +137,9 @@ export const QUICK_LOG_KINDS: Record<QuickLogKind, QuickLogKindConfig> = {
     icon: faWandMagicSparkles,
     color: 'cyan',
     logType: 'combat',
-    fields: ['spell', 'target', 'roll'],
+    fields: ['spell', 'target', 'damage', 'roll'],
     character: 'required',
+    missable: true,
     noteLabel: 'Notes',
     notePlaceholder: 'Upcast, concentration…',
   },
@@ -432,7 +437,43 @@ const COMBAT_LINES: Record<string, string> = {
   [COMBAT_END]: 'Finished combat',
 }
 
+// The colour a line's badge and timeline marker use. Pearl is a glow colour for the dark
+// toolbar; on parchment it needs something darker.
+export function badgeColor(color: ArcaneColor): string {
+  return color === 'pearl' ? 'almond' : color
+}
+
+// An attack or spell with no damage entered is a miss (shown with a "Missed" badge).
+export function isMiss(event: Pick<SessionEvent, 'log_action' | 'details'>): boolean {
+  const kind = kindOfEvent(event)
+  return !!kind && !!QUICK_LOG_KINDS[kind].missable && event.details?.damage == null
+}
+
+// Short / Long Rest: one click on the toolbar writes one of these (log_type 'rest', no form).
+// For now they are plain lines; rest details (hit dice, spell slots…) can come later.
+export const REST_ACTIONS = {
+  short_rest: { label: 'Short Rest', color: 'green', icon: faMugHot },
+  long_rest: { label: 'Long Rest', color: 'lime', icon: faCampground },
+} as const satisfies Record<string, EventLook>
+
+export type RestAction = keyof typeof REST_ACTIONS
+
+// Milestone lines that get a lightly tinted background in the log, so rests and the start of
+// a fight stand out when scrolling, without drowning the text (see SessionLog.vue).
+const TINTED_ACTIONS: string[] = ['short_rest', 'long_rest', COMBAT_START]
+
+export function isTinted(event: Pick<SessionEvent, 'log_action'>): boolean {
+  return TINTED_ACTIONS.includes(event.log_action)
+}
+
+export function restPayload(action: RestAction): SessionEventPayload {
+  return { log_type: 'rest', log_action: action, log_characters: WHOLE_PARTY }
+}
+
 export function eventLook(event: Pick<SessionEvent, 'log_action'>): EventLook {
+  const rest = REST_ACTIONS[event.log_action as RestAction]
+  if (rest) return rest
+
   const kind = kindOfEvent(event)
   if (kind) {
     const config = QUICK_LOG_KINDS[kind]

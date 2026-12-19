@@ -18,6 +18,10 @@ export const useCampaignStore = defineStore('campaign', () => {
   // The API falls back to the newest campaign, so current === null means "no campaigns".
   const hasCampaign = computed(() => current.value !== null)
 
+  // Does the logged-in user have a character in the CURRENT campaign? Comes with the campaign
+  // itself (my_character_id), so switching campaign updates it without an extra request.
+  const hasCharacter = computed(() => current.value?.my_character_id != null)
+
   // ---- Party members of the CURRENT campaign -------------------------------------------
   // Cached per campaign: membersFor remembers which campaign `members` belongs to, so a
   // second component asking for them doesn't trigger a second request.
@@ -143,7 +147,7 @@ export const useCampaignStore = defineStore('campaign', () => {
   }
 
   return {
-    current, campaigns, listLoaded, loadingList, listError, switching, hasCampaign,
+    current, campaigns, listLoaded, loadingList, listError, switching, hasCampaign, hasCharacter,
     init, loadCampaigns, setCurrent, refresh, reset,
     members, loadingMembers, membersError, memberCount, loadMembers,
   }

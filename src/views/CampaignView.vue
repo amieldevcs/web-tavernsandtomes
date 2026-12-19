@@ -18,6 +18,7 @@ import QuickAction from '@/components/elements/QuickAction.vue';
 import SessionSummary from '@/components/session/LastSessionSummary.vue';
 import PartyMembers from '@/components/campaign/PartyMembers.vue';
 import StartCampaignPanel from '@/components/campaign/StartCampaignPanel.vue';
+import CreateCharacterPanel from '@/components/characters/CreateCharacterPanel.vue';
 import IconSwords from '~icons/material-symbols/Swords'
 import IconEdit from '~icons/material-symbols/EditSquare'
 import IconPersonAdd from '~icons/material-symbols/PersonAdd'
@@ -72,6 +73,11 @@ const titleSettings = computed<PanelTitleSettings>(() => ({
 
     <div v-if="showStart && campaign.current && !campaign.current.is_started" class="mb-5">
         <StartCampaignPanel :campaign="campaign.current" @started="onStarted" @close="showStart = false" />
+    </div>
+
+    <!-- Only renders when the user has no character in the current campaign. -->
+    <div v-if="campaign.hasCampaign && !campaign.hasCharacter" class="mb-5">
+        <CreateCharacterPanel />
     </div>
 
     <div class="flex flex-row gap-5">
