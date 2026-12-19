@@ -1,7 +1,8 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useRoute, RouterLink } from 'vue-router'
+import { useRoute, RouterLink, type RouteLocationRaw } from 'vue-router'
+import type { PropType } from 'vue'
 
 import RpgIcon from './RpgIcon.vue';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
@@ -13,8 +14,9 @@ const props = defineProps({
         type: String,
         default: 'New Button'
     },
+    // A path string or a named route object ({ name: 'game-session', params: {...} }).
     to: {
-        type: String,
+        type: [String, Object] as PropType<RouteLocationRaw>,
         required: false
     },
     type: {
@@ -31,7 +33,11 @@ const props = defineProps({
             'blue',
             'orange',
             'black',
-            'purple'
+            'purple',
+            'green',
+            'lime',
+            'shine',
+            'pink'
         ].includes(value)
     },
     iconType: {
@@ -46,6 +52,18 @@ const props = defineProps({
     icon: {
         type: [String, Object, Function],
         required: false
+    },
+    // The "currently selected" look (same as hover, but it stays), e.g. the open quick log.
+    // Pair it with aria-pressed on toggle buttons so screen readers hear the state too.
+    active: {
+        type: Boolean,
+        default: false
+    },
+    // 'sm' = compact version for toolbars.
+    size: {
+        type: String,
+        default: 'md',
+        validator: (value: string) => ['md', 'sm'].includes(value)
     }
 })
 
@@ -53,7 +71,10 @@ const emit = defineEmits(['click'])
 
 const letters = computed(() => Array.from(props.label))
 
-const arcaneClass = computed(() => `arcane-${props.arcaneColor}`)
+const arcaneClass = computed(() => [
+    `arcane-${props.arcaneColor}`,
+    { 'is-active': props.active, 'is-sm': props.size === 'sm' },
+])
 </script>
 
 <template>
@@ -61,7 +82,7 @@ const arcaneClass = computed(() => `arcane-${props.arcaneColor}`)
         :is="to ? RouterLink : 'button'"
         v-bind="to ? {to: to} : ''" 
         :type="type"
-        :class="['glyph-button', arcaneClass]"
+        :class="['glyph-button', ...arcaneClass]"
         @click="emit('click', $event)"
     >
         <!-- Floating Icon -->
@@ -198,7 +219,11 @@ const arcaneClass = computed(() => `arcane-${props.arcaneColor}`)
         text-shadow 0.15s ease;
 }
 
-/* Button Hover */
+/* Button Hover (and the active state, which keeps the hover look) */
+.glyph-button.is-active {
+    border-color: var(--arcane-color);
+}
+.glyph-button.is-active,
 .glyph-button:hover {
     box-shadow:
         0 0 3px var(--arcane-color),
@@ -208,6 +233,7 @@ const arcaneClass = computed(() => `arcane-${props.arcaneColor}`)
 }
 
 /* Icon activates first */
+.glyph-button.is-active .glyph-icon::before,
 .glyph-button:hover .glyph-icon::before {
     border-color: var(--color-gold);
     left: 0px;
@@ -215,6 +241,7 @@ const arcaneClass = computed(() => `arcane-${props.arcaneColor}`)
     width: 30px;
     transform: rotate(90deg);
 }
+.glyph-button.is-active .glyph-icon::after,
 .glyph-button:hover .glyph-icon::after {
     border-color: var(--color-gold);
     left: 0px;
@@ -227,6 +254,7 @@ const arcaneClass = computed(() => `arcane-${props.arcaneColor}`)
 }
 
 /* Progressive text activation */
+.glyph-button.is-active .glyph-letter,
 .glyph-button:hover .glyph-letter {
     color: var(--arcane-color);
 
@@ -236,6 +264,42 @@ const arcaneClass = computed(() => `arcane-${props.arcaneColor}`)
         0 0 40px var(--arcane-color);
 
     transition-delay: calc(var(--letter-index) * 25ms);
+}
+
+/* Small version */
+.glyph-button.is-sm {
+    padding: 3px 10px;
+    font-size: 12px;
+    border-width: 1px;
+}
+.glyph-button.is-sm .glyph-icon {
+    width: 24px;
+    margin-right: 6px;
+}
+.glyph-button.is-sm .glyph-icon::before {
+    height: 14px;
+    width: 14px;
+    left: -4px;
+}
+.glyph-button.is-sm .glyph-icon::after {
+    height: 22px;
+    width: 22px;
+    left: 2px;
+}
+.glyph-button.is-sm.is-active .glyph-icon::before,
+.glyph-button.is-sm:hover .glyph-icon::before,
+.glyph-button.is-sm.is-active .glyph-icon::after,
+.glyph-button.is-sm:hover .glyph-icon::after {
+    left: 0px;
+    height: 20px;
+    width: 20px;
+}
+.glyph-button.is-sm .glyph-icon :deep(svg),
+.glyph-button.is-sm .glyph-icon :deep(i) {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+    margin-right: 0;
 }
 
 /* Keyboard accessibility */

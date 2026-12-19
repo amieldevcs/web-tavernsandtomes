@@ -1,31 +1,47 @@
 <script setup lang="ts">
 
-// import Panel from "@/components/elements/Panel.vue";
+import { computed } from 'vue'
+import { useRouter } from 'vue-router'
 import Separator from '@/components/elements/Separator.vue'
-
-import type { Component } from "vue";
-import Buttons from '../common/Buttons.vue';
-
-type panelButtons = {
-    text: string
-    to?: string
-    color: string
-    icon?: string | Component
-}
+import GlyphButton from '@/components/common/GlyphButton.vue'
+import ArcaneButton from '@/components/common/ArcaneButton.vue'
+import Buttons from '@/components/common/Buttons.vue'
+import { useCampaignRoles } from '@/composables/useCampaignRoles'
+import type { PanelTitleButton, PanelTitleSettings } from '@/types/panelTitle'
 
 defineOptions({ name: 'PanelTitle' });
-
 
 const props = withDefaults(defineProps<{
     imgSrc?: string,
     title: string,
     subTitle?: string,
-    buttons?: panelButtons[]
+    // Description, action buttons and who may see them. See src/types/panelTitle.ts.
+    settings?: PanelTitleSettings
 }>(), {
     title: 'Panel Title',
 })
 
+const router = useRouter()
+const { canSee } = useCampaignRoles()
 
+// The whole settings block is hidden when the viewer lacks the block-level role.
+const showSettings = computed(() => !!props.settings && canSee(props.settings.roles))
+
+// Then each button is filtered by its own roles.
+const visibleButtons = computed(() =>
+    showSettings.value ? (props.settings?.buttons ?? []).filter((b) => canSee(b.roles)) : [],
+)
+
+// String icons are rpg-awesome names; components are unplugin-icons (material).
+function iconTypeOf(b: PanelTitleButton) {
+    return b.iconType ?? (typeof b.icon === 'string' ? 'rpg' : 'material')
+}
+
+// Buttons.vue is a plain <button> (no `to` prop), so links are navigated by hand.
+function onPlainClick(b: PanelTitleButton, event: MouseEvent) {
+    if (b.onClick) b.onClick(event)
+    else if (b.to) router.push(b.to)
+}
 
 </script>
 
@@ -43,6 +59,45 @@ const props = withDefaults(defineProps<{
                     <h1 class="text-[35px] font-tavern text-cream font-bold">{{ props.title }}</h1>
 
                     <Separator />
+
+                    <template v-if="showSettings">
+                        <p v-if="props.settings?.description" class="mt-3 max-w-prose text-parchment font-playfair">
+                            {{ props.settings.description }}
+                        </p>
+
+                        <div v-if="visibleButtons.length" class="mt-4 flex flex-row flex-wrap gap-2">
+                            <template v-for="b in visibleButtons" :key="b.label">
+                                <ArcaneButton
+                                    v-if="b.variant === 'arcane'"
+                                    :label="b.label"
+                                    :to="b.to"
+                                    :icon="b.icon"
+                                    :iconType="iconTypeOf(b)"
+                                    :arcaneColor="b.color ?? 'blue'"
+                                    @click="b.onClick?.($event)"
+                                />
+
+                                <Buttons
+                                    v-else-if="b.variant === 'button'"
+                                    :color="b.color ?? 'blue'"
+                                    @click="onPlainClick(b, $event)"
+                                >
+                                    <component v-if="b.icon && typeof b.icon !== 'string'" :is="b.icon" class="text-xl" />
+                                    <span>{{ b.label }}</span>
+                                </Buttons>
+
+                                <GlyphButton
+                                    v-else
+                                    :label="b.label"
+                                    :to="b.to"
+                                    :icon="b.icon"
+                                    :iconType="iconTypeOf(b)"
+                                    :arcaneColor="b.color ?? 'blue'"
+                                    @click="b.onClick?.($event)"
+                                />
+                            </template>
+                        </div>
+                    </template>
                 </div>
                 <!-- end basis -->
 

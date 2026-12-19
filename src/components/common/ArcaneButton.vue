@@ -1,7 +1,8 @@
 <script setup lang="ts">
 
 import { ref, computed } from 'vue'
-import { useRoute, RouterLink } from 'vue-router'
+import { useRoute, RouterLink, type RouteLocationRaw } from 'vue-router'
+import type { PropType } from 'vue'
 
 import RpgIcon from './RpgIcon.vue';
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
@@ -15,8 +16,9 @@ const props = defineProps({
         required: true,
         default: "Action"
     },
+    // A path string or a named route object ({ name: 'game-session', params: {...} }).
     to: {
-        type: String,
+        type: [String, Object] as PropType<RouteLocationRaw>,
         required: false
     },
     iconType: {
@@ -42,12 +44,31 @@ const props = defineProps({
             'blue',
             'orange',
             'black',
-            'purple'
+            'purple',
+            'green',
+            'lime',
+            'shine',
+            'pink'
         ].includes(value)
+    },
+    // The "currently selected" look, e.g. the quick-log type that is open right now.
+    // Pair it with aria-pressed on toggle buttons so screen readers hear the state too.
+    active: {
+        type: Boolean,
+        default: false
+    },
+    // 'sm' = compact version for toolbars (smaller padding, orb and icon).
+    size: {
+        type: String,
+        default: 'md',
+        validator: (value: string) => ['md', 'sm'].includes(value)
     }
 })
 
-const arcaneClass = computed( () => `arcane-${props.arcaneColor}` )
+const arcaneClass = computed( () => [
+    `arcane-${props.arcaneColor}`,
+    { 'is-active': props.active, 'is-sm': props.size === 'sm' },
+] )
 
 
 </script>
@@ -76,7 +97,7 @@ const arcaneClass = computed( () => `arcane-${props.arcaneColor}` )
             <RpgIcon
                 v-if="iconType === 'rpg'"
                 :name="icon as string"
-                class="rotate-[25deg] block relative z-5 text-[40px] me-3 text-cream leading-0"
+                class="block relative z-5 text-[40px] me-3 text-cream leading-0"
             />
 
                 <!-- Font Awesome -->
@@ -148,6 +169,66 @@ const arcaneClass = computed( () => `arcane-${props.arcaneColor}` )
         0 0 3px var(--arcane-color),
         0 0 5px var(--arcane-color),
         0 0 10px rgba(var(--arcane-rgb), 0.5);
+}
+
+/* ACTIVE: the border takes the arcane colour and the circle + label glow harder */
+
+.arcane-button.is-active {
+    border-color: var(--arcane-color);
+    box-shadow:
+        0 0 3px var(--arcane-color),
+        0 0 10px rgba(var(--arcane-rgb), 0.45);
+}
+
+.arcane-button.is-active .arcane-button-icon-after {
+    box-shadow:
+        0 0 3px var(--arcane-color),
+        0 0 6px var(--arcane-color),
+        0 0 14px var(--arcane-color),
+        0 0 28px rgba(var(--arcane-rgb), 0.8);
+}
+
+.arcane-button.is-active span {
+    text-shadow:
+        0 0 5px var(--arcane-color),
+        0 0 10px var(--arcane-color),
+        0 0 45px var(--arcane-color);
+}
+
+.arcane-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* SMALL: same look, less room. !important because the icon sizes are Tailwind classes
+   on the icon elements themselves (text-[40px], me-3). */
+
+.arcane-button.is-sm {
+    padding: 4px 10px;
+    max-height: 34px;
+    font-size: 13px;
+}
+
+.arcane-button.is-sm .arcane-button-icon {
+    width: 26px;
+}
+
+.arcane-button.is-sm .arcane-button-icon-before {
+    height: 15px;
+    width: 15px;
+    left: 3px;
+}
+
+.arcane-button.is-sm .arcane-button-icon-after {
+    height: 20px;
+    width: 20px;
+    left: 0px;
+}
+
+.arcane-button.is-sm .arcane-button-icon > :not(div) {
+    font-size: 16px !important;
+    width: 14px;
+    margin-right: 6px !important;
 }
 
 /* HOVER */

@@ -21,9 +21,11 @@ import { faDragon, faFeather } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
 import dashboardImage from "@/assets/icons/sign-gold.png";
+import PartyMembers from '@/components/campaign/PartyMembers.vue';
 
 const adventurer = ref('Adventurer');
-const playerCount = ref(1);
+// Real party size from the campaign store (falls back to members_count until loaded).
+const playerCount = computed(() => campaignStore.memberCount);
 
 </script>
 <template>
@@ -54,7 +56,7 @@ const playerCount = ref(1);
                         <div class="basis-1/3">
                             <div class="flex items-center justify-between">
                                 <a href="#" class="flex flex-col items-center gap-2">
-                                    <span class="text-[25px] text-gold"><RpgIcon name="helmet"/></span>{{ playerCount }} Players
+                                    <span class="text-[25px] text-gold"><RpgIcon name="helmet"/></span>{{ playerCount }} {{ playerCount === 1 ? 'Player' : 'Players' }}
                                 </a>
 
                                 <a href="#" class="flex flex-col items-center gap-2">
@@ -71,6 +73,10 @@ const playerCount = ref(1);
                         <!-- end basis -->
                     </div>
                     <!-- end flex -->
+
+                    <div v-if="campaign" class="mt-2">
+                        <PartyMembers variant="chips" />
+                    </div>
                 </div>
                 <!-- end campaign settings -->
 

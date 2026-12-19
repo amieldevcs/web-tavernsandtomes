@@ -23,10 +23,17 @@ const appRoutes: RouteRecordRaw[] = [
   { path: '/', name: 'home', component: DashboardHome },
   { path: '/campaign', name: 'campaign', component: CampaignView },
   { path: '/game-sessions', name: 'game-sessions', component: GameSessionView },
+  // Listed before /game-sessions/:id so "new" is never read as a session id.
   { path: '/game-sessions/new', name: 'game-sessions-new', component: NewSessionView },
+  // The same session page, for any session by id. props: true passes :id to the page as a
+  // prop instead of it reading route.params itself.
+  { path: '/game-sessions/:id', name: 'game-session', component: NewSessionView, props: true },
   { path: '/character-sheets', name: 'character-sheets', component: DashboardHome },
   { path: '/spells', name: 'spells', component: DashboardHome },
   { path: '/campaign/new', name: 'campaign-new', component: NewCampaign },
+  // Both act on the CURRENT campaign (like /campaign), so they need no :id.
+  { path: '/campaign/edit', name: 'campaign-edit', component: () => import('@/views/campaign/EditCampaignView.vue') },
+  { path: '/campaign/invite', name: 'campaign-invite', component: () => import('@/views/campaign/InvitePlayersView.vue') },
 
   // Was `component: () => {}`, which renders nothing. Lazy-loads the real page.
   { path: '/about', name: 'about', component: () => import('../views/About.vue') },

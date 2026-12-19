@@ -1,46 +1,156 @@
 <script setup lang="ts">
+import { computed, nextTick, ref, watch } from 'vue'
+import { faFlagCheckered } from '@fortawesome/free-solid-svg-icons'
+
 import GlyphButton from '../common/GlyphButton.vue';
 import ArcaneButton from '../common/ArcaneButton.vue';
-import { 
-    faMapLocationDot,
-    faToolbox,
-    faDiceSix,
-    faPencil
- } from '@fortawesome/free-solid-svg-icons'
+import QuickLogPanel from './QuickLogPanel.vue';
+import InitiativeDialog from './InitiativeDialog.vue';
+
+import { useGameSessionStore } from '@/stores/gameSession'
+import { COMBAT_END, deriveCombat } from '@/lib/combat'
+import { parseApiError } from '@/lib/error'
+import { COMBAT_KINDS, NORMAL_KINDS, QUICK_LOG_KINDS, kindOfEvent, type QuickLogKind } from '@/lib/quickLog'
+import type { SessionEvent } from '@/types/session'
+
+// The quick-log window at the bottom of the session page.
+//   - top row: one ArcaneButton per quick log (the open one is "active"), the rests, and
+//     Roll Initiative / Finish Combat
+//   - below: the fields of the open quick log + Current Entry preview + "+ Add Entry"
+// Combat is read from the log (combat_start ... combat_end), so a reload keeps the mode.
+// The window has a fixed 340px height so switching log type never makes it jump; a form
+// taller than that (e.g. many item rows) scrolls inside the window.
+const props = defineProps<{ editing: SessionEvent | null }>()
+const emit = defineEmits<{ doneEditing: [] }>()
+
+const store = useGameSessionStore()
+
+const combat = computed(() => deriveCombat(store.events))
+const kinds = computed(() => (combat.value.active ? COMBAT_KINDS : NORMAL_KINDS))
+const kind = ref<QuickLogKind>(NORMAL_KINDS[0]!)
+const panel = ref<InstanceType<typeof QuickLogPanel> | null>(null)
+
+const initiativeOpen = ref(false)
+const finishing = ref(false)
+const message = ref('')
+
+// Entering / leaving combat swaps the button set; keep the open kind if it exists in both
+// (Skill Check, Notes), otherwise open the first one.
+watch(kinds, (list) => {
+  if (!list.includes(kind.value)) kind.value = list[0]!
+})
+
+// "Edit" on a log line opens that line's quick log.
+watch(
+  () => props.editing,
+  (event) => {
+    const editKind = event && kindOfEvent(event)
+    if (editKind) kind.value = editKind
+  },
+)
+
+function choose(next: QuickLogKind) {
+  if (props.editing) emit('doneEditing') // switching kind abandons the edit
+  kind.value = next
+  nextTick(() => panel.value?.focus())
+}
+
+async function finishCombat() {
+  if (finishing.value) return
+  finishing.value = true
+  message.value = ''
+  try {
+    await store.addEvent({ log_type: 'combat', log_action: COMBAT_END, round: combat.value.round || null })
+  } catch (err) {
+    message.value = parseApiError(err).message
+  } finally {
+    finishing.value = false
+  }
+}
 </script>
 <template>
-    <nav class="bg-leather/80 border-t border-gold fixed end-0 bottom-0 z-20 w-[82vw] min-h-[17rem]">
-        <div class="mx-auto flex max-w-screen flex-wrap items-center justify-between py-2 px-1">
+    <nav
+        class="border-t sticky bottom-0 z-20 h-[340px] overflow-y-auto pt-2 pb-5 transition-colors duration-500"
+        :class="combat.active ? 'bg-red/60 border-red' : 'bg-leather/80 border-gold'"
+        aria-label="Quick logs"
+    >
+        <!-- Quick-log types + rests + combat. The divider below separates them from the form. -->
+        <div
+            class="mx-auto flex max-w-screen flex-wrap items-center justify-between gap-3 py-3 px-5 mb-5 border-b"
+            :class="combat.active ? 'border-cream/40' : 'border-gold/60'"
+        >
 
-            <div class="flex gap-2">
-                <ArcaneButton label="Travel" arcaneColor="blue" :icon="faMapLocationDot" iconType="fontawesome" class="mb-3 text-"/>
-                <ArcaneButton label="Loot" arcaneColor="red" :icon="faToolbox" iconType="fontawesome" class="mb-3"/>
-                <ArcaneButton label="Skill Check" arcaneColor="green" :icon="faDiceSix" iconType="fontawesome" class="mb-3"/>
-                <ArcaneButton label="Note" arcaneColor="blue" :icon="faPencil" iconType="fontawesome" class="mb-3"/>
+            <div class="flex flex-wrap gap-2" role="group" aria-label="Quick log type">
+                <GlyphButton
+                    v-for="key in kinds"
+                    :key="key"
+                    size="sm"
+                    :label="QUICK_LOG_KINDS[key].label"
+                    :arcaneColor="QUICK_LOG_KINDS[key].color"
+                    :icon="QUICK_LOG_KINDS[key].icon"
+                    iconType="fontawesome"
+                    :active="kind === key"
+                    :aria-pressed="kind === key"
+                    @click="choose(key)"
+                />
             </div>
 
-            <div class="flex gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+                <span v-if="combat.active" class="font-tavern text-lg text-cream">Round {{ combat.round }}</span>
                 <GlyphButton
+                    size="sm"
                     label="Short Rest"  
                     iconType="rpg"
                     icon="vial"
                     arcaneColor="green"
                 />
                 <GlyphButton
+                    size="sm"
                     label="Long Rest"
                     iconType="rpg"
                     icon="campfire"
                     arcaneColor="lime"
                 />
-                <GlyphButton
-                    label="Roll Initiative"                    
+                <ArcaneButton
+                    v-if="!combat.active"
+                    type="button"
+                    size="sm"
+                    label="Roll Initiative"
                     iconType="rpg"
                     icon="crossed-swords"
                     arcaneColor="red"
+                    @click="initiativeOpen = true"
+                />
+                <ArcaneButton
+                    v-else
+                    type="button"
+                    size="sm"
+                    :label="finishing ? 'Finishing…' : 'Finish Combat'"
+                    iconType="fontawesome"
+                    :icon="faFlagCheckered"
+                    arcaneColor="pearl"
+                    :disabled="finishing"
+                    @click="finishCombat"
                 />
             </div>
 
         </div>
+
+        <p v-if="message" class="mx-5 mb-3 rounded border border-red bg-red/10 p-2 text-sm text-cream" role="alert">{{ message }}</p>
+
+        <div class="px-5 pb-2">
+            <QuickLogPanel
+                ref="panel"
+                :kind="kind"
+                :combat="combat.active"
+                :round="combat.active ? combat.round : null"
+                :editing="editing"
+                @saved="editing && emit('doneEditing')"
+                @cancel-edit="emit('doneEditing')"
+            />
+        </div>
+
+        <InitiativeDialog v-model:open="initiativeOpen" />
     </nav>
 </template>
 

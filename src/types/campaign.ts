@@ -13,7 +13,8 @@ export interface Campaign {
     is_admin: boolean
     is_dm: boolean
     is_current: boolean
-    member_count?: number
+    // Only sent when the API counted members (withCount), so it can be missing.
+    members_count?: number
 }
 
 // One person in a campaign (GET /campaigns/{id}/members)
@@ -32,8 +33,39 @@ export interface CampaignPayload {
     ruleset?: string
 }
 
+// What PATCH /campaigns/{id} accepts (only before the campaign starts)
+export interface UpdateCampaignPayload {
+    campaign_name?: string
+    description?: string
+    ruleset?: string
+}
+
 // What POST /campaigns/{id}/start accepts
 export interface StartCampaignPayload {
     assigned_dungeon_master: number
     campaign_start_date?: string
+}
+// One invitation (CampaignInvitationResource on the Laravel side)
+export interface CampaignInvitation {
+    invitation_id: string
+    email: string
+    status: 'pending' | 'accepted' | 'declined' | 'revoked' | 'expired'
+    invited_by?: string | null
+    expires_at: string
+    accepted_at?: string | null
+    // True when the invited person already made a character in this campaign
+    has_character: boolean
+    created_at: string
+}
+
+// Emails the API did not invite, e.g. the person is already a member
+export interface SkippedInvitation {
+    email: string
+    reason: 'already_member' | string
+}
+
+// What POST /campaigns/{id}/invitations returns
+export interface SendInvitationsResult {
+    data: CampaignInvitation[]
+    skipped: SkippedInvitation[]
 }
