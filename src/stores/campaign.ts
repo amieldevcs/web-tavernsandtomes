@@ -1,7 +1,8 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import api from '@/api/client'
-import type { Campaign } from '@/types/campaign'
+import { fetchMembers } from '@/api/campaign'
+import type { Campaign, CampaignMember } from '@/types/campaign'
 
 export const useCampaignStore = defineStore('campaign', () => {
   // The campaign the user is currently playing in, or null if they have none.
@@ -16,6 +17,60 @@ export const useCampaignStore = defineStore('campaign', () => {
 
   // The API falls back to the newest campaign, so current === null means "no campaigns".
   const hasCampaign = computed(() => current.value !== null)
+
+  // ---- Party members of the CURRENT campaign -------------------------------------------
+  // Cached per campaign: membersFor remembers which campaign `members` belongs to, so a
+  // second component asking for them doesn't trigger a second request.
+  const members = ref<CampaignMember[]>([])
+  const membersFor = ref<string | null>(null)
+  const loadingMembers = ref(false)
+  const membersError = ref(false)
+  // Every request gets a number. If the user switches campaign while a request is in
+  // flight, the older answer arrives with an old number and is ignored.
+  let membersRequest = 0
+
+  // Real count once loaded; before that, fall back to the count the campaign came with.
+  const memberCount = computed(() =>
+    membersFor.value === current.value?.campaign_id
+      ? members.value.length
+      : (current.value?.members_count ?? 0),
+  )
+
+  async function loadMembers(force = false): Promise<void> {
+    const campaignId = current.value?.campaign_id
+    if (!campaignId) return
+    if (!force && membersFor.value === campaignId) return
+
+    const requestId = ++membersRequest
+    loadingMembers.value = true
+    membersError.value = false
+    try {
+      const list = await fetchMembers(campaignId)
+      if (requestId !== membersRequest) return // a newer request has taken over
+      members.value = list
+      membersFor.value = campaignId
+    } catch {
+      if (requestId === membersRequest) membersError.value = true
+    } finally {
+      if (requestId === membersRequest) loadingMembers.value = false
+    }
+  }
+
+  function clearMembers(): void {
+    membersRequest++ // invalidates anything still in flight
+    members.value = []
+    membersFor.value = null
+    loadingMembers.value = false
+    membersError.value = false
+  }
+
+  // Campaign changed (switcher, logout, new campaign): the cached party is someone else's.
+  watch(
+    () => current.value?.campaign_id,
+    (id, oldId) => {
+      if (id !== oldId) clearMembers()
+    },
+  )
 
   // Runs once per page load (the router guard awaits it, like auth.init()).
   let initPromise: Promise<void> | null = null
@@ -84,10 +139,12 @@ export const useCampaignStore = defineStore('campaign', () => {
     listLoaded.value = false
     listError.value = false
     initPromise = null
+    clearMembers()
   }
 
   return {
     current, campaigns, listLoaded, loadingList, listError, switching, hasCampaign,
     init, loadCampaigns, setCurrent, refresh, reset,
+    members, loadingMembers, membersError, memberCount, loadMembers,
   }
 })

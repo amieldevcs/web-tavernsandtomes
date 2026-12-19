@@ -1,0 +1,447 @@
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
+import {
+  faCrosshairs,
+  faDiceSix,
+  faFlagCheckered,
+  faHeartCrack,
+  faMapLocationDot,
+  faPencil,
+  faToolbox,
+  faWandMagicSparkles,
+} from '@fortawesome/free-solid-svg-icons'
+import type { Die, EventDetails, LogType, SessionEvent, SessionEventPayload } from '@/types/session'
+import { DICE } from '@/types/session'
+import { WHOLE_PARTY } from '@/lib/characters'
+import { COMBAT_END, COMBAT_START, NEXT_ROUND } from '@/lib/combat'
+
+// ---------------------------------------------------------------------------------------
+// Quick-log configuration. WHICH fields and actions each quick log has is data, not
+// template logic: to add a kind or an action, add an entry here and the form renders it.
+// ---------------------------------------------------------------------------------------
+
+export type QuickLogKind = 'travel' | 'loot' | 'skill_check' | 'story' | 'attack' | 'cast_spell' | 'status'
+
+// Groups of inputs the form knows how to render.
+export type FieldGroup =
+  | 'destination'
+  | 'items'
+  | 'gold'
+  | 'recipient'
+  | 'purpose'
+  | 'roll'
+  | 'outcome'
+  | 'target'
+  | 'spell'
+  | 'damage'
+  | 'status'
+
+// party    = optional; nobody picked means the whole party
+// required = one character must be picked
+// none     = no character input (story notes)
+export type CharacterMode = 'party' | 'required' | 'none'
+
+// Colours ArcaneButton and Badge both understand.
+export type ArcaneColor = 'blue' | 'red' | 'green' | 'purple' | 'cyan' | 'orange' | 'pearl' | 'lime'
+
+export interface ActionOption {
+  value: string // stored as log_action
+  label: string // shown in the dropdown AND in the log line
+  gold?: 'gained' | 'spent' // sign of details.gold_delta
+  fields?: FieldGroup[] // extra fields only this action has
+}
+
+export interface QuickLogKindConfig {
+  label: string
+  icon: IconDefinition
+  color: ArcaneColor
+  logType: LogType // outside combat; in combat every line is 'combat'
+  actions?: ActionOption[] // no list = log_action is the kind itself
+  fields: FieldGroup[]
+  character: CharacterMode
+  noteLabel: string
+  notePlaceholder: string
+  noteRequired?: boolean // story notes ARE the note
+}
+
+export const QUICK_LOG_KINDS: Record<QuickLogKind, QuickLogKindConfig> = {
+  travel: {
+    label: 'Travel',
+    icon: faMapLocationDot,
+    color: 'blue',
+    logType: 'exploration',
+    actions: [
+      { value: 'arrived', label: 'Arrived' },
+      { value: 'walked_to', label: 'Walked to' },
+      { value: 'traveled_to', label: 'Traveled to' },
+      { value: 'teleported', label: 'Teleported' },
+      { value: 'entered', label: 'Entered' },
+    ],
+    fields: ['destination'],
+    character: 'party',
+    noteLabel: 'Notes',
+    notePlaceholder: 'Anything worth remembering about the trip',
+  },
+  loot: {
+    label: 'Loot',
+    icon: faToolbox,
+    color: 'purple',
+    logType: 'loot',
+    actions: [
+      { value: 'looted', label: 'Looted', gold: 'gained' },
+      { value: 'received', label: 'Received', gold: 'gained' },
+      { value: 'purchased', label: 'Purchased', gold: 'spent' },
+      { value: 'crafted', label: 'Crafted', gold: 'spent', fields: ['recipient'] },
+    ],
+    fields: ['items', 'gold'],
+    character: 'party',
+    noteLabel: 'Notes',
+    notePlaceholder: 'Where it came from, who has it…',
+  },
+  skill_check: {
+    label: 'Skill Check',
+    icon: faDiceSix,
+    color: 'green',
+    logType: 'general',
+    fields: ['purpose', 'roll', 'outcome'],
+    character: 'required',
+    noteLabel: 'Notes',
+    notePlaceholder: 'What the roll was for',
+  },
+  story: {
+    label: 'Notes',
+    icon: faPencil,
+    color: 'pearl',
+    logType: 'general',
+    fields: [],
+    character: 'none',
+    noteLabel: 'What happened?',
+    notePlaceholder: 'The innkeeper slid a sealed letter across the bar…',
+    noteRequired: true,
+  },
+  attack: {
+    label: 'Attack',
+    icon: faCrosshairs,
+    color: 'red',
+    logType: 'combat',
+    fields: ['target', 'roll', 'damage'],
+    character: 'required',
+    noteLabel: 'Notes',
+    notePlaceholder: 'Sneak attack, advantage…',
+  },
+  cast_spell: {
+    label: 'Cast Spell',
+    icon: faWandMagicSparkles,
+    color: 'cyan',
+    logType: 'combat',
+    fields: ['spell', 'target', 'roll'],
+    character: 'required',
+    noteLabel: 'Notes',
+    notePlaceholder: 'Upcast, concentration…',
+  },
+  status: {
+    label: 'Status',
+    icon: faHeartCrack,
+    color: 'orange',
+    logType: 'combat',
+    fields: ['status', 'damage'],
+    character: 'required',
+    noteLabel: 'Notes',
+    notePlaceholder: 'Save DC, how long it lasts…',
+  },
+}
+
+// The quick-log buttons outside and inside combat.
+export const NORMAL_KINDS: QuickLogKind[] = ['travel', 'loot', 'skill_check', 'story']
+export const COMBAT_KINDS: QuickLogKind[] = ['attack', 'cast_spell', 'skill_check', 'status', 'story']
+
+export function isQuickLogKind(value: string): value is QuickLogKind {
+  return value in QUICK_LOG_KINDS
+}
+
+export function actionOption(kind: QuickLogKind, action: string): ActionOption | undefined {
+  return QUICK_LOG_KINDS[kind].actions?.find((a) => a.value === action)
+}
+
+// Fields to show = the kind's own + the chosen action's extras (e.g. "Received by" for crafted).
+export function fieldsFor(kind: QuickLogKind, action: string): FieldGroup[] {
+  return [...QUICK_LOG_KINDS[kind].fields, ...(actionOption(kind, action)?.fields ?? [])]
+}
+
+// Which quick log wrote a line. null = a line the form can't edit (e.g. "Campaign started",
+// combat start/end), which then only gets Delete.
+export function kindOfEvent(event: Pick<SessionEvent, 'log_action'>): QuickLogKind | null {
+  for (const kind of Object.keys(QUICK_LOG_KINDS) as QuickLogKind[]) {
+    if (QUICK_LOG_KINDS[kind].actions?.some((a) => a.value === event.log_action)) return kind
+  }
+  return isQuickLogKind(event.log_action) ? event.log_action : null
+}
+
+// ---------------------------------------------------------------------------------------
+// Form state <-> API payload
+// ---------------------------------------------------------------------------------------
+
+export interface ItemRow {
+  name: string
+  quantity: string
+}
+
+// Inputs are strings ('' = empty) because that's what <input> gives us; we convert on submit.
+export interface QuickLogForm {
+  kind: QuickLogKind
+  action: string
+  character: string // '' = nobody picked
+  destination: string
+  items: ItemRow[]
+  gold: string // typed as a positive amount; the action decides the sign
+  recipient: string // '' = the party
+  purpose: string
+  die: Die
+  rollResult: string
+  rollModifier: string
+  outcome: '' | 'pass' | 'fail'
+  target: string
+  spellName: string
+  spellLevel: string
+  damage: string
+  status: string
+  note: string
+}
+
+export function emptyForm(kind: QuickLogKind = 'travel'): QuickLogForm {
+  return {
+    kind,
+    action: QUICK_LOG_KINDS[kind].actions?.[0]?.value ?? kind,
+    character: '',
+    destination: '',
+    items: [{ name: '', quantity: '1' }],
+    gold: '',
+    recipient: '',
+    purpose: '',
+    die: 'd20',
+    rollResult: '',
+    rollModifier: '',
+    outcome: '',
+    target: '',
+    spellName: '',
+    spellLevel: '',
+    damage: '',
+    status: '',
+    note: '',
+  }
+}
+
+// Accepts numbers too: Vue's v-model on <input type="number"> hands back a NUMBER once
+// something is typed (and '' when the box is empty), even though the form declares strings.
+export const toInt = (value: string | number | null | undefined): number | null => {
+  const text = String(value ?? '').trim()
+  if (text === '') return null
+  const n = Number(text)
+  return Number.isFinite(n) ? Math.trunc(n) : null
+}
+
+const cleanRows = (rows: ItemRow[]) =>
+  rows
+    .filter((row) => row.name.trim() !== '')
+    .map((row) => ({ name: row.name.trim(), quantity: toInt(row.quantity) ?? 1 }))
+
+export interface PayloadOptions {
+  combat?: boolean // in combat every line is log_type 'combat'
+  round?: number | null
+}
+
+// Builds the API payload. Only the fields VISIBLE for the kind/action are read, so a value
+// typed before switching action (e.g. "Received by" before leaving Crafted) never sneaks in.
+export function buildPayload(form: QuickLogForm, options: PayloadOptions = {}): SessionEventPayload {
+  const config = QUICK_LOG_KINDS[form.kind]
+  const groups = fieldsFor(form.kind, form.action)
+  const has = (g: FieldGroup) => groups.includes(g)
+  const details: EventDetails = {}
+
+  if (has('destination') && form.destination.trim()) details.destination = form.destination.trim()
+
+  if (has('roll') || has('purpose') || has('outcome')) {
+    const roll: NonNullable<EventDetails['roll']> = {}
+    const result = has('roll') ? toInt(form.rollResult) : null
+    if (result !== null) {
+      roll.die = form.die
+      roll.result = result
+      roll.modifier = toInt(form.rollModifier)
+    }
+    if (has('purpose') && form.purpose.trim()) roll.purpose = form.purpose.trim()
+    if (has('outcome') && form.outcome) roll.success = form.outcome === 'pass'
+    if (Object.keys(roll).length) details.roll = roll
+  }
+
+  if (has('spell') && form.spellName.trim()) {
+    details.spell = { name: form.spellName.trim(), level: toInt(form.spellLevel) }
+  }
+  if (has('target') && form.target.trim()) details.target = form.target.trim()
+  if (has('damage') && toInt(form.damage) !== null) details.damage = toInt(form.damage)
+  if (has('status') && form.status.trim()) details.status = form.status.trim()
+
+  if (has('items')) {
+    const items = cleanRows(form.items)
+    if (items.length) details.loot = items
+  }
+  const gold = has('gold') ? toInt(form.gold) : null
+  if (gold) {
+    // Spent gold is stored negative so party gold = sum of every gold_delta.
+    details.gold_delta = actionOption(form.kind, form.action)?.gold === 'spent' ? -Math.abs(gold) : Math.abs(gold)
+  }
+  if (has('recipient')) details.recipient = form.recipient.trim() || WHOLE_PARTY
+
+  const character = form.character.trim()
+
+  return {
+    log_type: options.combat ? 'combat' : config.logType,
+    log_action: form.action,
+    log_characters: config.character === 'none' ? null : character || (config.character === 'party' ? WHOLE_PARTY : null),
+    note: form.note.trim() || null,
+    round: options.round ?? null,
+    // null (not {}) when nothing was filled, so "details" is cleared on edit.
+    details: Object.keys(details).length ? details : null,
+  }
+}
+
+// Client-side checks, so the obvious mistakes are caught before a round trip.
+// The API still validates everything (its 422 messages land on the same keys).
+export function validateForm(form: QuickLogForm): Record<string, string> {
+  const config = QUICK_LOG_KINDS[form.kind]
+  const groups = fieldsFor(form.kind, form.action)
+  const has = (g: FieldGroup) => groups.includes(g)
+  const errors: Record<string, string> = {}
+
+  if (config.character === 'required' && !form.character.trim()) errors.character = 'Pick a character.'
+  if (has('destination') && !form.destination.trim()) errors.destination = 'Where did the party go?'
+  if (has('items') && cleanRows(form.items).length === 0 && !toInt(form.gold)) errors.items = 'Add at least one item or some gold.'
+  if (has('purpose') && !form.purpose.trim()) errors.purpose = 'What was the check for?'
+  if (has('spell') && !form.spellName.trim()) errors.spell = 'Which spell?'
+  if (has('status') && !form.status.trim()) errors.status = 'Which status?'
+  if (config.noteRequired && !form.note.trim()) errors.note = 'Write what happened.'
+
+  const result = toInt(form.rollResult)
+  if (has('roll') && result !== null && result < 0) errors.roll = 'A roll cannot be negative.'
+  const level = toInt(form.spellLevel)
+  if (has('spell') && level !== null && (level < 0 || level > 9)) errors.spell = 'Spell level is 0 (cantrip) to 9.'
+  const gold = toInt(form.gold)
+  if (has('gold') && gold !== null && gold < 0) errors.gold = 'Type the amount without a minus; the action decides.'
+
+  return errors
+}
+
+// The reverse: fills the form from an existing line, for "Edit". null = not editable here.
+export function formFromEvent(event: SessionEvent): QuickLogForm | null {
+  const kind = kindOfEvent(event)
+  if (!kind) return null
+
+  const config = QUICK_LOG_KINDS[kind]
+  const form = emptyForm(kind)
+  const d = event.details ?? {}
+  const str = (n: number | null | undefined) => (n == null ? '' : String(n))
+
+  form.action = event.log_action
+  // "Party" was written because nobody was picked, so it goes back to "nobody picked".
+  form.character =
+    config.character !== 'none' && event.log_characters && event.log_characters !== WHOLE_PARTY ? event.log_characters : ''
+  form.note = event.note ?? ''
+  form.destination = d.destination ?? ''
+  form.target = d.target ?? ''
+  form.damage = str(d.damage)
+  form.status = d.status ?? ''
+  form.recipient = d.recipient && d.recipient !== WHOLE_PARTY ? d.recipient : ''
+
+  if (d.roll) {
+    form.die = d.roll.die && (DICE as readonly string[]).includes(d.roll.die) ? d.roll.die : form.die
+    form.rollResult = str(d.roll.result)
+    form.rollModifier = str(d.roll.modifier)
+    form.purpose = d.roll.purpose ?? ''
+    form.outcome = d.roll.success == null ? '' : d.roll.success ? 'pass' : 'fail'
+  }
+  if (d.spell) {
+    form.spellName = d.spell.name
+    form.spellLevel = str(d.spell.level)
+  }
+  if (d.loot?.length) form.items = d.loot.map((i) => ({ name: i.name, quantity: str(i.quantity ?? 1) }))
+  if (d.gold_delta) form.gold = String(Math.abs(d.gold_delta))
+
+  return form
+}
+
+// "Current Entry" preview: the line exactly as it would be saved, shaped like a saved line
+// so the same SessionLog component draws both.
+export function previewEvent(form: QuickLogForm, options: PayloadOptions = {}): SessionEvent {
+  const payload = buildPayload(form, options)
+  return {
+    id: 'preview',
+    session_id: '',
+    position: 0,
+    log_type: payload.log_type,
+    log_action: payload.log_action,
+    log_characters: payload.log_characters ?? null,
+    note: payload.note ?? null,
+    round: payload.round ?? null,
+    details: payload.details ?? null,
+    logged_at: new Date().toISOString(),
+    created_at: null,
+  }
+}
+
+// Maps Laravel's error keys ("details.roll.result", "details.loot.0.name") to the form's
+// fields, so each message shows next to the right input.
+const ERROR_PREFIXES: [string, FieldGroup | 'character' | 'note' | 'action'][] = [
+  ['details.roll.purpose', 'purpose'],
+  ['details.roll.success', 'outcome'],
+  ['details.roll', 'roll'],
+  ['details.spell', 'spell'],
+  ['details.target', 'target'],
+  ['details.destination', 'destination'],
+  ['details.recipient', 'recipient'],
+  ['details.damage', 'damage'],
+  ['details.status', 'status'],
+  ['details.loot', 'items'],
+  ['details.gold_delta', 'gold'],
+  ['log_characters', 'character'],
+  ['note', 'note'],
+  ['log_action', 'action'],
+  ['log_type', 'action'],
+]
+
+export function groupErrors(fields: Record<string, string[]>): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const [key, messages] of Object.entries(fields)) {
+    const match = ERROR_PREFIXES.find(([prefix]) => key === prefix || key.startsWith(`${prefix}.`))
+    const group = match?.[1] ?? 'general'
+    if (!out[group] && messages[0]) out[group] = messages[0]
+  }
+  return out
+}
+
+// ---------------------------------------------------------------------------------------
+// How a saved line looks in the log (badge label, colour, icon)
+// ---------------------------------------------------------------------------------------
+
+export interface EventLook {
+  label: string
+  color: ArcaneColor
+  icon: IconDefinition
+}
+
+const COMBAT_LINES: Record<string, string> = {
+  [COMBAT_START]: 'Rolled initiative',
+  [NEXT_ROUND]: 'Next round',
+  [COMBAT_END]: 'Finished combat',
+}
+
+export function eventLook(event: Pick<SessionEvent, 'log_action'>): EventLook {
+  const kind = kindOfEvent(event)
+  if (kind) {
+    const config = QUICK_LOG_KINDS[kind]
+    return { label: actionOption(kind, event.log_action)?.label ?? config.label, color: config.color, icon: config.icon }
+  }
+  const combatLabel = COMBAT_LINES[event.log_action]
+  if (combatLabel) return { label: combatLabel, color: 'red', icon: event.log_action === COMBAT_END ? faFlagCheckered : faCrosshairs }
+
+  // Anything else (e.g. "campaign_started"): readable text, neutral look.
+  const text = event.log_action.replace(/_/g, ' ')
+  return { label: text.charAt(0).toUpperCase() + text.slice(1), color: 'pearl', icon: faPencil }
+}

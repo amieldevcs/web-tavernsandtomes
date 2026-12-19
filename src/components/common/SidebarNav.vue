@@ -1,16 +1,24 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 
 const route = useRoute();
 const isOpen = ref(false)
-defineProps<{
+const props = defineProps<{
     label: string
     to?: string
     icon?: string
     sidebarIcon?: string
     color?: string
 }>();
+
+// Active on the link's own page AND the pages under it, so "Game Sessions" stays lit on
+// /game-sessions/new and /game-sessions/:id. "/" only matches itself (everything starts with "/").
+const isActive = computed(() => {
+    if (!props.to) return false
+    if (props.to === '/') return route.path === '/'
+    return route.path === props.to || route.path.startsWith(`${props.to}/`)
+})
 </script>
 
 <template>
@@ -23,7 +31,8 @@ defineProps<{
             px-3 py-2.5 my-3
             link-arcane bg-transparent overflow-hidden
             hover:bg-leather"
-        :class="[`arcane-${color}`, (route.path === to) ? 'is-active' : '']"
+        :class="[`arcane-${color}`, isActive ? 'is-active' : '']"
+        :aria-current="isActive ? 'page' : undefined"
         :aria-disabled="to ? undefined : 'true'"
         :title="to ? undefined : `${label} is coming soon`"
         @click="isOpen = false"

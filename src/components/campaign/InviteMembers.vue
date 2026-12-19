@@ -1,6 +1,11 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import GlyphButton from '@/components/common/GlyphButton.vue'
+import IconPersonAdd from '~icons/material-symbols/PersonAdd'
+
+// The API accepts at most 10 emails per request (StoreCampaignInvitationRequest)
+const MAX_EMAILS = 10
 
 // Email input
 const emailInput = ref('')
@@ -33,6 +38,11 @@ const addEmail = () => {
         return
     }
 
+    if (emails.value.length >= MAX_EMAILS) {
+        errorMessage.value = `You can invite up to ${MAX_EMAILS} adventurers at once.`
+        return
+    }
+
     emails.value.push(email)
 
     // Reset input
@@ -48,9 +58,17 @@ const removeEmail = (index: number) => {
 // Email count
 const emailCount = computed(() => emails.value.length)
 
+// Empty the list, e.g. after the invitations were sent
+const clear = () => {
+    emails.value = []
+    emailInput.value = ''
+    errorMessage.value = ''
+}
+
 // Expose emails to parent components
 defineExpose({
-    emails
+    emails,
+    clear
 })
 </script>
 
@@ -75,19 +93,22 @@ defineExpose({
                 v-model="emailInput"
                 type="email"
                 placeholder="Enter an email address..."
-                @keyup.enter="addEmail"
+                @keydown.enter.prevent="addEmail"
                 @input="errorMessage = ''"
                 class="min-w-0 flex-1 border-b-1 border-stone bg-transparent px-4 py-3 text-sm outline-none transition placeholder:text-[#8D8175] focus:border-[#51D8FE] focus:ring-2 focus:ring-[#51D8FE]/20"
             />
 
-            <button
+            <!-- type="button" so it never submits the surrounding campaign form -->
+            <GlyphButton
                 type="button"
-                @click="addEmail"
+                label="Add"
+                arcaneColor="cyan"
+                iconType="material"
+                :icon="IconPersonAdd"
                 aria-label="Add email"
-                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#51D8FE] text-2xl text-[#211B17] transition hover:bg-[#8BE8FF] hover:shadow-[0_0_12px_rgba(81,216,254,0.4)]"
-            >
-                +
-            </button>
+                class="shrink-0"
+                @click="addEmail"
+            />
 
         </div>
 

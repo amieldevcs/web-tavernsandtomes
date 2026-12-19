@@ -4,6 +4,11 @@
 @import 'flowbite/src/themes/default';
 @plugin "flowbite-typography";
 
+/* Badge.vue builds its classes at runtime (`border-${color}`, `bg-${color}/40`), which Tailwind
+   can't see in the source. These lines make sure the colours the session log uses exist. */
+@source inline("border-{blue,red,green,purple,cyan,orange,almond}");
+@source inline("bg-{blue,red,green,purple,cyan,orange,almond}/40");
+
 
 @theme {
   /* Black and whites */

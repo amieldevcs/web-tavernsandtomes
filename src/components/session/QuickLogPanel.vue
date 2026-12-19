@@ -1,0 +1,270 @@
+<script setup lang="ts">
+import { computed, nextTick, ref, watch } from 'vue'
+import { faFeatherPointed, faXmark } from '@fortawesome/free-solid-svg-icons'
+import ArcaneButton from '@/components/common/ArcaneButton.vue'
+import SessionLog from '@/components/session/SessionLog.vue'
+import { useGameSessionStore } from '@/stores/gameSession'
+import { parseApiError } from '@/lib/error'
+import { PLACEHOLDER_CHARACTERS } from '@/lib/characters'
+import {
+  QUICK_LOG_KINDS,
+  actionOption,
+  buildPayload,
+  emptyForm,
+  fieldsFor,
+  formFromEvent,
+  groupErrors,
+  previewEvent,
+  validateForm,
+  type FieldGroup,
+  type QuickLogForm,
+  type QuickLogKind,
+} from '@/lib/quickLog'
+import { DICE, type SessionEvent } from '@/types/session'
+
+// The fields of ONE quick log (Travel, Loot, Skill Check, Notes, or a combat one), a
+// "Current Entry" preview, and "+ Add Entry". Which fields show is decided by lib/quickLog.ts.
+// Pass `editing` to edit a saved line with the same form.
+const props = defineProps<{
+  kind: QuickLogKind
+  combat: boolean // every line becomes log_type 'combat'
+  round: number | null // current combat round (null outside combat)
+  editing: SessionEvent | null
+}>()
+const emit = defineEmits<{ saved: [event: SessionEvent]; cancelEdit: [] }>()
+
+const store = useGameSessionStore()
+
+const form = ref<QuickLogForm>(emptyForm(props.kind))
+const errors = ref<Record<string, string>>({})
+const message = ref('')
+const saving = ref(false)
+const fieldsEl = ref<HTMLElement | null>(null)
+
+// A new kind (button clicked) or a line opened for edit -> fresh form.
+watch(
+  () => [props.kind, props.editing] as const,
+  () => {
+    form.value = (props.editing && formFromEvent(props.editing)) || emptyForm(props.kind)
+    errors.value = {}
+    message.value = ''
+  },
+)
+
+const config = computed(() => QUICK_LOG_KINDS[form.value.kind])
+const groups = computed(() => fieldsFor(form.value.kind, form.value.action))
+const has = (group: FieldGroup) => groups.value.includes(group)
+const goldLabel = computed(() =>
+  actionOption(form.value.kind, form.value.action)?.gold === 'spent' ? 'Gold spent (gp)' : 'Gold gained (gp)',
+)
+
+// When editing, the line keeps its own type and round.
+const payloadOptions = computed(() => ({
+  combat: props.editing ? props.editing.log_type === 'combat' : props.combat,
+  round: props.editing ? props.editing.round : props.round,
+}))
+const preview = computed(() => previewEvent(form.value, payloadOptions.value))
+
+function addItem() {
+  form.value.items.push({ name: '', quantity: '1' })
+}
+function removeItem(index: number) {
+  form.value.items.splice(index, 1)
+  if (form.value.items.length === 0) addItem()
+}
+
+async function submit() {
+  if (saving.value) return
+  message.value = ''
+  errors.value = validateForm(form.value)
+  if (Object.keys(errors.value).length) return
+
+  saving.value = true
+  try {
+    const payload = buildPayload(form.value, payloadOptions.value)
+    const saved = props.editing ? await store.editEvent(props.editing.id, payload) : await store.addEvent(payload)
+    emit('saved', saved)
+
+    if (!props.editing) {
+      // Quick reset for the next entry: same kind and action, everything else cleared.
+      const action = form.value.action
+      form.value = { ...emptyForm(props.kind), action }
+      await nextTick()
+      focus()
+    }
+  } catch (err) {
+    const parsed = parseApiError(err)
+    message.value = parsed.message
+    errors.value = groupErrors(parsed.fields)
+  } finally {
+    saving.value = false
+  }
+}
+
+// Lets the toolbar jump straight into the first field after a kind button is clicked.
+function focus() {
+  fieldsEl.value?.querySelector<HTMLElement>('select, input')?.focus()
+}
+defineExpose({ focus })
+
+const inputClass = 'w-full rounded border bg-parchment/90 p-1.5 text-sm text-ink'
+const labelClass = 'mb-1 block text-xs font-bold tracking-wide text-cream uppercase'
+const border = (key: string) => (errors.value[key] ? 'border-red' : 'border-gold')
+</script>
+
+<template>
+  <form class="grid gap-6 lg:grid-cols-[3fr_2fr]" novalidate @submit.prevent="submit" @keydown.esc="editing && emit('cancelEdit')">
+    <!-- Fields -->
+    <div ref="fieldsEl" class="grid content-start gap-x-4 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
+      <!-- Character: a plain dropdown of the (placeholder) characters -->
+      <div v-if="config.character !== 'none'">
+        <label for="ql-character" :class="labelClass">Character</label>
+        <select id="ql-character" v-model="form.character" :class="[inputClass, border('character')]">
+          <option value="">{{ config.character === 'party' ? 'Whole party' : 'Select a character' }}</option>
+          <option v-for="name in PLACEHOLDER_CHARACTERS" :key="name" :value="name">{{ name }}</option>
+        </select>
+        <p v-if="errors.character" class="mt-1 text-xs text-red" role="alert">{{ errors.character }}</p>
+      </div>
+
+      <!-- Action: only kinds with several actions (Travel, Loot) -->
+      <div v-if="config.actions">
+        <label for="ql-action" :class="labelClass">Action</label>
+        <select id="ql-action" v-model="form.action" :class="[inputClass, border('action')]">
+          <option v-for="option in config.actions" :key="option.value" :value="option.value">{{ option.label }}</option>
+        </select>
+        <p v-if="errors.action" class="mt-1 text-xs text-red" role="alert">{{ errors.action }}</p>
+      </div>
+
+      <div v-if="has('destination')" class="sm:col-span-2 xl:col-span-1">
+        <label for="ql-destination" :class="labelClass">Destination</label>
+        <input id="ql-destination" v-model="form.destination" type="text" maxlength="150" placeholder="Where did the party go?" :class="[inputClass, border('destination')]" />
+        <p v-if="errors.destination" class="mt-1 text-xs text-red" role="alert">{{ errors.destination }}</p>
+      </div>
+
+      <div v-if="has('purpose')">
+        <label for="ql-purpose" :class="labelClass">Purpose / Skill</label>
+        <input id="ql-purpose" v-model="form.purpose" type="text" maxlength="100" placeholder="Perception, Athletics…" :class="[inputClass, border('purpose')]" />
+        <p v-if="errors.purpose" class="mt-1 text-xs text-red" role="alert">{{ errors.purpose }}</p>
+      </div>
+
+      <template v-if="has('spell')">
+        <div>
+          <label for="ql-spell" :class="labelClass">Spell</label>
+          <input id="ql-spell" v-model="form.spellName" type="text" maxlength="100" placeholder="Fireball" :class="[inputClass, border('spell')]" />
+          <p v-if="errors.spell" class="mt-1 text-xs text-red" role="alert">{{ errors.spell }}</p>
+        </div>
+        <div>
+          <label for="ql-spell-level" :class="labelClass">Spell level</label>
+          <input id="ql-spell-level" v-model="form.spellLevel" type="number" min="0" max="9" placeholder="0 = cantrip" :class="[inputClass, border('spell')]" />
+        </div>
+      </template>
+
+      <div v-if="has('target')">
+        <label for="ql-target" :class="labelClass">Target</label>
+        <input id="ql-target" v-model="form.target" type="text" maxlength="100" placeholder="Goblin boss" :class="[inputClass, border('target')]" />
+        <p v-if="errors.target" class="mt-1 text-xs text-red" role="alert">{{ errors.target }}</p>
+      </div>
+
+      <div v-if="has('status')">
+        <label for="ql-status" :class="labelClass">Status</label>
+        <input id="ql-status" v-model="form.status" type="text" maxlength="100" placeholder="Poisoned, prone…" :class="[inputClass, border('status')]" />
+        <p v-if="errors.status" class="mt-1 text-xs text-red" role="alert">{{ errors.status }}</p>
+      </div>
+
+      <!-- Dice roll: die + result + modifier -->
+      <div v-if="has('roll')" class="sm:col-span-2 xl:col-span-1">
+        <span :class="labelClass">Dice roll</span>
+        <div class="flex gap-2">
+          <select v-model="form.die" aria-label="Die" :class="[inputClass, 'border-gold', '!w-24']">
+            <option v-for="die in DICE" :key="die" :value="die">{{ die }}</option>
+          </select>
+          <input v-model="form.rollResult" type="number" min="0" placeholder="Result" aria-label="Roll result" :class="[inputClass, border('roll')]" />
+          <input v-model="form.rollModifier" type="number" placeholder="Mod" aria-label="Roll modifier" :class="[inputClass, border('roll'), '!w-20']" />
+        </div>
+        <p v-if="errors.roll" class="mt-1 text-xs text-red" role="alert">{{ errors.roll }}</p>
+      </div>
+
+      <div v-if="has('outcome')">
+        <label for="ql-outcome" :class="labelClass">Pass / Fail</label>
+        <select id="ql-outcome" v-model="form.outcome" :class="[inputClass, border('outcome')]">
+          <option value="">—</option>
+          <option value="pass">Pass</option>
+          <option value="fail">Fail</option>
+        </select>
+        <p v-if="errors.outcome" class="mt-1 text-xs text-red" role="alert">{{ errors.outcome }}</p>
+      </div>
+
+      <div v-if="has('damage')">
+        <label for="ql-damage" :class="labelClass">Damage</label>
+        <input id="ql-damage" v-model="form.damage" type="number" min="0" placeholder="7" :class="[inputClass, border('damage')]" />
+        <p v-if="errors.damage" class="mt-1 text-xs text-red" role="alert">{{ errors.damage }}</p>
+      </div>
+
+      <!-- Items: name + quantity rows -->
+      <div v-if="has('items')" class="sm:col-span-2">
+        <span :class="labelClass">Item(s)</span>
+        <div v-for="(row, index) in form.items" :key="index" class="mb-1 flex gap-2">
+          <input v-model="row.name" type="text" maxlength="100" placeholder="Item name" :aria-label="`Item ${index + 1} name`" :class="[inputClass, border('items')]" />
+          <input v-model="row.quantity" type="number" min="1" :aria-label="`Item ${index + 1} quantity`" :class="[inputClass, 'border-gold', '!w-20']" />
+          <button type="button" class="px-2 text-cream hover:text-red" :aria-label="`Remove item ${index + 1}`" @click="removeItem(index)">×</button>
+        </div>
+        <button type="button" class="text-xs text-cream underline" @click="addItem">+ another item</button>
+        <p v-if="errors.items" class="mt-1 text-xs text-red" role="alert">{{ errors.items }}</p>
+      </div>
+
+      <div v-if="has('gold')">
+        <label for="ql-gold" :class="labelClass">{{ goldLabel }}</label>
+        <input id="ql-gold" v-model="form.gold" type="number" min="0" placeholder="0" :class="[inputClass, border('gold')]" />
+        <p v-if="errors.gold" class="mt-1 text-xs text-red" role="alert">{{ errors.gold }}</p>
+      </div>
+
+      <!-- Crafted only: who got the item -->
+      <div v-if="has('recipient')">
+        <label for="ql-recipient" :class="labelClass">Received by</label>
+        <select id="ql-recipient" v-model="form.recipient" :class="[inputClass, border('recipient')]">
+          <option value="">Whole party</option>
+          <option v-for="name in PLACEHOLDER_CHARACTERS" :key="name" :value="name">{{ name }}</option>
+        </select>
+        <p v-if="errors.recipient" class="mt-1 text-xs text-red" role="alert">{{ errors.recipient }}</p>
+      </div>
+
+      <!-- Notes: on every quick log. A single line, since it's one sentence. -->
+      <div class="sm:col-span-2 xl:col-span-3">
+        <label for="ql-note" :class="labelClass">{{ config.noteLabel }}</label>
+        <input id="ql-note" v-model="form.note" type="text" maxlength="5000" :placeholder="config.notePlaceholder" :class="[inputClass, border('note')]" />
+        <p v-if="errors.note" class="mt-1 text-xs text-red" role="alert">{{ errors.note }}</p>
+      </div>
+    </div>
+
+    <!-- Current Entry preview + submit -->
+    <div class="flex flex-col gap-2">
+      <span :class="labelClass">{{ editing ? `Editing entry #${editing.position}` : 'Current Entry' }}</span>
+      <SessionLog :event="preview" preview />
+
+      <p v-if="message" class="text-sm text-red" role="alert">{{ message }}</p>
+      <p v-if="errors.general" class="text-sm text-red" role="alert">{{ errors.general }}</p>
+
+      <div class="flex flex-wrap justify-end gap-2">
+        <ArcaneButton
+          v-if="editing"
+          type="button"
+          size="sm"
+          label="Cancel"
+          arcaneColor="pearl"
+          :icon="faXmark"
+          iconType="fontawesome"
+          @click="emit('cancelEdit')"
+        />
+        <ArcaneButton
+          type="submit"
+          size="sm"
+          :label="saving ? 'Saving…' : editing ? 'Save Entry' : '+ Add Entry'"
+          :arcaneColor="config.color"
+          :icon="faFeatherPointed"
+          iconType="fontawesome"
+          :disabled="saving"
+        />
+      </div>
+    </div>
+  </form>
+</template>

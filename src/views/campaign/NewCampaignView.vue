@@ -3,7 +3,8 @@ import { ref, type Component, reactive } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Panel from "@/components/elements/Panel.vue";
 import InviteMembers from '@/components/campaign/InviteMembers.vue';
-import { createCampaign } from '@/api/campaign';
+import { createCampaign, sendInvitations } from '@/api/campaign';
+import type { Campaign } from '@/types/campaign';
 import { parseApiError, type FieldErrors } from '@/lib/error';
 import Buttons from '@/components/common/Buttons.vue';
 import { faPenClip } from '@fortawesome/free-solid-svg-icons';
@@ -21,44 +22,57 @@ const loading = ref(false)
 const message = ref('')
 const errors = ref<FieldErrors>({})
 
+// The InviteMembers child exposes its email list (and clear()) through defineExpose
+const inviteComponent = ref<InstanceType<typeof InviteMembers> | null>(null)
+
+// Remembered after the first successful create, so a retry after a failed invite
+// only resends the invitations instead of creating a second campaign.
+const created = ref<Campaign | null>(null)
+const inviteFailed = ref(false)
+
 async function submit() {
     if( loading.value ) return //ignore double clicks
 
     loading.value = true
     message.value = ''
     errors.value = {}
+    inviteFailed.value = false
 
     try {
-        const test = await createCampaign({
+        created.value ??= await createCampaign({
             campaign_name: form.campaign_name,
             description: form.description,
             ruleset: form.ruleset
         })
-
-        // The API already made this the current campaign, so show the campaign page
-        await router.push({ name: 'campaign'})
-
-        return 
     } catch (error) {
         const parsed = parseApiError(error)
         message.value = parsed.message
         errors.value = parsed.fields
-    } finally {
         loading.value = false
+        return
     }
 
+    // The campaign exists now. Send the invite emails (if any) as a second request.
+    const emails = inviteComponent.value?.emails ?? []
+
+    if (emails.length > 0) {
+        try {
+            await sendInvitations(created.value.campaign_id, emails)
+            inviteComponent.value?.clear()
+        } catch (error) {
+            // Stay on the page so nothing is lost: submitting again retries only the invites.
+            inviteFailed.value = true
+            message.value = `Campaign created, but the invitations could not be sent: ${parseApiError(error).message}`
+            loading.value = false
+            return
+        }
+    }
+
+    loading.value = false
+
+    // The API already made this the current campaign, so show the campaign page
+    await router.push({ name: 'campaign' })
 }
-
-const inviteComponent = ref(null)
-
-// const sendInvitations = () => {
-//     const emails = inviteComponent.value?.emails ?? []
-
-//     console.log('Emails to invite:', emails)
-
-//     // Later: Submit to Laravel using Inertia router
-// }
-
 
 </script>
 <template>
@@ -90,10 +104,19 @@ const inviteComponent = ref(null)
 
             <InviteMembers ref="inviteComponent" class="mb-3"/>
 
-            <Buttons type="submit" :disabled="loading" color="green" class="ms-auto">
-                <FontAwesomeIcon :icon="faPenClip" class="fa-lg text-shine bg-charcoal p-1 rounded-full"/>
-                <span>{{ loading ? 'Creating…' : 'Create Campaign' }}</span>
-            </Buttons>
+            <p v-if="message" class="mb-3 text-sm text-red" role="alert">{{ message }}</p>
+
+            <div class="flex items-center gap-3">
+                <!-- Invites failed: let the user carry on without them -->
+                <RouterLink v-if="inviteFailed" :to="{ name: 'campaign' }" class="text-sm underline text-stone">
+                    Skip invitations for now
+                </RouterLink>
+
+                <Buttons type="submit" :disabled="loading" color="green" class="ms-auto">
+                    <FontAwesomeIcon :icon="faPenClip" class="fa-lg text-shine bg-charcoal p-1 rounded-full"/>
+                    <span>{{ loading ? (created ? 'Sending invites…' : 'Creating…') : (inviteFailed ? 'Retry invitations' : 'Create Campaign') }}</span>
+                </Buttons>
+            </div>
         </form>
     </Panel>
 </div>
