@@ -9,10 +9,13 @@ import { useCampaignStore } from '@/stores/campaign.ts'
 import Separator from '../elements/Separator.vue'
 import { useAuthStore } from '@/stores/auth.ts'
 import SidebarNav from '../common/SidebarNav.vue'
+import { useRouter } from 'vue-router'
+import { useSessionDraftStore } from '@/stores/sessionDraft'
 
 type SidebarLink = {
   label: string
   to?: string
+  activeBase?: string // highlight the link anywhere under this path (defaults to `to`)
   icon?: string
   color: string
 }
@@ -28,6 +31,20 @@ const sidebarIcons = import.meta.glob<string>('/src/assets/icons/*.png', {
 
 const auth = useAuthStore()
 const campaignStore = useCampaignStore()
+const sessionDraft = useSessionDraftStore()
+const router = useRouter()
+
+// While a session is being played (created from the New Session form and not finished yet),
+// "Game Sessions" jumps straight back into it instead of the list. Only for the campaign it
+// belongs to: after switching campaign, the link goes to that campaign's list again.
+// Finish Session clears the draft, which turns the link back into the list.
+const gameSessionsLink = computed(() => {
+  const draft = sessionDraft.draft
+  if (draft && draft.campaignId === campaignStore.current?.campaign_id) {
+    return router.resolve({ name: 'game-session', params: { id: draft.sessionId } }).fullPath
+  }
+  return router.resolve({ name: 'game-sessions' }).fullPath
+})
 
 // computed() so the links re-evaluate when the campaign store changes.
 // With no campaign yet, "Campaign" goes straight to the create form.
@@ -42,8 +59,16 @@ const navigationSections = computed<SidebarSection[]>(() => [
         icon: 'lamp-gold',
         color: 'blue'
       },
-      { label: 'Game Sessions', to: '/game-sessions', icon: 'ink-gold', color: 'orange' },
-      { label: 'Characters', icon: 'd20-gold', color: 'green' }
+      { label: 'Game Sessions', to: gameSessionsLink.value, activeBase: '/game-sessions', icon: 'ink-gold', color: 'orange' },
+      // The 'characters' route itself redirects to character creation when there's no character,
+      // so the link can always point here. activeBase keeps it lit on /characters/new too.
+      {
+        label: 'Characters',
+        to: router.resolve({ name: 'characters' }).fullPath,
+        activeBase: '/characters',
+        icon: 'd20-gold',
+        color: 'green'
+      }
     ],
   },
 ])
@@ -97,7 +122,7 @@ const navigationSections = computed<SidebarSection[]>(() => [
 
         <ul class="space-y-2 font-medium">
           <li v-for="item in section.links" :key="item.label">
-            <SidebarNav :label="item.label" :to="item.to" :icon="item.icon" :color="item.color" :sidebarIcon="sidebarIcons[`/src/assets/icons/${item.icon}.png`]" />
+            <SidebarNav :label="item.label" :to="item.to" :activeBase="item.activeBase" :icon="item.icon" :color="item.color" :sidebarIcon="sidebarIcons[`/src/assets/icons/${item.icon}.png`]" />
           </li>
         </ul>
 

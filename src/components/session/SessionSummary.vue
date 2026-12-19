@@ -34,6 +34,13 @@ const lootCount = computed(() => (props.session.loot ?? []).reduce((n, i) => n +
         <h2 class="session-title truncate font-title text-[40px] font-bold text-crimson">
           {{ session.title || `Session ${session.session_number}` }}
         </h2>
+        <!-- in_progress / done. Fixed class strings so Tailwind can see them. -->
+        <span
+          class="mb-1 inline-block rounded border px-2 py-0.5 text-xs font-bold uppercase"
+          :class="session.status === 'done' ? 'border-stone bg-stone/20 text-charcoal' : 'border-gold bg-gold/25 text-cedar'"
+        >
+          {{ session.status === 'done' ? 'Done' : 'In Progress' }}
+        </span>
         <div class="text-sm font-semibold text-charcoal/80">
           <span>{{ formatDate(session.session_date) }}</span>
           <template v-if="session.real_world_location">

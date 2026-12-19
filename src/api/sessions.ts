@@ -26,6 +26,12 @@ export async function createSession(campaignId: string, payload: GameSessionPayl
   return data.data
 }
 
+// POST /game-sessions/{id}/finish: marks the session done (locked for non-admins).
+export async function finishSession(sessionId: string): Promise<GameSession> {
+  const { data } = await api.post<{ data: GameSession }>(`/game-sessions/${sessionId}/finish`)
+  return data.data
+}
+
 // ---- Log lines --------------------------------------------------------------------------
 
 export async function listEvents(sessionId: string): Promise<SessionEvent[]> {

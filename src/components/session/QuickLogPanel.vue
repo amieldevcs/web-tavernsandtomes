@@ -171,6 +171,14 @@ const border = (key: string) => (errors.value[key] ? 'border-red' : 'border-gold
         <p v-if="errors.status" class="mt-1 text-xs text-red" role="alert">{{ errors.status }}</p>
       </div>
 
+      <!-- Damage right after Target (or Status), so the form reads like the log line:
+           "Goblin for 35 dmg". Optional: no damage on an attack/spell = Missed. -->
+      <div v-if="has('damage')">
+        <label for="ql-damage" :class="labelClass">Damage</label>
+        <input id="ql-damage" v-model="form.damage" type="number" min="0" :placeholder="config.missable ? 'Empty = missed' : '7'" :class="[inputClass, border('damage')]" />
+        <p v-if="errors.damage" class="mt-1 text-xs text-red" role="alert">{{ errors.damage }}</p>
+      </div>
+
       <!-- Dice roll: die + result + modifier -->
       <div v-if="has('roll')" class="sm:col-span-2 xl:col-span-1">
         <span :class="labelClass">Dice roll</span>
@@ -194,11 +202,6 @@ const border = (key: string) => (errors.value[key] ? 'border-red' : 'border-gold
         <p v-if="errors.outcome" class="mt-1 text-xs text-red" role="alert">{{ errors.outcome }}</p>
       </div>
 
-      <div v-if="has('damage')">
-        <label for="ql-damage" :class="labelClass">Damage</label>
-        <input id="ql-damage" v-model="form.damage" type="number" min="0" placeholder="7" :class="[inputClass, border('damage')]" />
-        <p v-if="errors.damage" class="mt-1 text-xs text-red" role="alert">{{ errors.damage }}</p>
-      </div>
 
       <!-- Items: name + quantity rows -->
       <div v-if="has('items')" class="sm:col-span-2">

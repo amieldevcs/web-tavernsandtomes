@@ -67,11 +67,16 @@ export interface SessionNamedThing {
   notes: string | null
 }
 
+// in_progress = being played; done = finished with "Finish Session" and locked
+// (only campaign admins can still change it).
+export type SessionStatus = 'in_progress' | 'done'
+
 export interface GameSession {
   session_id: string
   campaign_id: string
   session_number: number
   title: string | null
+  status: SessionStatus
   session_date: string | null
   real_world_location: string | null
   session_gold: number // this session's own gold change (+/-)

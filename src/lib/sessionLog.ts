@@ -27,11 +27,48 @@ export function aggregateLoot(events: SessionEvent[]): { name: string; quantity:
 
 const signed = (n: number) => (n >= 0 ? `+${n}` : `${n}`)
 
-// Splits a line's details into the two parts the log row shows:
+// A dice roll, ready to show as:  🎲 Perception Roll: 15 (+2 = 17): Passed
+export interface RollLine {
+  purpose: string | null // "Perception"; null = just "Roll"
+  die: string | null // "d20"
+  result: number | null // the number on the die
+  modifier: number // 0 when none
+  total: number | null // result + modifier
+  success: boolean | null // pass / fail; null = not said
+  natural: 1 | 20 | null // a natural 1 or 20 on a d20 (or a roll with no die given)
+}
+
+export function describeRoll(event: Pick<SessionEvent, 'details'>): RollLine | null {
+  const roll = event.details?.roll
+  if (!roll) return null
+
+  const result = roll.result ?? null
+  const modifier = roll.modifier ?? 0
+  const isD20 = !roll.die || roll.die === 'd20'
+  return {
+    purpose: roll.purpose?.trim() || null,
+    die: roll.die ?? null,
+    result,
+    modifier,
+    total: result === null ? null : result + modifier,
+    success: roll.success ?? null,
+    natural: isD20 && (result === 1 || result === 20) ? result : null,
+  }
+}
+
+// Splits a line's details into what the log row shows:
 //   highlight = the "thing" next to the action badge (destination, items, spell, target…)
-//   parts     = the smaller detail line under it (roll, pass/fail, damage, gold…)
-// e.g. Gor'thar — [Attack] Goblin boss / "d20 14 (+3) = 17 · 7 dmg"
-export function describeEvent(event: Pick<SessionEvent, 'details'>): { highlight: string; parts: string[] } {
+//   suffix    = the rest of that sentence: " at Goblin for 20 dmg"
+//   parts     = the smaller detail line under it (gold, recipient…)
+//   roll      = the dice roll, drawn on its own line (see describeRoll)
+// e.g. Gor'thar — [Attack] Goblin for 35 dmg
+//      Elowen — [Cast Spell] Fireball (lvl 3) at Goblin for 20 dmg
+export function describeEvent(event: Pick<SessionEvent, 'details'>): {
+  highlight: string
+  suffix: string
+  parts: string[]
+  roll: RollLine | null
+} {
   const d = event.details ?? {}
 
   const loot = d.loot?.length
@@ -42,35 +79,36 @@ export function describeEvent(event: Pick<SessionEvent, 'details'>): { highlight
     : ''
 
   // First one that exists wins; it is not repeated in the detail line.
+  // (A roll's purpose is not here: it is part of the roll line.)
   const candidates: [string, string][] = [
     ['destination', d.destination ?? ''],
     ['loot', loot],
     ['spell', spell],
     ['target', d.target ?? ''],
     ['status', d.status ?? ''],
-    ['purpose', d.roll?.purpose ?? ''],
   ]
   const [usedKey, highlight] = candidates.find(([, text]) => text) ?? ['', '']
-  const shown = (key: string) => key !== usedKey
 
+  // Combat lines read as one sentence: "<spell> at <target> for <n> dmg" / "<target> for <n> dmg".
+  const sentence = ['spell', 'target', 'status'].includes(usedKey)
+  const targetInSentence = sentence && usedKey === 'spell' && !!d.target
+  const damageInSentence = sentence && d.damage != null
+  let suffix = ''
+  if (targetInSentence) suffix += ` at ${d.target}`
+  if (damageInSentence) suffix += ` for ${d.damage} dmg`
+
+  const shown = (key: string) => key !== usedKey
   const parts: string[] = []
   if (shown('spell') && spell) parts.push(spell)
-  if (shown('target') && d.target) parts.push(`→ ${d.target}`)
-  if (shown('purpose') && d.roll?.purpose) parts.push(d.roll.purpose)
-  if (d.roll && d.roll.result != null) {
-    const mod = d.roll.modifier ?? 0
-    const total = mod ? ` (${signed(mod)}) = ${d.roll.result + mod}` : ''
-    parts.push(`${d.roll.die ?? 'roll'} ${d.roll.result}${total}`)
-  }
-  if (d.roll?.success != null) parts.push(d.roll.success ? 'Passed' : 'Failed')
-  if (d.damage != null) parts.push(`${d.damage} dmg`)
+  if (shown('target') && !targetInSentence && d.target) parts.push(`→ ${d.target}`)
+  if (!damageInSentence && d.damage != null) parts.push(`${d.damage} dmg`)
   if (shown('status') && d.status) parts.push(d.status)
   if (d.items_used?.length) parts.push(`used ${d.items_used.join(', ')}`)
   if (shown('loot') && loot) parts.push(loot)
   if (d.gold_delta) parts.push(`${signed(d.gold_delta)} gp`)
   if (d.recipient) parts.push(`received by ${d.recipient}`)
 
-  return { highlight, parts }
+  return { highlight, suffix, parts, roll: describeRoll(event) }
 }
 
 // "attack" -> "Attack", "cast_spell" -> "Cast spell"

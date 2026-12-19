@@ -31,3 +31,15 @@
 **Fixed quick-log height.** The quick-log window is now always 340px tall, so switching between log types no longer changes its height. A form taller than that (e.g. many loot item rows) scrolls inside the window.
 
 **Fix: crash when adding a Skill Check (and other number fields).** Vue's `v-model` on `<input type="number">` stores a number, not a string, so calling `.trim()` on the dice roll threw an error. The number helper now accepts both, which fixes the dice roll, modifier, damage, spell level, gold, item quantity and the initiative rolls, and a new unit test covers it.
+
+**Sidebar returns you to the running session.** While a session is in progress (created from the New Session form and not finished yet), the sidebar's Game Sessions link opens that session instead of the list, and Finish Session turns it back into the list link. The link stays highlighted anywhere under /game-sessions.
+
+**Log line look: badges, dice rolls and timeline icons.** Badges no longer carry an icon, and their border now matches their colour (the fixed purple border is gone). The icon moved to a round timeline marker tinted the same colour as the badge. Dice rolls get their own line, "🎲 Perception Roll: 15 (+2 = 17): Passed", with green/red pass/fail, a red natural 1 and a glowing gold natural 20 on d20s.
+
+**Session Logs scrolls instead of growing, and themed scrollbars.** The Session Logs panel now keeps the height it has next to the Loots panel, and new entries scroll inside it instead of stretching the page. Scrollbars everywhere (pages, sidebar, quick-log window) are thin gold-on-dark-brown, with a softer paper-edge thumb inside parchment panels.
+
+**Sidebar always returns to the running session; All Sessions button.** Any session a writer opens (not just one made with the New Session form) now becomes the running session, so the sidebar's Game Sessions link goes back to it until Finish Session. The banner gets an "All Sessions" GlyphButton for everyone to reach the list. Opening a different session by id no longer shows the running session's title or locations. The Session Logs panel now grows up to 600px, then scrolls.
+
+**Combat lines read as a sentence, with misses.** Attack and Cast Spell lines now read like "Gor'thar — Attack Goblin for 35 dmg" and "Elowen — Cast Spell Fireball (lvl 3) at Goblin for 20 dmg", and the Damage box sits right next to Target in the form. Cast Spell gained an optional Damage box, and an attack or spell saved without damage shows a "Missed" badge.
+
+**Finish Session marks the session Done and locks it.** Finish Session now saves a Done status through the API. A done session shows "Done" in its banner and on its list card, with a lock notice above the log. The quick logs, log editing and the Session Details / Loots inputs are disabled for everyone except campaign admins, who keep full editing.

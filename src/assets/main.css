@@ -228,3 +228,55 @@
         0 0 40px var(--arcane-color);
 
 }
+
+/* ---------------------------------------------------------------------------------------
+   Scrollbars: a thin gold thumb on a dark-brown track, everywhere (pages, sidebar, the
+   quick-log window). Parchment panels get a lighter, paper-edge thumb on no track.
+   scrollbar-color/scrollbar-width = Firefox and current Chrome/Edge; the ::-webkit-* rules
+   cover Safari and older Chromium.
+   --------------------------------------------------------------------------------------- */
+html,
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-gold) var(--color-dark-brown);
+}
+
+.parchment-sheet,
+.parchment-sheet * {
+    scrollbar-color: var(--color-paper-edge) transparent;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--color-dark-brown);
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--color-yellow), var(--color-gold) 40%, var(--color-dark-gold));
+    border: 2px solid var(--color-dark-brown);
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--color-yellow);
+}
+
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+.parchment-sheet ::-webkit-scrollbar-track,
+.parchment-sheet::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.parchment-sheet ::-webkit-scrollbar-thumb,
+.parchment-sheet::-webkit-scrollbar-thumb {
+    background: var(--color-paper-edge);
+    border-color: transparent;
+    background-clip: padding-box;
+}

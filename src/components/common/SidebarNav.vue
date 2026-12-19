@@ -7,6 +7,9 @@ const isOpen = ref(false)
 const props = defineProps<{
     label: string
     to?: string
+    // Highlight the link anywhere under this path, e.g. the Game Sessions link points at the
+    // running session but should stay lit on the whole /game-sessions section. Defaults to `to`.
+    activeBase?: string
     icon?: string
     sidebarIcon?: string
     color?: string
@@ -15,9 +18,10 @@ const props = defineProps<{
 // Active on the link's own page AND the pages under it, so "Game Sessions" stays lit on
 // /game-sessions/new and /game-sessions/:id. "/" only matches itself (everything starts with "/").
 const isActive = computed(() => {
-    if (!props.to) return false
-    if (props.to === '/') return route.path === '/'
-    return route.path === props.to || route.path.startsWith(`${props.to}/`)
+    const base = props.activeBase ?? props.to
+    if (!base) return false
+    if (base === '/') return route.path === '/'
+    return route.path === base || route.path.startsWith(`${base}/`)
 })
 </script>
 

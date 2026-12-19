@@ -61,6 +61,7 @@ export interface QuickLogKindConfig {
   noteLabel: string
   notePlaceholder: string
   noteRequired?: boolean // story notes ARE the note
+  missable?: boolean // attack / spell: no damage entered = it missed
 }
 
 export const QUICK_LOG_KINDS: Record<QuickLogKind, QuickLogKindConfig> = {
@@ -123,8 +124,9 @@ export const QUICK_LOG_KINDS: Record<QuickLogKind, QuickLogKindConfig> = {
     icon: faCrosshairs,
     color: 'red',
     logType: 'combat',
-    fields: ['target', 'roll', 'damage'],
+    fields: ['target', 'damage', 'roll'],
     character: 'required',
+    missable: true,
     noteLabel: 'Notes',
     notePlaceholder: 'Sneak attack, advantage…',
   },
@@ -133,8 +135,9 @@ export const QUICK_LOG_KINDS: Record<QuickLogKind, QuickLogKindConfig> = {
     icon: faWandMagicSparkles,
     color: 'cyan',
     logType: 'combat',
-    fields: ['spell', 'target', 'roll'],
+    fields: ['spell', 'target', 'damage', 'roll'],
     character: 'required',
+    missable: true,
     noteLabel: 'Notes',
     notePlaceholder: 'Upcast, concentration…',
   },
@@ -430,6 +433,18 @@ const COMBAT_LINES: Record<string, string> = {
   [COMBAT_START]: 'Rolled initiative',
   [NEXT_ROUND]: 'Next round',
   [COMBAT_END]: 'Finished combat',
+}
+
+// The colour a line's badge and timeline marker use. Pearl is a glow colour for the dark
+// toolbar; on parchment it needs something darker.
+export function badgeColor(color: ArcaneColor): string {
+  return color === 'pearl' ? 'almond' : color
+}
+
+// An attack or spell with no damage entered is a miss (shown with a "Missed" badge).
+export function isMiss(event: Pick<SessionEvent, 'log_action' | 'details'>): boolean {
+  const kind = kindOfEvent(event)
+  return !!kind && !!QUICK_LOG_KINDS[kind].missable && event.details?.damage == null
 }
 
 export function eventLook(event: Pick<SessionEvent, 'log_action'>): EventLook {

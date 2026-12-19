@@ -6,11 +6,12 @@ import {
   fieldsFor,
   formFromEvent,
   groupErrors,
+  isMiss,
   kindOfEvent,
   previewEvent,
   validateForm,
 } from '@/lib/quickLog'
-import { describeEvent } from '@/lib/sessionLog'
+import { describeEvent, describeRoll } from '@/lib/sessionLog'
 import type { SessionEvent } from '@/types/session'
 
 const saved = (over: Partial<SessionEvent>): SessionEvent => ({
@@ -122,12 +123,39 @@ describe('log line display', () => {
   it('uses the action label and highlights the destination', () => {
     const event = saved({ log_type: 'exploration', log_action: 'walked_to', details: { destination: 'Baldur’s Gate' } })
     expect(eventLook(event).label).toBe('Walked to')
-    expect(describeEvent(event)).toEqual({ highlight: 'Baldur’s Gate', parts: [] })
+    expect(describeEvent(event)).toEqual({ highlight: 'Baldur’s Gate', suffix: '', parts: [], roll: null })
   })
 
-  it('puts the roll and pass/fail in the detail line', () => {
+  it('gives the roll its own line: purpose, total and pass/fail', () => {
     const event = saved({ log_action: 'skill_check', details: { roll: { die: 'd20', result: 15, modifier: 2, purpose: 'Insight', success: true } } })
-    expect(describeEvent(event)).toEqual({ highlight: 'Insight', parts: ['d20 15 (+2) = 17', 'Passed'] })
+    expect(describeEvent(event)).toEqual({
+      highlight: '',
+      suffix: '',
+      parts: [],
+      roll: { purpose: 'Insight', die: 'd20', result: 15, modifier: 2, total: 17, success: true, natural: null },
+    })
+  })
+
+  it('reads attacks and spells as one sentence, and an empty damage is a miss', () => {
+    const attack = saved({ log_type: 'combat', log_action: 'attack', log_characters: "Gor'thar", details: { target: 'Goblin', damage: 35 } })
+    expect(describeEvent(attack)).toMatchObject({ highlight: 'Goblin', suffix: ' for 35 dmg', parts: [] })
+    expect(isMiss(attack)).toBe(false)
+
+    const spell = saved({ log_type: 'combat', log_action: 'cast_spell', details: { spell: { name: 'Fireball', level: 3 }, target: 'Goblin', damage: 20 } })
+    expect(describeEvent(spell)).toMatchObject({ highlight: 'Fireball (lvl 3)', suffix: ' at Goblin for 20 dmg', parts: [] })
+
+    const missedSpell = saved({ log_type: 'combat', log_action: 'cast_spell', details: { spell: { name: 'Ray of Frost' }, target: 'Orc' } })
+    expect(isMiss(missedSpell)).toBe(true)
+    // Status has damage too, but no damage there is not a miss.
+    expect(isMiss(saved({ log_action: 'status', details: { status: 'Poisoned' } }))).toBe(false)
+  })
+
+  it('spots natural 1s and 20s on a d20 only', () => {
+    const roll = (die: 'd20' | 'd6', result: number) => describeRoll(saved({ details: { roll: { die, result } } }))?.natural
+    expect(roll('d20', 20)).toBe(20)
+    expect(roll('d20', 1)).toBe(1)
+    expect(roll('d20', 12)).toBeNull()
+    expect(roll('d6', 1)).toBeNull()
   })
 
   it('preview is shaped like a saved line', () => {

@@ -17,10 +17,11 @@ const props = defineProps<Props>();
 
 <template>
 <!-- Icons change depending on log -->
-<span class="px-2 py-1 border border-purple font-medium text-xs rounded w-auto text-white"
+<!-- The border uses the same colour as the background (no fixed border colour), so they match. -->
+<span class="px-2 py-1 border font-medium text-xs rounded w-auto text-white"
     :class="[`border-${color}`, `bg-${color}/40`]">
     
-    <span class="inline-block">
+    <span v-if="icon" class="inline-block">
         <RpgIcon v-if="iconType === 'rpg'" :name="icon as string" class="inline-block me-1" />
         <FontAwesomeIcon v-else-if="iconType === 'fontawesome'" :icon="icon as IconProp" class="inline-block me-1"/> 
         <component v-else-if="iconType === 'material'" :is="icon" class="inline-block me-1" />

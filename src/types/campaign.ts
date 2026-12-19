@@ -15,6 +15,8 @@ export interface Campaign {
     is_current: boolean
     // Only sent when the API counted members (withCount), so it can be missing.
     members_count?: number
+    // The logged-in user's character in this campaign, or null if they haven't made one yet.
+    my_character_id: number | null
 }
 
 // One person in a campaign (GET /campaigns/{id}/members)
