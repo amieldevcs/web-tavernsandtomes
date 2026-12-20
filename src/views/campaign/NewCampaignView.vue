@@ -6,9 +6,9 @@ import InviteMembers from '@/components/campaign/InviteMembers.vue';
 import { createCampaign, sendInvitations } from '@/api/campaign';
 import type { Campaign } from '@/types/campaign';
 import { parseApiError, type FieldErrors } from '@/lib/error';
-import Buttons from '@/components/common/Buttons.vue';
+import GlyphButton from '@/components/common/GlyphButton.vue'
 import { faPenClip } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { useToastStore } from '@/stores/toast'
 
 const router = useRouter();
 
@@ -29,6 +29,7 @@ const inviteComponent = ref<InstanceType<typeof InviteMembers> | null>(null)
 // only resends the invitations instead of creating a second campaign.
 const created = ref<Campaign | null>(null)
 const inviteFailed = ref(false)
+const toast = useToastStore()
 
 async function submit() {
     if( loading.value ) return //ignore double clicks
@@ -48,6 +49,7 @@ async function submit() {
         const parsed = parseApiError(error)
         message.value = parsed.message
         errors.value = parsed.fields
+        toast.error('Could not create the campaign', parsed.message)
         loading.value = false
         return
     }
@@ -63,12 +65,14 @@ async function submit() {
             // Stay on the page so nothing is lost: submitting again retries only the invites.
             inviteFailed.value = true
             message.value = `Campaign created, but the invitations could not be sent: ${parseApiError(error).message}`
+            toast.warning('Campaign created, invitations failed', 'Submit again to retry the invitations.')
             loading.value = false
             return
         }
     }
 
     loading.value = false
+    toast.success('Campaign created', created.value.campaign_name)
 
     // The API already made this the current campaign, so show the campaign page
     await router.push({ name: 'campaign' })
@@ -112,10 +116,15 @@ async function submit() {
                     Skip invitations for now
                 </RouterLink>
 
-                <Buttons type="submit" :disabled="loading" color="green" class="ms-auto">
-                    <FontAwesomeIcon :icon="faPenClip" class="fa-lg text-shine bg-charcoal p-1 rounded-full"/>
-                    <span>{{ loading ? (created ? 'Sending invites…' : 'Creating…') : (inviteFailed ? 'Retry invitations' : 'Create Campaign') }}</span>
-                </Buttons>
+                <GlyphButton
+                    type="submit"
+                    class="ms-auto"
+                    :disabled="loading"
+                    :label="loading ? (created ? 'Sending invites…' : 'Creating…') : (inviteFailed ? 'Retry invitations' : 'Create Campaign')"
+                    intent="success"
+                    iconType="fontawesome"
+                    :icon="faPenClip"
+                />
             </div>
         </form>
     </Panel>

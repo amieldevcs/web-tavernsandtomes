@@ -3,6 +3,8 @@ import {reactive, ref} from 'vue'
 import {RouterLink, useRouter} from 'vue-router'
 import AuthCard from '@/components/auth/AuthCard.vue';
 import TextField from '@/components/auth/TextField.vue';
+import GlyphButton from '@/components/common/GlyphButton.vue'
+import IconPersonAdd from '~icons/material-symbols/PersonAdd'
 import { useAuthStore } from '@/stores/auth';
 import { parseApiError, type FieldErrors } from '@/lib/error';
 
@@ -51,10 +53,9 @@ async function submit() {
                 <TextField id="password_confirmation" label="Confirm password" type="password"
                     autocomplete="new-password" v-model="form.password_confirmation" required />
 
-                <button type="submit" :disabled="loading"
-                    class="bg-blue hover:bg-cyan w-full rounded px-4 py-2 text-white disabled:opacity-60">
-                    {{ loading ? 'Creating account…' : 'Create account' }}
-                </button>
+                <GlyphButton type="submit" :disabled="loading" class="w-full"
+                    :label="loading ? 'Creating account…' : 'Create account'"
+                    intent="success" tone="blue" iconType="material" :icon="IconPersonAdd" />
             </form>
 
             <template #footer>

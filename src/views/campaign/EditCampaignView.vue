@@ -2,12 +2,14 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import Panel from '@/components/elements/Panel.vue'
-import Buttons from '@/components/common/Buttons.vue'
+import GlyphButton from '@/components/common/GlyphButton.vue'
+import IconSave from '~icons/material-symbols/Save'
 import InvitationList from '@/components/campaign/InvitationList.vue'
 import { updateCampaign } from '@/api/campaign'
 import { parseApiError, type FieldErrors } from '@/lib/error'
 import { useCampaignStore } from '@/stores/campaign'
 import { useCampaignInvitations } from '@/composables/useCampaignInvitations'
+import { useToastStore } from '@/stores/toast'
 
 const campaign = useCampaignStore()
 const current = computed(() => campaign.current)
@@ -30,6 +32,7 @@ const saving = ref(false)
 const message = ref('')
 const saved = ref(false)
 const errors = ref<FieldErrors>({})
+const toast = useToastStore()
 
 async function save() {
     if (saving.value || locked.value || !campaignId.value) return
@@ -41,8 +44,10 @@ async function save() {
         // Keep the store in sync so the banner and switcher show the new name at once.
         campaign.current = await updateCampaign(campaignId.value, { ...form })
         saved.value = true
+        toast.success('Campaign saved', campaign.current?.campaign_name)
     } catch (error) {
         const parsed = parseApiError(error)
+        toast.error('Could not save the campaign', parsed.message)
         message.value = parsed.message
         errors.value = parsed.fields
     } finally {
@@ -107,9 +112,15 @@ const labelClass = 'absolute text-body font-tavern font-bold text-stone duration
                 <p v-else-if="saved" class="mb-3 text-sm text-jade" role="status">Campaign saved.</p>
 
                 <div v-if="!locked" class="flex">
-                    <Buttons type="submit" :disabled="saving" color="green" class="ms-auto">
-                        <span>{{ saving ? 'Saving…' : 'Save Changes' }}</span>
-                    </Buttons>
+                    <GlyphButton
+                        type="submit"
+                        class="ms-auto"
+                        :disabled="saving"
+                        :label="saving ? 'Saving…' : 'Save Changes'"
+                        intent="success"
+                        iconType="material"
+                        :icon="IconSave"
+                    />
                 </div>
             </form>
         </Panel>

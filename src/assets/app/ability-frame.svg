@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <!--
+    Gold ornamental frame for the ability score cards. Used as a 9-slice CSS border-image
+    (slice 24): the four 24x24 corners keep their shape, the edges stretch to any size,
+    and the middle is empty (transparent).
+  -->
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A57202" />
+      <stop offset="0.45" stop-color="#F3D27A" />
+      <stop offset="0.6" stop-color="#E0B23C" />
+      <stop offset="1" stop-color="#A57202" />
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#gold)">
+    <!-- Outer line with concave (notched) corners -->
+    <path stroke-width="2.5"
+      d="M12 3 H84 A9 9 0 0 0 93 12 V84 A9 9 0 0 0 84 93 H12 A9 9 0 0 0 3 84 V12 A9 9 0 0 0 12 3 Z" />
+    <!-- Small square accents around each notch -->
+    <path stroke-width="1"
+      d="M1 1 H10 V10 H1 Z M86 1 H95 V10 H86 Z M86 86 H95 V95 H86 Z M1 86 H10 V95 H1 Z" />
+    <!-- Inner thin line with rounded corners -->
+    <path stroke-width="1"
+      d="M16 8 H80 A8 8 0 0 1 88 16 V80 A8 8 0 0 1 80 88 H16 A8 8 0 0 1 8 80 V16 A8 8 0 0 1 16 8 Z" />
+  </g>
+</svg>

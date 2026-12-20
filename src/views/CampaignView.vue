@@ -49,11 +49,11 @@ const titleSettings = computed<PanelTitleSettings>(() => ({
     buttons: [
         // First choice until the campaign starts, then gone.
         ...(campaign.current && !campaign.current.is_started
-            ? [{ label: 'Start Campaign', variant: 'arcane' as const, icon: IconSwords, color: 'orange' as const, onClick: () => { showStart.value = true } }]
+            ? [{ label: 'Start Campaign', variant: 'arcane' as const, icon: IconSwords, intent: 'warning' as const, onClick: () => { showStart.value = true } }]
             : []),
-        { label: 'Edit Campaign', variant: 'glyph', to: { name: 'campaign-edit' }, icon: IconEdit, color: 'blue' },
-        { label: 'Invite Players', variant: 'glyph', to: { name: 'campaign-invite' }, icon: IconPersonAdd, color: 'blue' },
-        { label: 'New Campaign', variant: 'glyph', to: { name: 'campaign-new' }, icon: IconShield, color: 'blue' },
+        { label: 'Edit Campaign', variant: 'glyph', to: { name: 'campaign-edit' }, icon: IconEdit, intent: 'secondary' },
+        { label: 'Invite Players', variant: 'glyph', to: { name: 'campaign-invite' }, icon: IconPersonAdd, intent: 'secondary', tone: 'cyan' },
+        { label: 'New Campaign', variant: 'glyph', to: { name: 'campaign-new' }, icon: IconShield, intent: 'success' },
     ],
 }))
 

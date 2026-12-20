@@ -26,6 +26,8 @@ export interface CampaignMember {
     role: string // 'player' | 'dm' | 'co_dm'
     is_admin: boolean
     is_story_writer: boolean
+    // Has this member made their character in this campaign yet? (badge in the party list)
+    has_character: boolean
 }
 
 // What POST /campaigns accepts. created_by is set by the server

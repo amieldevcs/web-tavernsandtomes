@@ -101,8 +101,8 @@ defineExpose({
             <!-- type="button" so it never submits the surrounding campaign form -->
             <GlyphButton
                 type="button"
-                label="Add"
-                arcaneColor="cyan"
+                label=""
+                intent="secondary" tone="cyan"
                 iconType="material"
                 :icon="IconPersonAdd"
                 aria-label="Add email"
@@ -127,7 +127,7 @@ defineExpose({
                 Adventurers to invite
             </h3>
 
-            <span class="rounded-full bg-[#51D8FE]/10 px-3 py-1 text-xs text-[#51D8FE]">
+            <span class="rounded-full bg-[#211B17] px-3 py-1 text-xs text-[#51D8FE]">
                 {{ emailCount }} added
             </span>
 

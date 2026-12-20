@@ -1,7 +1,16 @@
 <script setup lang="ts">
-    defineProps<{
-        color?: string
-    }>()
+import { computed } from 'vue'
+import { resolveArcaneColor, type ArcaneColor, type Intent } from '@/lib/intent'
+
+// Plain arcane text button. Same colour rules as ArcaneButton: intent + tone, with
+// `color` as an explicit override for category colours.
+const props = withDefaults(defineProps<{
+    intent?: Intent
+    tone?: string
+    color?: ArcaneColor
+}>(), { intent: 'secondary', tone: undefined, color: undefined })
+
+const glow = computed(() => `arcane-${resolveArcaneColor(props.intent, props.tone, props.color)}`)
 </script>
 <template>
 
@@ -10,7 +19,7 @@
         relative overflow-hidden flex gap-2 items-center
         px-5 py-3
         font-tavern text-sm font-bold leading-3 tracking-wide"
-        :class="`arcane-${color}`">
+        :class="glow">
         <slot />
     </button>
 

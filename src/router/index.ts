@@ -47,6 +47,13 @@ const appRoutes: RouteRecordRaw[] = [
     path: '/characters/new',
     name: 'character-new',
     component: () => import('@/views/character/NewCharacterView.vue'),
+    // The mirror of the guard above: one character per campaign, so someone who already
+    // has one goes to it instead of creating a second (the API would refuse it anyway).
+    beforeEnter: () => {
+      const campaign = useCampaignStore()
+      if (!campaign.hasCampaign) return { name: 'campaign-new' }
+      if (campaign.hasCharacter) return { name: 'characters' }
+    },
   },
   { path: '/character-sheets', name: 'character-sheets', component: DashboardHome },
   { path: '/spells', name: 'spells', component: DashboardHome },

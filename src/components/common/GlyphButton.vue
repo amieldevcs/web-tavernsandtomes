@@ -5,6 +5,7 @@ import { useRoute, RouterLink, type RouteLocationRaw } from 'vue-router'
 import type { PropType } from 'vue'
 
 import RpgIcon from './RpgIcon.vue';
+import { ARCANE_COLORS, INTENTS, resolveArcaneColor, type ArcaneColor, type Intent } from '@/lib/intent'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
 const route = useRoute()
@@ -23,22 +24,24 @@ const props = defineProps({
         type: String,
         default: 'button'
     },
-    arcaneColor: {
+    // What the action MEANS; picks the glow from main.css's semantic colours:
+    //   success (shine, blue) · secondary (green, purple, cyan) · warning (orange, crimson) · danger (red, lime)
+    intent: {
+        type: String as PropType<Intent>,
+        default: 'success',
+        validator: (value: string) => (INTENTS as string[]).includes(value)
+    },
+    // One of the intent's tones (default: its first). A tone from another intent is ignored.
+    tone: {
         type: String,
-        default: 'blue',
-        validator: (value: string) => [
-            'pearl',
-            'cyan',
-            'red',
-            'blue',
-            'orange',
-            'black',
-            'purple',
-            'green',
-            'lime',
-            'shine',
-            'pink'
-        ].includes(value)
+        required: false
+    },
+    // Explicit glow colour. Only for CATEGORY colours (e.g. one colour per quick-log kind),
+    // where the colour identifies a thing rather than saying good/bad. Prefer intent + tone.
+    arcaneColor: {
+        type: String as PropType<ArcaneColor>,
+        required: false,
+        validator: (value: string) => (ARCANE_COLORS as readonly string[]).includes(value)
     },
     iconType: {
         type: String,
@@ -72,8 +75,9 @@ const emit = defineEmits(['click'])
 const letters = computed(() => Array.from(props.label))
 
 const arcaneClass = computed(() => [
-    `arcane-${props.arcaneColor}`,
-    { 'is-active': props.active, 'is-sm': props.size === 'sm' },
+    `arcane-${resolveArcaneColor(props.intent, props.tone, props.arcaneColor)}`,
+    // label="" = icon-only button (pass aria-label so screen readers still get a name)
+    { 'is-active': props.active, 'is-sm': props.size === 'sm', 'glyph-icon-only': !props.label },
 ])
 </script>
 
@@ -112,7 +116,7 @@ const arcaneClass = computed(() => [
         </div>
 
         <!-- Animated Text -->
-        <span class="glyph-button-text">
+        <span v-if="label" class="glyph-button-text">
             <span
                 v-for="(letter, index) in letters"
                 :key="index"
@@ -161,6 +165,14 @@ const arcaneClass = computed(() => [
     margin-right: 10px;
 
     transition: all 0.3s;
+}
+
+/* Icon-only: no text beside the icon, so drop the gaps meant to separate them */
+.glyph-icon-only .glyph-icon {
+    margin-right: 0;
+}
+.glyph-icon-only .glyph-icon > * {
+    margin-inline-end: 0;
 }
 
 /* Floating Icon */
@@ -224,7 +236,7 @@ const arcaneClass = computed(() => [
     border-color: var(--arcane-color);
 }
 .glyph-button.is-active,
-.glyph-button:hover {
+.glyph-button:hover:not(:disabled) {
     box-shadow:
         0 0 3px var(--arcane-color),
         0 0 5px var(--arcane-color),
@@ -264,6 +276,13 @@ const arcaneClass = computed(() => [
         0 0 40px var(--arcane-color);
 
     transition-delay: calc(var(--letter-index) * 25ms);
+}
+
+/* Disabled (e.g. a submit button while saving): dimmed, and no hover glow, so it
+   doesn't look clickable. :not(:disabled) is used below for the same reason. */
+.glyph-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 /* Small version */

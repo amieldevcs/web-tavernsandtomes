@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { faFeatherPointed, faXmark } from '@fortawesome/free-solid-svg-icons'
 import ArcaneButton from '@/components/common/ArcaneButton.vue'
+import GlyphButton from '@/components/common/GlyphButton.vue'
 import SessionLog from '@/components/session/SessionLog.vue'
 import { useGameSessionStore } from '@/stores/gameSession'
 import { parseApiError } from '@/lib/error'
@@ -21,6 +22,7 @@ import {
   type QuickLogKind,
 } from '@/lib/quickLog'
 import { DICE, type SessionEvent } from '@/types/session'
+import { useToastStore } from '@/stores/toast'
 
 // The fields of ONE quick log (Travel, Loot, Skill Check, Notes, or a combat one), a
 // "Current Entry" preview, and "+ Add Entry". Which fields show is decided by lib/quickLog.ts.
@@ -73,6 +75,8 @@ function removeItem(index: number) {
   if (form.value.items.length === 0) addItem()
 }
 
+const toast = useToastStore()
+
 async function submit() {
   if (saving.value) return
   message.value = ''
@@ -84,6 +88,9 @@ async function submit() {
     const payload = buildPayload(form.value, payloadOptions.value)
     const saved = props.editing ? await store.editEvent(props.editing.id, payload) : await store.addEvent(payload)
     emit('saved', saved)
+    // Adding is the fast path (the new line appears in the log right away), so only edits
+    // get a toast; a toast per quick log would bury the screen mid-combat.
+    if (props.editing) toast.success('Entry updated', `#${saved.position} was saved.`)
 
     if (!props.editing) {
       // Quick reset for the next entry: same kind and action, everything else cleared.
@@ -96,6 +103,7 @@ async function submit() {
     const parsed = parseApiError(err)
     message.value = parsed.message
     errors.value = groupErrors(parsed.fields)
+    toast.error(props.editing ? 'Could not update the entry' : 'Could not add the entry', parsed.message)
   } finally {
     saving.value = false
   }
@@ -253,16 +261,16 @@ const border = (key: string) => (errors.value[key] ? 'border-red' : 'border-gold
           type="button"
           size="sm"
           label="Cancel"
-          arcaneColor="pearl"
+          intent="secondary"
           :icon="faXmark"
           iconType="fontawesome"
           @click="emit('cancelEdit')"
         />
-        <ArcaneButton
+        <GlyphButton
           type="submit"
           size="sm"
           :label="saving ? 'Saving…' : editing ? 'Save Entry' : '+ Add Entry'"
-          :arcaneColor="config.color"
+          intent="success"
           :icon="faFeatherPointed"
           iconType="fontawesome"
           :disabled="saving"

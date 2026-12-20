@@ -16,9 +16,9 @@ import { useGameSessionStore } from '@/stores/gameSession';
 import { useCampaignStore } from '@/stores/campaign';
 import { useSessionAccess } from '@/composables/useSessionAccess';
 import { COMBAT_END, deriveCombat } from '@/lib/combat';
-import { parseApiError } from '@/lib/error';
 import type { SessionEvent } from '@/types/session';
 import type { PanelTitleSettings } from '@/types/panelTitle';
+import { useToastStore } from '@/stores/toast'
 
 // The session page. Two ways in:
 //   /game-sessions/new  -> the session just created by the New Session form (the draft)
@@ -79,6 +79,7 @@ const statusLabel = computed(() => (isDone.value ? 'Done' : 'In Progress'))
 // marks the session done on the API (which locks it), forgets it as the running session,
 // and goes back to the sessions list.
 const finishing = ref(false)
+const toast = useToastStore()
 async function finishSession() {
     if (finishing.value) return
     if (!window.confirm('Finish this session? It will be marked Done and locked; only an admin can change it afterwards.')) return
@@ -89,10 +90,11 @@ async function finishSession() {
             await store.addEvent({ log_type: 'combat', log_action: COMBAT_END, round: combat.round || null })
         }
         await store.finish()
+        toast.success('Session finished', `${title.value} is done and locked.`)
         sessionDraft.clear()
         await router.push({ name: 'game-sessions' })
     } catch (err) {
-        window.alert(parseApiError(err).message)
+        toast.apiError('Could not finish the session', err)
     } finally {
         finishing.value = false
     }
@@ -108,7 +110,7 @@ const titleSettings = computed<PanelTitleSettings | undefined>(() => {
             label: 'All Sessions',
             to: { name: 'game-sessions' },
             icon: 'scroll-unfurled',
-            color: 'blue',
+            intent: 'secondary',
         },
     ]
     // Only while it's in progress: a done session is already finished.
@@ -117,7 +119,7 @@ const titleSettings = computed<PanelTitleSettings | undefined>(() => {
             label: finishing.value ? 'Finishing…' : 'Finish Session',
             variant: 'arcane',
             icon: 'castle-flag',
-            color: 'orange',
+            intent: 'warning',
             onClick: finishSession,
             roles: ['admin', 'dm', 'story_writer'],
         })
@@ -134,6 +136,11 @@ watch(() => store.session, (session) => {
     if (!realWorldLocation.value) realWorldLocation.value = session.real_world_location ?? ''
     if (!forgottenRealms.value) forgottenRealms.value = session.in_game_location?.[0]?.name ?? ''
 })
+
+// Session Details > Characters Present: ids of the players marked present (see template).
+const players = computed(() => campaign.members.filter((m) => m.role !== 'dm'))
+const present = ref<number[]>([])
+const presentCount = computed(() => present.value.length)
 
 // The log line being edited in the quick-log window (Edit on a line).
 const editing = ref<SessionEvent | null>(null)
@@ -195,66 +202,23 @@ watch(() => store.events, (events) => {
                     <h3 class="font-tavern text-xl font-bold text-crimson">Session Details</h3>
                 </div>
 
-                <div class="mb-2">
-                    <span>Characters Present</span> <span>4</span>/<span>5</span>
+                <!-- Who is at the table tonight. Green = present.
+                     The party comes from the members store; the DM runs the session, so only
+                     players are listed. Attendance is local for now: the API has no endpoint for
+                     session_participants yet (it's still a placeholder in GameSessionResource). -->
+                <div class="mb-2 flex items-baseline justify-between">
+                    <span class="font-semibold">Characters Present</span>
+                    <span class="text-sm text-almond"><span class="font-bold text-ink">{{ presentCount }}</span>/{{ players.length }}</span>
                 </div>
-                <div class="flex flex-row flex-wrap gap-2 mb-3">
-                    <label class="relative max-w-full cursor-pointer">
-                        <input class="peer sr-only" type="checkbox" />
-                        <span class="flex min-h-10 items-center gap-1.5 rounded lg border border-paper-edge bg-parchment/80 px-2.5 text-m font-semibold wrap-anywhere peer-checked:border-gold peer-checked:bg-gold peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visble:outline-offset-2">
-                            <RpgIcon name="sword" /> <span>Gor'thar</span>
+                <p v-if="players.length === 0" class="mb-3 text-sm text-stone">No players in this party yet.</p>
+                <div v-else class="mb-3 flex flex-row flex-wrap gap-2">
+                    <label v-for="player in players" :key="player.id" class="relative max-w-full cursor-pointer">
+                        <input v-model="present" :value="player.id" class="peer sr-only" type="checkbox" />
+                        <span class="flex min-h-10 items-center gap-1.5 rounded-lg border border-paper-edge bg-parchment/80 px-2.5 font-semibold wrap-anywhere transition-colors duration-200 peer-checked:border-green peer-checked:bg-green peer-checked:text-ink peer-checked:shadow-[0_0_10px_var(--color-green)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold">
+                            <RpgIcon name="helmet" /> <span>{{ player.name }}</span>
                         </span>
                     </label>
-
-                    <label class="relative max-w-full cursor-pointer">
-                        <input class="peer sr-only" type="checkbox" />
-                        <span class="flex min-h-10 items-center gap-1.5 rounded lg border border-paper-edge bg-parchment/80 px-2.5 text-m font-semibold wrap-anywhere peer-checked:border-gold peer-checked:bg-gold peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visble:outline-offset-2">
-                            <RpgIcon name="sword" /> <span>Gor'thar</span>
-                        </span>
-                    </label>
-
-                    <label class="relative max-w-full cursor-pointer">
-                        <input class="peer sr-only" type="checkbox" />
-                        <span class="flex min-h-10 items-center gap-1.5 rounded lg border border-paper-edge bg-parchment/80 px-2.5 text-m font-semibold wrap-anywhere peer-checked:border-gold peer-checked:bg-gold peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visble:outline-offset-2">
-                            <RpgIcon name="sword" /> <span>Gor'thar</span>
-                        </span>
-                    </label>
-
-                    <label class="relative max-w-full cursor-pointer">
-                        <input class="peer sr-only" type="checkbox" />
-                        <span class="flex min-h-10 items-center gap-1.5 rounded lg border border-paper-edge bg-parchment/80 px-2.5 text-m font-semibold wrap-anywhere peer-checked:border-gold peer-checked:bg-gold peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visble:outline-offset-2">
-                            <RpgIcon name="sword" /> <span>Gor'thar</span>
-                        </span>
-                    </label>
-
-                    <label class="relative max-w-full cursor-pointer">
-                        <input class="peer sr-only" type="checkbox" />
-                        <span class="flex min-h-10 items-center gap-1.5 rounded lg border border-paper-edge bg-parchment/80 px-2.5 text-m font-semibold wrap-anywhere peer-checked:border-gold peer-checked:bg-gold peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visble:outline-offset-2">
-                            <RpgIcon name="sword" /> <span>Gor'thar</span>
-                        </span>
-                    </label>
-
-                    <label class="relative max-w-full cursor-pointer">
-                        <input class="peer sr-only" type="checkbox" />
-                        <span class="flex min-h-10 items-center gap-1.5 rounded lg border border-paper-edge bg-parchment/80 px-2.5 text-m font-semibold wrap-anywhere peer-checked:border-gold peer-checked:bg-gold peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visble:outline-offset-2">
-                            <RpgIcon name="sword" /> <span>Gor'thar</span>
-                        </span>
-                    </label>
-
-                    <label class="relative max-w-full cursor-pointer">
-                        <input class="peer sr-only" type="checkbox" />
-                        <span class="flex min-h-10 items-center gap-1.5 rounded lg border border-paper-edge bg-parchment/80 px-2.5 text-m font-semibold wrap-anywhere peer-checked:border-gold peer-checked:bg-gold peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visble:outline-offset-2">
-                            <RpgIcon name="sword" /> <span>Gor'thar</span>
-                        </span>
-                    </label>
-
-                    <label class="relative max-w-full cursor-pointer">
-                        <input class="peer sr-only" type="checkbox" />
-                        <span class="flex min-h-10 items-center gap-1.5 rounded lg border border-paper-edge bg-parchment/80 px-2.5 text-m font-semibold wrap-anywhere peer-checked:border-gold peer-checked:bg-gold peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visble:outline-offset-2">
-                            <RpgIcon name="sword" /> <span>Gor'thar</span>
-                        </span>
-                    </label>
-                </div>  
+                </div>
 
                 <div>
                     <TextField id="in-game-location" label="Forgotten Realms" type="text" v-model="forgottenRealms"/>

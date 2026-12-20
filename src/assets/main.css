@@ -42,12 +42,12 @@
   --color-dark-gold: #A57202;
 
   /* Accents */
-  --color-pearl: var(--color-cream) /* acid */
+  --color-pearl: var(--color-cream); /* acid */
   --color-cyan: #1799D2; /* cold */
   --color-red: #F14534; /* fire */
   --color-blue: #51D8FE; /* force */
   --color-orange: #FF9C61;  /* lightning */
-  --color-black: var(--color-charcoal) /* necrotic */
+  --color-black: var(--color-charcoal); /* necrotic */
   --color-purple: #E2A8FF; /* poison */
   --color-green: #55F4C7;  /* psychic */
   --color-lime: #C8DF31; /* psychic */
@@ -59,10 +59,100 @@
   --color-light: var(--color-cream);
   --color-dark: var(--color-ink);
   --color-primary: var(--color-gold);
-  --color-secondary: var(--color-brown);
-  --color-success: var(--color-blue);
-  --color-warning: var(--color-yellow);
+
+  /* Semantic (intent) colours. Each intent has a main tone plus the alternatives it may use.
+     ArcaneButton / GlyphButton / Buttons pick from these through their `intent` + `tone` props
+     (the same lists live in src/lib/intent.ts, keep both in step).
+       success   -> positive outcome: save, create, confirm
+       secondary -> neutral / supporting actions: edit, invite, navigate
+       warning   -> careful, hard to undo: start campaign, finish session
+       danger    -> destructive or battle: delete, remove, combat */
+  --color-success: var(--color-shine);
+  --color-success-alt: var(--color-blue);
+  --color-secondary: var(--color-green);
+  --color-secondary-alt: var(--color-purple);
+  --color-secondary-alt-2: var(--color-cyan);
+  --color-warning: var(--color-orange);
+  --color-warning-alt: var(--color-crimson);
   --color-danger: var(--color-red);
+  --color-danger-alt: var(--color-lime);
+
+  /* ---- Flowbite theme tokens -------------------------------------------------------------
+     Flowbite components (tooltip, toast...) are styled with these names. Its default theme
+     (imported above) maps them to Tailwind's blue/gray; here they point at our palette instead,
+     so Flowbite markup looks like the rest of the tavern without extra classes. */
+  --font-body: var(--font-sans);
+  --color-body: var(--color-parchment);
+  --color-body-subtle: var(--color-stone);
+  --color-heading: var(--color-cream);
+
+  --color-fg-brand-subtle: var(--color-shine);
+  --color-fg-brand: var(--color-gold);
+  --color-fg-brand-strong: var(--color-yellow);
+  --color-fg-success: var(--color-success);
+  --color-fg-success-strong: var(--color-success);
+  --color-fg-danger: var(--color-danger);
+  --color-fg-danger-strong: var(--color-danger);
+  --color-fg-warning-subtle: var(--color-warning);
+  --color-fg-warning: var(--color-warning);
+  --color-fg-disabled: var(--color-stone);
+
+  --color-neutral-primary-soft: var(--color-dark-brown);
+  --color-neutral-primary: var(--color-app-base);
+  --color-neutral-primary-medium: var(--color-dark-brown);
+  --color-neutral-primary-strong: var(--color-leather);
+  --color-neutral-secondary-soft: var(--color-leather);
+  --color-neutral-secondary: var(--color-leather);
+  --color-neutral-secondary-medium: var(--color-leather);
+  --color-neutral-secondary-strong: var(--color-almond);
+  --color-neutral-secondary-strongest: var(--color-almond);
+  --color-neutral-tertiary-soft: var(--color-leather);
+  --color-neutral-tertiary: var(--color-almond);
+  --color-neutral-tertiary-medium: var(--color-almond);
+  --color-neutral-quaternary: var(--color-cedar);
+  --color-neutral-quaternary-medium: var(--color-cedar);
+
+  --color-brand-softer: var(--color-dark-brown);
+  --color-brand-soft: var(--color-leather);
+  --color-brand: var(--color-gold);
+  --color-brand-medium: var(--color-almond);
+  --color-brand-strong: var(--color-dark-gold);
+  --color-brand-subtle: var(--color-timber);
+  --color-brand-light: var(--color-yellow);
+
+  --color-success-soft: var(--color-dark-brown);
+  --color-success-medium: var(--color-leather);
+  --color-success-strong: var(--color-success);
+  --color-success-subtle: var(--color-success);
+  --color-danger-soft: var(--color-dark-brown);
+  --color-danger-medium: var(--color-leather);
+  --color-danger-strong: var(--color-danger);
+  --color-danger-subtle: var(--color-danger);
+  --color-warning-soft: var(--color-dark-brown);
+  --color-warning-medium: var(--color-leather);
+  --color-warning-strong: var(--color-warning);
+  --color-warning-subtle: var(--color-warning);
+  --color-dark-soft: var(--color-charcoal);
+  --color-dark-strong: var(--color-ink);
+  --color-dark-subtle: var(--color-charcoal);
+  --color-dark-backdrop: var(--color-ink);
+  --color-disabled: var(--color-leather);
+
+  /* Flowbite border names */
+  --color-buffer: var(--color-dark-brown);
+  --color-buffer-medium: var(--color-leather);
+  --color-buffer-strong: var(--color-almond);
+  --color-muted: var(--color-stone);
+  --color-light-subtle: var(--color-almond);
+  --color-light-medium: var(--color-timber);
+  --color-default-subtle: var(--color-almond);
+  --color-default: var(--color-timber);
+  --color-default-medium: var(--color-timber);
+  --color-default-strong: var(--color-gold);
+
+  /* Text used on parchment panels (referenced by .parchment-sheet and the sidebar card) */
+  --color-paper-ink: var(--color-ink);
+  --color-paper-muted: var(--color-almond);
   
 
   /* Fonts */
@@ -86,6 +176,21 @@
     background-color: var(--color-charcoal);
     font-family: var(--font-sans);
   }
+}
+
+/* Light paper panels flip the Flowbite text tokens back to dark ink. The global values
+   (cream/parchment) are for the dark UI; without this, text-heading / text-body and the
+   placeholders (Flowbite colours them with --color-body) blend into the paper. */
+.parchment-sheet {
+    --color-heading: var(--color-ink);
+    --color-body: var(--color-leather);
+    --color-body-subtle: var(--color-almond);
+}
+
+/* Unlayered, so it wins over Flowbite's base rule and any placeholder: utility inside a panel. */
+.parchment-sheet ::placeholder {
+    color: var(--color-almond);
+    opacity: 1;
 }
 
 .parchment-sheet {
@@ -210,6 +315,13 @@
 .arcane-pink {
     --arcane-color: var(--color-pink);
     --arcane-rgb: 254, 0, 166;
+}
+
+/* Very dark on purpose (warning's second tone). On the dark UI its glow reads as a deep
+   wine shadow rather than a bright neon, so use it for quiet warnings. */
+.arcane-crimson {
+    --arcane-color: var(--color-crimson);
+    --arcane-rgb: 45, 1, 31;
 }
 .arcane-smoke {
     box-shadow:

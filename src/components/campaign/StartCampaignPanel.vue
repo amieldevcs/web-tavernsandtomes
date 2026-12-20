@@ -8,6 +8,7 @@ import { parseApiError } from '@/lib/error'
 import { useCampaignStore } from '@/stores/campaign'
 import type { Campaign } from '@/types/campaign'
 import IconSwords from '~icons/material-symbols/Swords'
+import { useToastStore } from '@/stores/toast'
 
 const props = defineProps<{ campaign: Campaign }>()
 // The parent decides what to refresh after a start; we only announce what happened.
@@ -24,6 +25,8 @@ const errorMessage = ref('')
 
 const canStart = computed(() => confirmed.value && dungeonMasterId.value !== '' && !submitting.value)
 
+const toast = useToastStore()
+
 async function start() {
     if (!canStart.value || dungeonMasterId.value === '') return
 
@@ -34,10 +37,12 @@ async function start() {
         await startCampaign(props.campaign.campaign_id, {
             assigned_dungeon_master: dungeonMasterId.value,
         })
+        toast.success('The adventure begins!', 'Session 1 has been created.')
         emit('started')
     } catch (e) {
         // Show the API's own message when there is one
         errorMessage.value = parseApiError(e).message
+        toast.error('Could not start the campaign', errorMessage.value)
     } finally {
         submitting.value = false
     }
@@ -84,7 +89,7 @@ async function start() {
         <ArcaneButton
             type="button"
             :label="submitting ? 'Starting…' : 'Begin the Adventure'"
-            arcaneColor="orange"
+            intent="warning"
             iconType="material"
             :icon="IconSwords"
             :disabled="!canStart"

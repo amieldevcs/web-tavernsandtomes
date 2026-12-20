@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { faXmark } from '@fortawesome/free-solid-svg-icons'
 import ArcaneButton from '@/components/common/ArcaneButton.vue'
+import GlyphButton from '@/components/common/GlyphButton.vue'
 import { useGameSessionStore } from '@/stores/gameSession'
 import { sortInitiative } from '@/lib/initiative'
 import { COMBAT_START } from '@/lib/combat'
@@ -9,6 +10,7 @@ import { PLACEHOLDER_CHARACTERS } from '@/lib/characters'
 import { toInt } from '@/lib/quickLog'
 import { parseApiError } from '@/lib/error'
 import type { InitiativeEntry } from '@/types/session'
+import { useToastStore } from '@/stores/toast'
 
 // "Roll initiative" popup. Uses the native <dialog> element: showModal() gives us the
 // backdrop, focus trapping, and Esc-to-close for free, with no library.
@@ -44,6 +46,8 @@ const entries = computed<InitiativeEntry[]>(() =>
 )
 const order = computed(() => sortInitiative(entries.value))
 
+const toast = useToastStore()
+
 async function save() {
   if (entries.value.length === 0) {
     message.value = 'Enter at least one roll.'
@@ -60,9 +64,11 @@ async function save() {
       details: { initiative: entries.value },
     })
     open.value = false
+    toast.warning('Combat started', 'Roll for initiative is logged. Round 1!')
     emit('started')
   } catch (err) {
     message.value = parseApiError(err).message
+    toast.error('Could not start combat', message.value)
   } finally {
     saving.value = false
   }
@@ -106,11 +112,11 @@ async function save() {
       <p v-if="message" class="text-sm text-red" role="alert">{{ message }}</p>
 
       <div class="flex justify-end gap-2">
-        <ArcaneButton type="button" label="Cancel" arcaneColor="pearl" :icon="faXmark" iconType="fontawesome" @click="open = false" />
-        <ArcaneButton
+        <ArcaneButton type="button" label="Cancel" intent="secondary" :icon="faXmark" iconType="fontawesome" @click="open = false" />
+        <GlyphButton
           type="submit"
           :label="saving ? 'Starting…' : 'Start Combat'"
-          arcaneColor="red"
+          intent="danger"
           icon="crossed-swords"
           iconType="rpg"
           :disabled="saving"

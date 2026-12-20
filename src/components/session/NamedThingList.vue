@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import GlyphButton from '@/components/common/GlyphButton.vue'
+import IconAdd from '~icons/material-symbols/Add'
 import type { SessionNamedThing } from '@/types/session'
 
 // A titled list of names with "add by name" and "remove". Used for NPCs met and in-game
@@ -61,7 +63,7 @@ function submit() {
         :aria-label="placeholder"
         class="min-w-0 flex-1 rounded border border-gold bg-parchment/80 p-1 text-sm text-ink"
       />
-      <button type="submit" :disabled="busy" class="rounded border border-gold bg-leather px-2 text-sm text-cream disabled:opacity-60">Add</button>
+      <GlyphButton type="submit" size="sm" :disabled="busy" label="Add" intent="success" iconType="material" :icon="IconAdd" />
     </form>
     <p v-if="error" class="mt-1 text-xs text-red" role="alert">{{ error }}</p>
   </div>

@@ -3,6 +3,8 @@ import { reactive, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AuthCard from '@/components/auth/AuthCard.vue';
 import TextField from '@/components/auth/TextField.vue';
+import GlyphButton from '@/components/common/GlyphButton.vue'
+import IconLockReset from '~icons/material-symbols/LockReset'
 import { useAuthStore } from '@/stores/auth'
 import { parseApiError, type FieldErrors } from '@/lib/error';
 
@@ -56,10 +58,9 @@ async function submit() {
                     v-model="form.password" :error="errors.password?.[0]" required />
                 <TextField id="password_confirmation" label="Confirm new password" type="password"
                     autocomplete="new-password" v-model="form.password_confirmation" required />
-                <button type="submit" :disabled="loading"
-                    class="bg-blue hover:bg-cyan w-full rounded px-4 py-2 text-white disabled:opacity-60">
-                    {{ loading ? 'Saving…' : 'Update password' }}
-                </button>
+                <GlyphButton type="submit" :disabled="loading" class="w-full"
+                    :label="loading ? 'Saving…' : 'Update password'"
+                    intent="success" tone="blue" iconType="material" :icon="IconLockReset" />
             </form>
 
             <template #footer>
