@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
-import { faFeatherPointed, faXmark } from '@fortawesome/free-solid-svg-icons'
+import { faCheck, faFeatherPointed, faXmark } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import ArcaneButton from '@/components/common/ArcaneButton.vue'
 import GlyphButton from '@/components/common/GlyphButton.vue'
 import SessionLog from '@/components/session/SessionLog.vue'
+import SearchSelect, { type SearchOption } from '@/components/common/SearchSelect.vue'
 import { useGameSessionStore } from '@/stores/gameSession'
 import { parseApiError } from '@/lib/error'
-import { PLACEHOLDER_CHARACTERS } from '@/lib/characters'
+import { useParty } from '@/composables/useParty'
 import {
   QUICK_LOG_KINDS,
   actionOption,
@@ -20,8 +22,9 @@ import {
   type FieldGroup,
   type QuickLogForm,
   type QuickLogKind,
+  PURPOSE_OPTIONS,
 } from '@/lib/quickLog'
-import { DICE, type SessionEvent } from '@/types/session'
+import { DICE, dieFaces, type SessionEvent } from '@/types/session'
 import { useToastStore } from '@/stores/toast'
 
 // The fields of ONE quick log (Travel, Loot, Skill Check, Notes, or a combat one), a
@@ -36,6 +39,15 @@ const props = defineProps<{
 const emit = defineEmits<{ saved: [event: SessionEvent]; cancelEdit: [] }>()
 
 const store = useGameSessionStore()
+const { names: partyNames } = useParty()
+
+// The party's characters for the dropdowns. A line being edited may name someone who isn't
+// in the party any more (or an old name): keep it as an option so editing doesn't blank it.
+function withCurrent(current: string): string[] {
+  return current && !partyNames.value.includes(current) ? [...partyNames.value, current] : partyNames.value
+}
+const characterOptions = computed(() => withCurrent(form.value.character))
+const recipientOptions = computed(() => withCurrent(form.value.recipient))
 
 const form = ref<QuickLogForm>(emptyForm(props.kind))
 const errors = ref<Record<string, string>>({})
@@ -115,6 +127,27 @@ function focus() {
 }
 defineExpose({ focus })
 
+// Purpose / Skill: SearchSelect works with numeric values, the form keeps the text, so the
+// list is indexed and this computed translates both ways. A saved line whose purpose isn't in
+// the list (typed before this was a dropdown) gets it added at the end, so editing shows it.
+const purposeOptions = computed<SearchOption[]>(() => {
+  const current = form.value.purpose.trim()
+  const extra = current && !PURPOSE_OPTIONS.some((o) => o.label === current) ? [{ label: current, hint: 'Saved' }] : []
+  return [...PURPOSE_OPTIONS, ...extra].map((o, i) => ({ value: i, ...o }))
+})
+const purposeIndex = computed<number | null>({
+  get: () => purposeOptions.value.find((o) => o.label === form.value.purpose.trim())?.value ?? null,
+  set: (i) => {
+    form.value.purpose = i === null ? '' : (purposeOptions.value[i]?.label ?? '')
+  },
+})
+
+// Pass / Fail toggle (skill checks). `on` = the look of the selected button.
+const OUTCOMES = [
+  { value: 'pass', label: 'Pass', icon: faCheck, on: 'bg-green text-ink' },
+  { value: 'fail', label: 'Fail', icon: faXmark, on: 'bg-red text-cream' },
+] as const
+
 const inputClass = 'w-full rounded border bg-parchment/90 p-1.5 text-sm text-ink'
 const labelClass = 'mb-1 block text-xs font-bold tracking-wide text-cream uppercase'
 const border = (key: string) => (errors.value[key] ? 'border-red' : 'border-gold')
@@ -124,12 +157,12 @@ const border = (key: string) => (errors.value[key] ? 'border-red' : 'border-gold
   <form class="grid gap-6 lg:grid-cols-[3fr_2fr]" novalidate @submit.prevent="submit" @keydown.esc="editing && emit('cancelEdit')">
     <!-- Fields -->
     <div ref="fieldsEl" class="grid content-start gap-x-4 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
-      <!-- Character: a plain dropdown of the (placeholder) characters -->
+      <!-- Character: a plain dropdown of the party's characters (useParty) -->
       <div v-if="config.character !== 'none'">
         <label for="ql-character" :class="labelClass">Character</label>
         <select id="ql-character" v-model="form.character" :class="[inputClass, border('character')]">
           <option value="">{{ config.character === 'party' ? 'Whole party' : 'Select a character' }}</option>
-          <option v-for="name in PLACEHOLDER_CHARACTERS" :key="name" :value="name">{{ name }}</option>
+          <option v-for="name in characterOptions" :key="name" :value="name">{{ name }}</option>
         </select>
         <p v-if="errors.character" class="mt-1 text-xs text-red" role="alert">{{ errors.character }}</p>
       </div>
@@ -151,7 +184,15 @@ const border = (key: string) => (errors.value[key] ? 'border-red' : 'border-gold
 
       <div v-if="has('purpose')">
         <label for="ql-purpose" :class="labelClass">Purpose / Skill</label>
-        <input id="ql-purpose" v-model="form.purpose" type="text" maxlength="100" placeholder="Perception, Athletics…" :class="[inputClass, border('purpose')]" />
+        <!-- Searchable: type "perc" + Enter for Perception. Only listed choices can be picked. -->
+        <SearchSelect
+          id="ql-purpose"
+          v-model="purposeIndex"
+          :options="purposeOptions"
+          placeholder="Search skills, checks, saves…"
+          :invalid="!!errors.purpose"
+          :input-class="`${inputClass} border-gold pe-6`"
+        />
         <p v-if="errors.purpose" class="mt-1 text-xs text-red" role="alert">{{ errors.purpose }}</p>
       </div>
 
@@ -194,19 +235,35 @@ const border = (key: string) => (errors.value[key] ? 'border-red' : 'border-gold
           <select v-model="form.die" aria-label="Die" :class="[inputClass, 'border-gold', '!w-24']">
             <option v-for="die in DICE" :key="die" :value="die">{{ die }}</option>
           </select>
-          <input v-model="form.rollResult" type="number" min="0" placeholder="Result" aria-label="Roll result" :class="[inputClass, border('roll')]" />
+          <input v-model="form.rollResult" type="number" min="1" :max="dieFaces(form.die)" :placeholder="`1–${dieFaces(form.die)}`" aria-label="Roll result" :class="[inputClass, border('roll')]" />
           <input v-model="form.rollModifier" type="number" placeholder="Mod" aria-label="Roll modifier" :class="[inputClass, border('roll'), '!w-20']" />
         </div>
         <p v-if="errors.roll" class="mt-1 text-xs text-red" role="alert">{{ errors.roll }}</p>
       </div>
 
       <div v-if="has('outcome')">
-        <label for="ql-outcome" :class="labelClass">Pass / Fail</label>
-        <select id="ql-outcome" v-model="form.outcome" :class="[inputClass, border('outcome')]">
-          <option value="">—</option>
-          <option value="pass">Pass</option>
-          <option value="fail">Fail</option>
-        </select>
+        <!-- Toggle instead of a dropdown: one click. Clicking the lit button again clears it
+             (outcome not recorded), so the three states of the old dropdown are kept. -->
+        <span id="ql-outcome-label" :class="labelClass">Pass / Fail</span>
+        <div
+          role="group"
+          aria-labelledby="ql-outcome-label"
+          class="inline-flex overflow-hidden rounded border bg-parchment/90"
+          :class="errors.outcome ? 'border-red' : 'border-gold'"
+        >
+          <button
+            v-for="opt in OUTCOMES"
+            :key="opt.value"
+            type="button"
+            class="flex items-center gap-1.5 px-4 py-1.5 text-sm font-bold transition-colors duration-150 not-first:border-s not-first:border-gold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold"
+            :class="form.outcome === opt.value ? opt.on : 'text-almond hover:bg-gold/20'"
+            :aria-pressed="form.outcome === opt.value"
+            @click="form.outcome = form.outcome === opt.value ? '' : opt.value"
+          >
+            <FontAwesomeIcon :icon="opt.icon" class="size-3.5" />
+            {{ opt.label }}
+          </button>
+        </div>
         <p v-if="errors.outcome" class="mt-1 text-xs text-red" role="alert">{{ errors.outcome }}</p>
       </div>
 
@@ -234,7 +291,7 @@ const border = (key: string) => (errors.value[key] ? 'border-red' : 'border-gold
         <label for="ql-recipient" :class="labelClass">Received by</label>
         <select id="ql-recipient" v-model="form.recipient" :class="[inputClass, border('recipient')]">
           <option value="">Whole party</option>
-          <option v-for="name in PLACEHOLDER_CHARACTERS" :key="name" :value="name">{{ name }}</option>
+          <option v-for="name in recipientOptions" :key="name" :value="name">{{ name }}</option>
         </select>
         <p v-if="errors.recipient" class="mt-1 text-xs text-red" role="alert">{{ errors.recipient }}</p>
       </div>

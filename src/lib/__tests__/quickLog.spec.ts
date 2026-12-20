@@ -11,6 +11,7 @@ import {
   previewEvent,
   restPayload,
   validateForm,
+  PURPOSE_OPTIONS,
 } from '@/lib/quickLog'
 import { describeEvent, describeRoll } from '@/lib/sessionLog'
 import type { SessionEvent } from '@/types/session'
@@ -184,5 +185,34 @@ describe('groupErrors', () => {
         log_characters: ['Too long.'],
       }),
     ).toEqual({ destination: 'Too long.', outcome: 'Must be true or false.', items: 'Required.', character: 'Too long.' })
+  })
+})
+
+describe('dice roll range', () => {
+  const check = (die: 'd4' | 'd20' | 'd100', rollResult: string) =>
+    validateForm({ ...emptyForm('skill_check'), character: 'Thistle', purpose: 'Stealth', die, rollResult }).roll
+
+  it('accepts results the die can roll', () => {
+    expect(check('d20', '1')).toBeUndefined()
+    expect(check('d20', '20')).toBeUndefined()
+    expect(check('d100', '100')).toBeUndefined()
+  })
+
+  it('refuses results outside 1 to the number of faces', () => {
+    expect(check('d20', '21')).toBe('A d20 rolls 1 to 20.')
+    expect(check('d4', '0')).toBe('A d4 rolls 1 to 4.')
+    expect(check('d4', '5')).toBe('A d4 rolls 1 to 4.')
+  })
+})
+
+describe('PURPOSE_OPTIONS', () => {
+  it('lists every skill, ability check and save once', () => {
+    const labels = PURPOSE_OPTIONS.map((o) => o.label)
+    expect(labels).toContain('Perception')
+    expect(labels).toContain('Strength check')
+    expect(labels).toContain('Dexterity save')
+    expect(labels).toContain('Initiative')
+    expect(new Set(labels).size).toBe(labels.length)
+    expect(labels).toHaveLength(18 + 6 + 6 + 2)
   })
 })

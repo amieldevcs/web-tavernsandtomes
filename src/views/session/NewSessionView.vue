@@ -15,6 +15,7 @@ import { useSessionDraftStore } from '@/stores/sessionDraft';
 import { useGameSessionStore } from '@/stores/gameSession';
 import { useCampaignStore } from '@/stores/campaign';
 import { useSessionAccess } from '@/composables/useSessionAccess';
+import { useParty } from '@/composables/useParty';
 import { COMBAT_END, deriveCombat } from '@/lib/combat';
 import type { SessionEvent } from '@/types/session';
 import type { PanelTitleSettings } from '@/types/panelTitle';
@@ -39,7 +40,9 @@ const sessionId = computed(() => props.id ?? draft?.sessionId ?? null)
 
 watch(sessionId, (id) => (id ? store.load(id) : store.reset()), { immediate: true })
 // Members tell us whether the user is a story writer (one of the roles that can write).
-watch(() => campaign.current?.campaign_id, () => campaign.loadMembers(), { immediate: true })
+// force: a player may have made their character since the list was cached, and the session
+// page shows characters (names, classes, pictures) everywhere.
+watch(() => campaign.current?.campaign_id, () => campaign.loadMembers(true), { immediate: true })
 // Don't flash this session's log when the next one opens.
 onBeforeUnmount(() => store.reset())
 
@@ -138,7 +141,8 @@ watch(() => store.session, (session) => {
 })
 
 // Session Details > Characters Present: ids of the players marked present (see template).
-const players = computed(() => campaign.members.filter((m) => m.role !== 'dm'))
+// Shown as their characters (name + class) once they've made one, see lib/characters.ts.
+const { party: players } = useParty()
 const present = ref<number[]>([])
 const presentCount = computed(() => present.value.length)
 
@@ -212,10 +216,15 @@ watch(() => store.events, (events) => {
                 </div>
                 <p v-if="players.length === 0" class="mb-3 text-sm text-stone">No players in this party yet.</p>
                 <div v-else class="mb-3 flex flex-row flex-wrap gap-2">
-                    <label v-for="player in players" :key="player.id" class="relative max-w-full cursor-pointer">
-                        <input v-model="present" :value="player.id" class="peer sr-only" type="checkbox" />
+                    <label v-for="player in players" :key="player.userId" class="relative max-w-full cursor-pointer">
+                        <input v-model="present" :value="player.userId" class="peer sr-only" type="checkbox" />
                         <span class="flex min-h-10 items-center gap-1.5 rounded-lg border border-paper-edge bg-parchment/80 px-2.5 font-semibold wrap-anywhere transition-colors duration-200 peer-checked:border-green peer-checked:bg-green peer-checked:text-ink peer-checked:shadow-[0_0_10px_var(--color-green)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold">
-                            <RpgIcon name="helmet" /> <span>{{ player.name }}</span>
+                            <RpgIcon name="helmet" />
+                            <!-- Character name on top, class underneath (smaller, lighter). -->
+                            <span class="flex flex-col py-1 leading-tight">
+                                <span>{{ player.name }}</span>
+                                <span v-if="player.className" class="text-xs font-normal opacity-70">{{ player.className }}</span>
+                            </span>
                         </span>
                     </label>
                 </div>

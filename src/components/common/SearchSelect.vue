@@ -26,7 +26,11 @@ const props = withDefaults(defineProps<{
   invalid?: boolean
   // Shown in the open list when the search matches nothing.
   emptyText?: string
+  // Replaces the input's default look (underline on a panel), e.g. to match a boxed form.
+  // Border colour for `invalid` is still added on top.
+  inputClass?: string
 }>(), {
+  inputClass: 'block w-full appearance-none border-0 border-b-2 bg-transparent px-0 py-2 pe-6 focus:border-gold focus:outline-none focus:ring-0',
   placeholder: 'Search…',
   disabled: false,
   invalid: false,
@@ -126,8 +130,8 @@ const optionId = (i: number) => `${listId}-${i}`
     :aria-invalid="invalid || undefined"
     :placeholder="placeholder"
     :disabled="disabled"
-    class="block w-full appearance-none border-0 border-b-2 bg-transparent px-0 py-2 pe-6 focus:border-gold focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-50"
-    :class="invalid ? 'border-red' : 'border-stone'"
+    class="disabled:cursor-not-allowed disabled:opacity-50"
+    :class="[inputClass, invalid ? 'border-red' : 'border-stone']"
     @focus="openList"
     @click="openList"
     @input="onInput"

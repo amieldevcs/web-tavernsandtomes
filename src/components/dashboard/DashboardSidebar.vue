@@ -8,6 +8,8 @@ import {
 import { useMediaQuery } from '@vueuse/core'
 import Tooltip from '../common/Tooltip.vue'
 import { useUiStore } from '@/stores/ui'
+import { usePlayerIdentity } from '@/composables/usePlayerIdentity'
+import PlayerAvatar from '../common/PlayerAvatar.vue'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { computed, ref } from 'vue'
 import { useCampaignStore } from '@/stores/campaign.ts'
@@ -45,15 +47,8 @@ const ui = useUiStore()
 const isDesktop = useMediaQuery('(min-width: 768px)')
 const collapsed = computed(() => ui.sidebarCollapsed && isDesktop.value)
 
-// "Amiel Dev" -> "AD", for the avatar (all that's left of "Seated as" when collapsed).
-const initials = computed(() =>
-  (auth.user?.name ?? '')
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]!.toUpperCase())
-    .join(''),
-)
+// Character name + picture once the character exists, the account otherwise.
+const { displayName, roleLabel } = usePlayerIdentity()
 
 // While a session is being played (created from the New Session form and not finished yet),
 // "Game Sessions" jumps straight back into it instead of the list. Only for the campaign it
@@ -177,19 +172,17 @@ const navigationSections = computed<SidebarSection[]>(() => [
 
         <div v-if="auth.user" class="mt-auto">
           <p v-if="!collapsed" class="mb-2 px-2 text-xs font-bold tracking-[.21em] text-stone uppercase">Seated as</p>
-          <Tooltip :text="auth.user.name" placement="right" :disabled="!collapsed" class="block">
+          <Tooltip :text="displayName" placement="right" :disabled="!collapsed" class="block">
             <button
               type="button"
               class="flex w-full items-center gap-2.5 text-left"
               :class="collapsed ? 'justify-center py-2' : 'parchment-sheet min-h-[62px] rounded-xl border border-paper-edge bg-parchment p-2.5'"
-              :aria-label="collapsed ? `Seated as ${auth.user.name}` : undefined"
+              :aria-label="collapsed ? `Seated as ${displayName}` : undefined"
             >
-              <span class="grid size-9 shrink-0 place-items-center rounded-full border border-[#ab7845] bg-[radial-gradient(circle_at_30%_20%,#805235,#352119)] font-playfair text-sm font-bold text-[#ffe0ab]">
-                {{ initials }}
-              </span>
+              <PlayerAvatar :class="collapsed ? 'size-11' : 'size-10'" />
               <span v-if="!collapsed" class="min-w-0 flex-1">
-                <span class="block truncate text-sm font-semibold">{{ auth.user.name }}</span>
-                <span class="block text-sm text-paper-muted">Player</span>
+                <span class="block truncate text-sm font-semibold">{{ displayName }}</span>
+                <span class="block text-sm text-paper-muted">{{ roleLabel }}</span>
               </span>
             </button>
           </Tooltip>

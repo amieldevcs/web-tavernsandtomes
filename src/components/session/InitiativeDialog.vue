@@ -6,7 +6,7 @@ import GlyphButton from '@/components/common/GlyphButton.vue'
 import { useGameSessionStore } from '@/stores/gameSession'
 import { sortInitiative } from '@/lib/initiative'
 import { COMBAT_START } from '@/lib/combat'
-import { PLACEHOLDER_CHARACTERS } from '@/lib/characters'
+import { useParty } from '@/composables/useParty'
 import { toInt } from '@/lib/quickLog'
 import { parseApiError } from '@/lib/error'
 import type { InitiativeEntry } from '@/types/session'
@@ -14,20 +14,24 @@ import { useToastStore } from '@/stores/toast'
 
 // "Roll initiative" popup. Uses the native <dialog> element: showModal() gives us the
 // backdrop, focus trapping, and Esc-to-close for free, with no library.
-// One row per character (placeholders until character sheets exist) with a box for the roll.
+// One row per party character (useParty) with a box for the roll.
 const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ started: [] }>()
 
 const store = useGameSessionStore()
 
 const dialog = ref<HTMLDialogElement | null>(null)
+const { names: partyNames } = useParty()
+// The party's characters at the moment the modal opened (one row each).
+const fighters = ref<string[]>([])
 const rolls = ref<Record<string, string | number>>({})
 const saving = ref(false)
 const message = ref('')
 
 watch(open, (isOpen) => {
   if (isOpen) {
-    rolls.value = Object.fromEntries(PLACEHOLDER_CHARACTERS.map((name) => [name, '']))
+    fighters.value = [...partyNames.value]
+    rolls.value = Object.fromEntries(fighters.value.map((name) => [name, '']))
     message.value = ''
     dialog.value?.showModal()
   } else {
@@ -39,7 +43,7 @@ watch(open, (isOpen) => {
 
 // Only characters with a roll take part; an empty box = not in this fight.
 const entries = computed<InitiativeEntry[]>(() =>
-  PLACEHOLDER_CHARACTERS.flatMap((name) => {
+  fighters.value.flatMap((name) => {
     const roll = toInt(rolls.value[name] ?? '')
     return roll === null ? [] : [{ name, roll }]
   }),
@@ -85,8 +89,9 @@ async function save() {
     <h2 id="initiative-title" class="mb-3 font-tavern text-2xl font-bold text-crimson">Roll Initiative</h2>
 
     <form class="flex flex-col gap-3" @submit.prevent="save">
-      <ul class="flex flex-col gap-2">
-        <li v-for="name in PLACEHOLDER_CHARACTERS" :key="name" class="flex items-center justify-between gap-3">
+      <p v-if="fighters.length === 0" class="text-sm text-stone">No characters in this party yet.</p>
+      <ul v-else class="flex flex-col gap-2">
+        <li v-for="name in fighters" :key="name" class="flex items-center justify-between gap-3">
           <label :for="`init-${name}`" class="font-bold">{{ name }}</label>
           <input
             :id="`init-${name}`"
