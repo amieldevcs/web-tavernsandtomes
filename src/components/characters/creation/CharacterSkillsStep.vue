@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import {
-    ABILITIES, SKILLS, abilityModifier, checkBonus, formatModifier, type ProficiencyLevel,
+    ABILITIES, SKILLS, SCORE_MAX, SCORE_MIN, abilityModifier, checkBonus, formatModifier, type ProficiencyLevel,
+    type AbilityColumn,
 } from '@/lib/abilities'
 import type { AbilityKey, SkillKey } from '@/types/character'
 import type { CharacterForm, StepErrors } from './types'
 
-// Step 2: one block per ability, like a paper sheet: the score card on the left
+// Skills/Abilities step: one block per ability, like a paper sheet: the score card on the left
 // (gold frame, big modifier, editable score), and on the right that ability's saving
 // throw followed by the skills that use it, each with a None / Proficient / Expert choice.
 const form = defineModel<CharacterForm>({ required: true })
@@ -85,6 +86,71 @@ function listError(field: string): string | undefined {
     const key = Object.keys(props.errors).find((k) => k === field || k.startsWith(`${field}.`))
     return key ? props.errors[key]?.[0] : undefined
 }
+
+// ---- Typing a score -----------------------------------------------------------------------
+// Focusing a score empties the box so you can type straight away (no deleting the 10 first).
+// Typing updates the form as you go, so the modifier follows. Leaving the box empty puts
+// back the number it had before (10 unless you'd changed it); a number outside 5-25 is
+// pulled to the nearest limit.
+const editing = ref<AbilityColumn | null>(null) // the score being typed in
+const draft = ref('') // what's in that box right now
+let before = 0 // its value when it was focused
+
+function shownScore(column: AbilityColumn): string | number {
+    return editing.value === column ? draft.value : form.value[column]
+}
+
+function onScoreFocus(column: AbilityColumn) {
+    editing.value = column
+    before = form.value[column]
+    draft.value = ''
+}
+
+function onScoreInput(column: AbilityColumn, e: Event) {
+    draft.value = (e.target as HTMLInputElement).value
+    const n = Number(draft.value)
+    if (draft.value !== '' && Number.isInteger(n)) form.value[column] = n
+}
+
+function onScoreBlur(column: AbilityColumn) {
+    if (draft.value === '' || !Number.isInteger(Number(draft.value))) {
+        form.value[column] = before
+    } else {
+        form.value[column] = Math.min(SCORE_MAX, Math.max(SCORE_MIN, Number(draft.value)))
+    }
+    editing.value = null
+}
+
+// ---- Tab order for the six scores ---------------------------------------------------------
+// In the page's natural order, Tab from STR's score would go to STR's saving throw and skills.
+// Typing the six scores in one go is the common case, so Tab walks the scores first:
+//   STR -> DEX -> CON -> INT -> WIS -> CHA -> STR's saving throw (then the dropdowns as usual).
+// Shift+Tab walks back the same way. Done with key handlers instead of tabindex numbers,
+// which would reorder Tab for the whole page.
+function focusById(id: string) {
+    const el = document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null
+    el?.focus() // a score box empties itself on focus (onScoreFocus)
+}
+
+function onScoreTab(index: number, e: KeyboardEvent) {
+    const first = groups.value[0]
+    const target = e.shiftKey
+        ? groups.value[index - 1] && `score-${groups.value[index - 1]!.key}` // STR + Shift = normal
+        : groups.value[index + 1]
+            ? `score-${groups.value[index + 1]!.key}`
+            : first && `save-${first.key}` // after CHA: the proficiencies, from the top
+    if (!target) return // let the browser handle it
+    e.preventDefault()
+    focusById(target)
+}
+
+// The way back: Shift+Tab on STR's saving throw returns to CHA's score.
+function onFirstSaveShiftTab(e: KeyboardEvent) {
+    const last = groups.value.at(-1)
+    if (!e.shiftKey || !last) return
+    e.preventDefault()
+    focusById(`score-${last.key}`)
+}
 </script>
 
 <template>
@@ -106,7 +172,7 @@ function listError(field: string): string | undefined {
     <!-- One block per ability -->
     <div class="grid grid-cols-1 gap-x-8 gap-y-4 lg:grid-cols-2">
         <section
-            v-for="a in groups"
+            v-for="(a, index) in groups"
             :key="a.key"
             class="flex items-start gap-4"
             :aria-labelledby="`ability-${a.key}`"
@@ -121,12 +187,17 @@ function listError(field: string): string | undefined {
                 <label :for="`score-${a.key}`" class="sr-only">{{ a.label }} score</label>
                 <input
                     :id="`score-${a.key}`"
-                    v-model.number="form[a.column]"
-                    type="number" min="1" max="30" step="1" inputmode="numeric"
+                    :value="shownScore(a.column)"
+                    :placeholder="String(form[a.column])"
+                    type="number" :min="SCORE_MIN" :max="SCORE_MAX" step="1" inputmode="numeric"
                     class="w-16 border-0 border-b bg-transparent p-0 text-center font-tavern text-3xl leading-tight text-ink focus:border-gold focus:outline-none focus:ring-0"
                     :class="errors[a.column] ? 'border-red' : 'border-stone/50'"
+                    @keydown.tab="onScoreTab(index, $event)"
+                    @focus="onScoreFocus(a.column)"
+                    @input="onScoreInput(a.column, $event)"
+                    @blur="onScoreBlur(a.column)"
                 />
-                <span class="mt-0.5 text-sm font-bold italic text-stone" :title="`${a.label} modifier`">
+                <span class="mt-0.5 text-sm font-bold italic" :style="{ color: a.color }" :title="`${a.label} modifier`">
                     {{ formatModifier(abilityModifier(scoreOf[a.key])) }}
                 </span>
             </div>
@@ -148,6 +219,7 @@ function listError(field: string): string | undefined {
                             :class="selectClass"
                             :aria-label="`${a.label} saving throw proficiency`"
                             @change="setSaveLevel(a.key, levelOf($event))"
+                            @keydown.tab="index === 0 && onFirstSaveShiftTab($event)"
                         >
                             <option value="none">—</option>
                             <option value="proficient">Proficient</option>

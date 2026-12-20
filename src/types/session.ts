@@ -6,6 +6,11 @@ export type LogType = (typeof LOG_TYPES)[number]
 export const DICE = ['d4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100'] as const
 export type Die = (typeof DICE)[number]
 
+// How many faces a die has ('d20' -> 20): the highest result it can roll (the lowest is 1).
+export function dieFaces(die: Die): number {
+  return Number(die.slice(1))
+}
+
 export interface LootItem {
   name: string
   quantity?: number | null
