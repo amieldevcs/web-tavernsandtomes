@@ -8,6 +8,7 @@ import { useGameSessionStore } from '@/stores/gameSession'
 import { parseApiError } from '@/lib/error'
 import { badgeColor, eventLook, kindOfEvent } from '@/lib/quickLog'
 import type { SessionEvent } from '@/types/session'
+import { useToastStore } from '@/stores/toast'
 
 // The session's log lines as a timeline, NEWEST FIRST.
 //
@@ -43,6 +44,8 @@ watch(
   },
 )
 
+const toast = useToastStore()
+
 async function saveOrder(newOrder: SessionEvent[]) {
   saving.value = true
   message.value = ''
@@ -52,9 +55,11 @@ async function saveOrder(newOrder: SessionEvent[]) {
     if (isAxiosError(err) && err.response?.status === 422) {
       // Someone else changed the log meanwhile: our list is stale. Reload the truth.
       message.value = 'The log changed while you were reordering it, so it was reloaded. Please try again.'
+      toast.warning('Log reloaded', 'It changed while you were reordering. Please try again.')
       await store.reloadEvents().catch(() => undefined)
     } else {
       message.value = parseApiError(err).message
+      toast.error('Could not reorder the log', message.value)
     }
   } finally {
     saving.value = false
@@ -99,8 +104,10 @@ async function remove(event: SessionEvent) {
   message.value = ''
   try {
     await store.removeEvent(event.id)
+    toast.success('Entry deleted', `#${event.position} was removed from the log.`)
   } catch (err) {
     message.value = parseApiError(err).message
+    toast.error('Could not delete the entry', message.value)
   }
 }
 

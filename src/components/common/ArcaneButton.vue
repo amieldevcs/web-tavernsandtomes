@@ -5,6 +5,7 @@ import { useRoute, RouterLink, type RouteLocationRaw } from 'vue-router'
 import type { PropType } from 'vue'
 
 import RpgIcon from './RpgIcon.vue';
+import { ARCANE_COLORS, INTENTS, resolveArcaneColor, type ArcaneColor, type Intent } from '@/lib/intent'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
 
@@ -34,22 +35,24 @@ const props = defineProps({
         type: [String, Object, Function],
         required: false
     },
-    arcaneColor: {
+    // What the action MEANS; picks the glow from main.css's semantic colours:
+    //   success (shine, blue) · secondary (green, purple, cyan) · warning (orange, crimson) · danger (red, lime)
+    intent: {
+        type: String as PropType<Intent>,
+        default: 'success',
+        validator: (value: string) => (INTENTS as string[]).includes(value)
+    },
+    // One of the intent's tones (default: its first). A tone from another intent is ignored.
+    tone: {
         type: String,
-        default: 'blue',
-        validator: (value: string) => [
-            'pearl',
-            'cyan',
-            'red',
-            'blue',
-            'orange',
-            'black',
-            'purple',
-            'green',
-            'lime',
-            'shine',
-            'pink'
-        ].includes(value)
+        required: false
+    },
+    // Explicit glow colour. Only for CATEGORY colours (e.g. one colour per quick-log kind),
+    // where the colour identifies a thing rather than saying good/bad. Prefer intent + tone.
+    arcaneColor: {
+        type: String as PropType<ArcaneColor>,
+        required: false,
+        validator: (value: string) => (ARCANE_COLORS as readonly string[]).includes(value)
     },
     // The "currently selected" look, e.g. the quick-log type that is open right now.
     // Pair it with aria-pressed on toggle buttons so screen readers hear the state too.
@@ -66,7 +69,7 @@ const props = defineProps({
 })
 
 const arcaneClass = computed( () => [
-    `arcane-${props.arcaneColor}`,
+    `arcane-${resolveArcaneColor(props.intent, props.tone, props.arcaneColor)}`,
     { 'is-active': props.active, 'is-sm': props.size === 'sm' },
 ] )
 

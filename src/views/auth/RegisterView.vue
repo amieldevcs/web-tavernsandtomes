@@ -55,7 +55,7 @@ async function submit() {
 
                 <GlyphButton type="submit" :disabled="loading" class="w-full"
                     :label="loading ? 'Creating account…' : 'Create account'"
-                    arcaneColor="blue" iconType="material" :icon="IconPersonAdd" />
+                    intent="success" tone="blue" iconType="material" :icon="IconPersonAdd" />
             </form>
 
             <template #footer>

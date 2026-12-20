@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { abilityModifier, checkBonus, formatModifier, SKILLS } from '@/lib/abilities'
+import { abilityModifier, checkBonus, formatModifier, proficiencyBonusForLevel, SKILLS } from '@/lib/abilities'
 
 describe('abilityModifier', () => {
   it('follows floor((score - 10) / 2)', () => {
@@ -25,5 +25,15 @@ describe('checkBonus', () => {
 describe('SKILLS', () => {
   it('lists the 18 skills once each', () => {
     expect(new Set(SKILLS.map((s) => s.key)).size).toBe(18)
+  })
+})
+
+describe('proficiencyBonusForLevel', () => {
+  it('follows the 5e table', () => {
+    expect([1, 4, 5, 8, 9, 12, 13, 16, 17, 20].map(proficiencyBonusForLevel)).toEqual([2, 2, 3, 3, 4, 4, 5, 5, 6, 6])
+  })
+  it('clamps levels outside 1-20', () => {
+    expect(proficiencyBonusForLevel(0)).toBe(2)
+    expect(proficiencyBonusForLevel(25)).toBe(6)
   })
 })

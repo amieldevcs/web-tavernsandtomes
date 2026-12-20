@@ -60,7 +60,7 @@ async function submit() {
                     autocomplete="new-password" v-model="form.password_confirmation" required />
                 <GlyphButton type="submit" :disabled="loading" class="w-full"
                     :label="loading ? 'Saving…' : 'Update password'"
-                    arcaneColor="blue" iconType="material" :icon="IconLockReset" />
+                    intent="success" tone="blue" iconType="material" :icon="IconLockReset" />
             </form>
 
             <template #footer>

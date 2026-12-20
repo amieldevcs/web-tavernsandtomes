@@ -1,15 +1,20 @@
 <script setup lang="ts">
 import {
+  faAnglesLeft,
+  faAnglesRight,
   faBars,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons'
+import { useMediaQuery } from '@vueuse/core'
+import Tooltip from '../common/Tooltip.vue'
+import { useUiStore } from '@/stores/ui'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { computed, ref } from 'vue'
 import { useCampaignStore } from '@/stores/campaign.ts'
 import Separator from '../elements/Separator.vue'
 import { useAuthStore } from '@/stores/auth.ts'
 import SidebarNav from '../common/SidebarNav.vue'
-import { useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { useSessionDraftStore } from '@/stores/sessionDraft'
 
 type SidebarLink = {
@@ -33,6 +38,22 @@ const auth = useAuthStore()
 const campaignStore = useCampaignStore()
 const sessionDraft = useSessionDraftStore()
 const router = useRouter()
+const ui = useUiStore()
+
+// Collapsing is a desktop thing: on phones the sidebar is a slide-over menu and always
+// shows its labels. md = 768px, the same breakpoint the layout uses.
+const isDesktop = useMediaQuery('(min-width: 768px)')
+const collapsed = computed(() => ui.sidebarCollapsed && isDesktop.value)
+
+// "Amiel Dev" -> "AD", for the avatar (all that's left of "Seated as" when collapsed).
+const initials = computed(() =>
+  (auth.user?.name ?? '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]!.toUpperCase())
+    .join(''),
+)
 
 // While a session is being played (created from the New Session form and not finished yet),
 // "Game Sessions" jumps straight back into it instead of the list. Only for the campaign it
@@ -77,7 +98,7 @@ const navigationSections = computed<SidebarSection[]>(() => [
 <template>
   <button
     type="button"
-    class="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 rounded-lg bg-gold px-4 py-3 text-sm font-medium text-coal shadow-lg md:hidden"
+    class="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 rounded-lg bg-gold px-4 py-3 text-sm font-medium text-ink shadow-lg md:hidden"
     :aria-expanded="isOpen"
     aria-controls="dashboard-sidebar"
     @click="isOpen = !isOpen"
@@ -95,59 +116,85 @@ const navigationSections = computed<SidebarSection[]>(() => [
 
   <aside
     id="dashboard-sidebar"
-    class="fixed top-0 bottom-0 left-0 z-30 w-[17vw] border-r border-gold bg-element-base transition-transform duration-300 md:translate-x-0"
-    :class="isOpen ? 'translate-x-0' : '-translate-x-full'"
+    class="fixed top-0 bottom-0 left-0 z-30 border-r border-gold bg-element-base transition-[translate,width] duration-300 md:translate-x-0"
+    :class="[isOpen ? 'translate-x-0' : '-translate-x-full', collapsed ? 'w-24' : 'w-[17vw]']"
     aria-label="Dashboard sidebar"
   >
-    <div class="m-3 bg-leather/80 h-[98vh] rounded-lg">
-      <div class="flex h-full flex-col overflow-y-auto px-2 py-5 scrollbar-thin overflow-auto">
-        <a href="/" class="flex items-center space-x-2 rtl:space-x-reverse flex-row flex-wrap items-center justify-center">
-          <img src="@/assets/logos/tavernsandtomes-colored.png" class="size-18 block" alt="Taverns&Tomes Logo" />
-          <div>
-            <span class="font-tavern md:text-cream self-center text-[22px] font-semibold whitespace-nowrap block">Taverns<span class="font-playfair text-gold">&</span>Tomes</span>
-            <span class="font-playfair text-gold font-bold">Campaign Dashboard</span>
+    <!-- Collapse / expand: a small gold tab on the sidebar's right edge (desktop only). -->
+    <Tooltip :text="collapsed ? 'Expand sidebar' : 'Collapse sidebar'" placement="right" class="absolute top-28 -right-3.5 z-10 hidden md:block">
+      <button
+        type="button"
+        class="grid size-7 place-items-center rounded-full border border-gold bg-leather text-yellow shadow-[0_0_8px_#0009] transition hover:bg-gold hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+        :aria-expanded="!collapsed"
+        aria-controls="dashboard-sidebar"
+        :aria-label="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+        @click="ui.toggleSidebar()"
+      >
+        <FontAwesomeIcon :icon="collapsed ? faAnglesRight : faAnglesLeft" class="size-3" />
+      </button>
+    </Tooltip>
+
+    <div class="m-3 h-[98vh] rounded-lg bg-leather/80">
+      <div class="flex h-full flex-col overflow-x-hidden overflow-y-auto px-2 py-5">
+        <RouterLink :to="{ name: 'home' }" class="flex flex-row flex-wrap items-center justify-center gap-2">
+          <img
+            src="@/assets/logos/tavernsandtomes-colored.png"
+            class="block transition-[width,height] duration-300"
+            :class="collapsed ? 'size-12' : 'size-18'"
+            alt="Taverns&Tomes Logo"
+          />
+          <!-- Collapsed: just "T&T" under the logo. Expanded: full name + subtitle. -->
+          <span v-if="collapsed" class="block w-full text-center font-tavern text-lg font-semibold text-cream">
+            T<span class="font-playfair text-gold">&</span>T
+          </span>
+          <div v-else>
+            <span class="block self-center font-tavern text-[22px] font-semibold whitespace-nowrap md:text-cream">Taverns<span class="font-playfair text-gold">&</span>Tomes</span>
+            <span class="font-playfair font-bold text-gold">Campaign Dashboard</span>
           </div>
-          
-          
-          <div class="basis-full w-full text-center">
-            
-          </div>
-        </a>
+        </RouterLink>
 
         <section v-for="section in navigationSections" :key="section.title" class="mb-8">
+          <Separator class="mx-auto" />
 
-        <Separator class="mx-auto"/>
+          <h3 class="ms-3 text-[13px] font-bold text-almond uppercase" :class="collapsed ? 'sr-only' : ''">{{ section.title }}</h3>
 
-        <h3 class="uppercase text-almond ms-3 font-bold text-[13px]">{{ section.title }}</h3>
+          <ul class="space-y-2 font-medium">
+            <li v-for="item in section.links" :key="item.label">
+              <SidebarNav
+                :label="item.label"
+                :to="item.to"
+                :activeBase="item.activeBase"
+                :icon="item.icon"
+                :color="item.color"
+                :collapsed="collapsed"
+                :sidebarIcon="sidebarIcons[`/src/assets/icons/${item.icon}.png`]"
+              />
+            </li>
+          </ul>
 
-        <ul class="space-y-2 font-medium">
-          <li v-for="item in section.links" :key="item.label">
-            <SidebarNav :label="item.label" :to="item.to" :activeBase="item.activeBase" :icon="item.icon" :color="item.color" :sidebarIcon="sidebarIcons[`/src/assets/icons/${item.icon}.png`]" />
-          </li>
-        </ul>
+          <Separator class="mx-auto" />
+        </section>
 
-        <Separator class="mx-auto"/>
-
-        
-        
-      </section>
-
-      <div v-if="auth.user" class="mt-auto">
-          <p class="mb-2 px-2 text-xs font-bold tracking-[.21em] text-muted uppercase">Seated as</p>
-          <button type="button" class="bg-parchment parchment-sheet rounded-xl border border-paper-edge flex min-h-[62px] w-full items-center gap-2.5 p-2.5 text-left">
-            <span class="grid size-8 shrink-0 place-items-center rounded-full border border-[#ab7845] bg-[radial-gradient(circle_at_30%_20%,#805235,#352119)] font-playfair text-sm font-bold text-[#ffe0ab]">
-              AM
-            </span>
-            <span class="min-w-0 flex-1">
-              <span class="block truncate text-sm font-semibold">{{ auth.user.name }}</span>
-              <span class="block text-sm text-paper-muted">Player</span>
-            </span>
-          </button>
+        <div v-if="auth.user" class="mt-auto">
+          <p v-if="!collapsed" class="mb-2 px-2 text-xs font-bold tracking-[.21em] text-stone uppercase">Seated as</p>
+          <Tooltip :text="auth.user.name" placement="right" :disabled="!collapsed" class="block">
+            <button
+              type="button"
+              class="flex w-full items-center gap-2.5 text-left"
+              :class="collapsed ? 'justify-center py-2' : 'parchment-sheet min-h-[62px] rounded-xl border border-paper-edge bg-parchment p-2.5'"
+              :aria-label="collapsed ? `Seated as ${auth.user.name}` : undefined"
+            >
+              <span class="grid size-9 shrink-0 place-items-center rounded-full border border-[#ab7845] bg-[radial-gradient(circle_at_30%_20%,#805235,#352119)] font-playfair text-sm font-bold text-[#ffe0ab]">
+                {{ initials }}
+              </span>
+              <span v-if="!collapsed" class="min-w-0 flex-1">
+                <span class="block truncate text-sm font-semibold">{{ auth.user.name }}</span>
+                <span class="block text-sm text-paper-muted">Player</span>
+              </span>
+            </button>
+          </Tooltip>
         </div>
-
       </div>
-      <!-- end flex -->
     </div>
-    <!-- end inner sidebar -->
-</aside>
+  </aside>
 </template>

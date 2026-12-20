@@ -89,20 +89,18 @@ function listError(field: string): string | undefined {
 
 <template>
 <div class="flex flex-col gap-5">
-    <!-- Proficiency bonus: used by every ticked row below -->
+    <!-- Proficiency bonus: used by every ticked row below. Read-only: it follows the
+         character's level (see proficiencyBonusForLevel), the player doesn't pick it. -->
     <div class="flex flex-wrap items-end gap-3">
         <div>
-            <label for="proficiency_bonus" class="block font-tavern text-lg font-bold text-almond">Proficiency Bonus</label>
-            <p class="text-xs text-stone">+2 at levels 1–4. Proficient adds it once, Expert twice.</p>
+            <span id="proficiency_bonus_label" class="block font-tavern text-lg font-bold text-almond">Proficiency Bonus</span>
+            <p class="text-xs text-almond">Set by level (+2 at levels 1–4). Proficient adds it once, Expert twice.</p>
         </div>
-        <input
+        <output
             id="proficiency_bonus"
-            v-model.number="form.proficiency_bonus"
-            type="number" min="2" max="6" step="1" inputmode="numeric"
-            class="w-16 border-0 border-b-2 bg-transparent text-center text-xl font-bold focus:border-gold focus:outline-none focus:ring-0"
-            :class="errors.proficiency_bonus ? 'border-red' : 'border-stone'"
-        />
-        <p v-if="errors.proficiency_bonus" class="text-sm text-red" role="alert">{{ errors.proficiency_bonus[0] }}</p>
+            aria-labelledby="proficiency_bonus_label"
+            class="min-w-16 rounded-md border border-paper-edge bg-parchment px-3 py-1 text-center text-xl font-bold text-ink"
+        >{{ formatModifier(bonus) }}</output>
     </div>
 
     <!-- One block per ability -->

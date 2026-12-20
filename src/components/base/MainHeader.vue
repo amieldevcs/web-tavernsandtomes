@@ -4,12 +4,15 @@ import { useAuthStore } from '@/stores/auth'
 import CampaignSwitcher from '../campaign/CampaignSwitcher.vue'
 import Notifications from '../elements/Notifications.vue'
 import UserProfile from '../auth/UserProfile.vue';
+import { useUiStore } from '@/stores/ui'
+
+const ui = useUiStore()
 
 
 </script>
 <template>
   <div>
-    <nav class="bg-element-base/98 border-b border-gold fixed end-0 top-0 start-0 md:start-[17vw] z-20">
+    <nav class="bg-element-base/98 border-b border-gold fixed end-0 top-0 start-0 z-20 transition-[inset] duration-300" :class="ui.headerOffsetClass">
       
       <div class="mx-auto flex max-w-screen flex-wrap items-center justify-between px-5 py-4">
         

@@ -2,6 +2,7 @@ import { computed, ref, watch, type Ref } from 'vue'
 import { cancelInvitation, fetchInvitations, sendInvitations } from '@/api/campaign'
 import { parseApiError } from '@/lib/error'
 import type { CampaignInvitation, SkippedInvitation } from '@/types/campaign'
+import { useToastStore } from '@/stores/toast'
 
 // Invitation list of one campaign, shared by the Edit Campaign and Invite Players pages.
 // Pass a ref to the campaign id: when it changes (campaign switcher), the list reloads.
@@ -47,8 +48,10 @@ export function useCampaignInvitations(campaignId: Ref<string | undefined>) {
       invitations.value = invitations.value.filter(
         (i) => i.invitation_id !== invitation.invitation_id,
       )
+      useToastStore().success('Invitation cancelled', invitation.email)
     } catch (error) {
       actionError.value = parseApiError(error).message
+      useToastStore().error('Could not cancel the invitation', actionError.value)
     } finally {
       cancelling.value.delete(invitation.invitation_id)
     }

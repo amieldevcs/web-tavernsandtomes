@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
+import Tooltip from './Tooltip.vue'
 
 const route = useRoute();
 const isOpen = ref(false)
@@ -13,6 +14,8 @@ const props = defineProps<{
     icon?: string
     sidebarIcon?: string
     color?: string
+    // Icon-only mode (collapsed sidebar): the label becomes a tooltip.
+    collapsed?: boolean
 }>();
 
 // Active on the link's own page AND the pages under it, so "Game Sessions" stays lit on
@@ -26,6 +29,7 @@ const isActive = computed(() => {
 </script>
 
 <template>
+    <Tooltip :text="label" placement="right" :disabled="!collapsed" class="block">
     <component
         :is="to ? RouterLink : 'a'"
         v-bind="to ? { to: to } : { href: '#' }"
@@ -35,7 +39,7 @@ const isActive = computed(() => {
             px-3 py-2.5 my-3
             link-arcane bg-transparent overflow-hidden
             hover:bg-leather"
-        :class="[`arcane-${color}`, isActive ? 'is-active' : '']"
+        :class="[`arcane-${color}`, isActive ? 'is-active' : '', collapsed ? 'justify-center' : '']"
         :aria-current="isActive ? 'page' : undefined"
         :aria-disabled="to ? undefined : 'true'"
         :title="to ? undefined : `${label} is coming soon`"
@@ -50,10 +54,12 @@ const isActive = computed(() => {
             />
         </span>
 
-        <span class="ms-5 text-light" :class="to ? 'text-light' : 'text-stone/60'">
+        <!-- sr-only (not v-if) when collapsed, so screen readers still read the link's name. -->
+        <span class="ms-5 text-light" :class="[to ? 'text-light' : 'text-stone/60', collapsed ? 'sr-only' : 'whitespace-nowrap']">
             {{ label }}
         </span>
     </component>
+    </Tooltip>
 </template>
 <style>
 

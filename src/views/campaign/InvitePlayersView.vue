@@ -7,6 +7,7 @@ import InvitationList from '@/components/campaign/InvitationList.vue'
 import { useCampaignStore } from '@/stores/campaign'
 import { useCampaignInvitations } from '@/composables/useCampaignInvitations'
 import IconSend from '~icons/material-symbols/Send'
+import { useToastStore } from '@/stores/toast'
 
 const campaign = useCampaignStore()
 const current = computed(() => campaign.current)
@@ -20,6 +21,7 @@ const {
 // Same email picker as the New Campaign form; it exposes `emails` and `clear()`.
 const picker = ref<InstanceType<typeof InviteMembers> | null>(null)
 const sentCount = ref(0)
+const toast = useToastStore()
 
 async function send() {
     const emails = [...(picker.value?.emails ?? [])]
@@ -27,6 +29,9 @@ async function send() {
     if (await sendInvites(emails)) {
         sentCount.value = emails.length - skipped.value.length
         picker.value?.clear()
+        toast.success('Invitations sent', `${sentCount.value} invitation${sentCount.value === 1 ? '' : 's'} on the way.`)
+    } else if (actionError.value) {
+        toast.error('Could not send the invitations', actionError.value)
     }
 }
 
@@ -61,7 +66,7 @@ const skipReason: Record<string, string> = { already_member: 'already in the cam
                 <GlyphButton
                     class="ms-auto"
                     :label="sending ? 'Sending…' : 'Send Invitations'"
-                    arcaneColor="cyan"
+                    intent="secondary" tone="cyan"
                     iconType="material"
                     :icon="IconSend"
                     :disabled="sending || (picker?.emails.length ?? 0) === 0"

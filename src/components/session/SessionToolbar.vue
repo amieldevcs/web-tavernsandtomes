@@ -20,6 +20,7 @@ import {
   type RestAction,
 } from '@/lib/quickLog'
 import type { SessionEvent } from '@/types/session'
+import { useToastStore } from '@/stores/toast'
 
 // The quick-log window at the bottom of the session page.
 //   - top row: one ArcaneButton per quick log (the open one is "active"), the rests, and
@@ -63,14 +64,18 @@ function choose(next: QuickLogKind) {
   nextTick(() => panel.value?.focus())
 }
 
+const toast = useToastStore()
+
 async function finishCombat() {
   if (finishing.value) return
   finishing.value = true
   message.value = ''
   try {
     await store.addEvent({ log_type: 'combat', log_action: COMBAT_END, round: combat.value.round || null })
+    toast.success('Combat finished')
   } catch (err) {
     message.value = parseApiError(err).message
+    toast.error('Could not finish combat', message.value)
   } finally {
     finishing.value = false
   }
@@ -84,8 +89,10 @@ async function rest(action: RestAction) {
   message.value = ''
   try {
     await store.addEvent(restPayload(action))
+    toast.success(action === 'short_rest' ? 'Short rest logged' : 'Long rest logged')
   } catch (err) {
     message.value = parseApiError(err).message
+    toast.error('Could not log the rest', message.value)
   } finally {
     resting.value = null
   }
@@ -125,7 +132,7 @@ async function rest(action: RestAction) {
                     :label="resting === 'short_rest' ? 'Resting…' : 'Short Rest'"
                     iconType="rpg"
                     icon="vial"
-                    arcaneColor="green"
+                    intent="success"
                     :disabled="!!resting || combat.active"
                     :title="combat.active ? 'Finish combat before resting' : 'Log a short rest for the party'"
                     class="disabled:cursor-not-allowed disabled:opacity-50"
@@ -136,7 +143,8 @@ async function rest(action: RestAction) {
                     :label="resting === 'long_rest' ? 'Resting…' : 'Long Rest'"
                     iconType="rpg"
                     icon="campfire"
-                    arcaneColor="lime"
+                    intent="success"
+                    tone="blue"
                     :disabled="!!resting || combat.active"
                     :title="combat.active ? 'Finish combat before resting' : 'Log a long rest for the party'"
                     class="disabled:cursor-not-allowed disabled:opacity-50"
@@ -149,7 +157,7 @@ async function rest(action: RestAction) {
                     label="Roll Initiative"
                     iconType="rpg"
                     icon="crossed-swords"
-                    arcaneColor="red"
+                    intent="danger"
                     @click="initiativeOpen = true"
                 />
                 <ArcaneButton
@@ -159,7 +167,8 @@ async function rest(action: RestAction) {
                     :label="finishing ? 'Finishing…' : 'Finish Combat'"
                     iconType="fontawesome"
                     :icon="faFlagCheckered"
-                    arcaneColor="pearl"
+                    intent="danger"
+                    tone="lime"
                     :disabled="finishing"
                     @click="finishCombat"
                 />

@@ -21,7 +21,7 @@ const campaign = useCampaignStore()
         </div>
         <GlyphButton
             label="Create Character"
-            arcaneColor="green"
+            intent="success"
             iconType="material"
             :icon="IconPersonAdd"
             :to="{ name: 'character-new' }"

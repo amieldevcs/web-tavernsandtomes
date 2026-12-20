@@ -41,7 +41,7 @@ async function submit() {
                     v-model="email" :error="errors.email?.[0]" required />
                 <GlyphButton type="submit" :disabled="loading" class="w-full"
                     :label="loading ? 'Sending…' : 'Email me a reset link'"
-                    arcaneColor="blue" iconType="material" :icon="IconMail" />
+                    intent="success" tone="blue" iconType="material" :icon="IconMail" />
             </form>
 
             <template #footer>

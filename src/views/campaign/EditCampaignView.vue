@@ -9,6 +9,7 @@ import { updateCampaign } from '@/api/campaign'
 import { parseApiError, type FieldErrors } from '@/lib/error'
 import { useCampaignStore } from '@/stores/campaign'
 import { useCampaignInvitations } from '@/composables/useCampaignInvitations'
+import { useToastStore } from '@/stores/toast'
 
 const campaign = useCampaignStore()
 const current = computed(() => campaign.current)
@@ -31,6 +32,7 @@ const saving = ref(false)
 const message = ref('')
 const saved = ref(false)
 const errors = ref<FieldErrors>({})
+const toast = useToastStore()
 
 async function save() {
     if (saving.value || locked.value || !campaignId.value) return
@@ -42,8 +44,10 @@ async function save() {
         // Keep the store in sync so the banner and switcher show the new name at once.
         campaign.current = await updateCampaign(campaignId.value, { ...form })
         saved.value = true
+        toast.success('Campaign saved', campaign.current?.campaign_name)
     } catch (error) {
         const parsed = parseApiError(error)
+        toast.error('Could not save the campaign', parsed.message)
         message.value = parsed.message
         errors.value = parsed.fields
     } finally {
@@ -113,7 +117,7 @@ const labelClass = 'absolute text-body font-tavern font-bold text-stone duration
                         class="ms-auto"
                         :disabled="saving"
                         :label="saving ? 'Saving…' : 'Save Changes'"
-                        arcaneColor="green"
+                        intent="success"
                         iconType="material"
                         :icon="IconSave"
                     />

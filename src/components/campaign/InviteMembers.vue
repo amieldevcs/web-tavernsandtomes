@@ -102,7 +102,7 @@ defineExpose({
             <GlyphButton
                 type="button"
                 label=""
-                arcaneColor="cyan"
+                intent="secondary" tone="cyan"
                 iconType="material"
                 :icon="IconPersonAdd"
                 aria-label="Add email"

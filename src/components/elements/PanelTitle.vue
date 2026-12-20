@@ -1,7 +1,10 @@
 <script setup lang="ts">
 
 import { computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faArrowLeft } from '@fortawesome/free-solid-svg-icons'
+import Tooltip from '@/components/common/Tooltip.vue'
 import Separator from '@/components/elements/Separator.vue'
 import GlyphButton from '@/components/common/GlyphButton.vue'
 import ArcaneButton from '@/components/common/ArcaneButton.vue'
@@ -17,11 +20,29 @@ const props = withDefaults(defineProps<{
     subTitle?: string,
     // Description, action buttons and who may see them. See src/types/panelTitle.ts.
     settings?: PanelTitleSettings
+    // Back button next to the eyebrow. Default: shown whenever there is a page to go back to
+    // (browser history), except on the home page. Pass a route to always go to that page
+    // instead, or false to hide it.
+    back?: RouteLocationRaw | false
 }>(), {
     title: 'Panel Title',
+    back: undefined,
 })
 
 const router = useRouter()
+const route = useRoute()
+
+// vue-router stores the previous in-app path in history.state.back (null on the first page).
+const showBack = computed(() => {
+    if (props.back === false) return false
+    if (props.back) return true
+    return route.name !== 'home' && !!window.history.state?.back
+})
+
+function goBack() {
+    if (props.back) router.push(props.back)
+    else router.back()
+}
 const { canSee } = useCampaignRoles()
 
 // The whole settings block is hidden when the viewer lacks the block-level role.
@@ -55,7 +76,20 @@ function onPlainClick(b: PanelTitleButton, event: MouseEvent) {
         <div class="w-full px-7 py-9 sm:px-11 lg:px-12">
             <div class="flex flex-row flex-wrap">
                 <div class="basis-2/3">
-                    <small class="text-lg font-playfair uppercase text-yellow">{{ props.subTitle }}</small>
+                    <!-- Eyebrow row: back button + subtitle -->
+                    <div class="flex items-center gap-3">
+                        <Tooltip v-if="showBack" text="Go back" placement="top" class="inline-block">
+                            <button
+                                type="button"
+                                class="grid place-items-center p-1 text-yellow transition hover:-translate-x-0.5 hover:text-shine hover:drop-shadow-[0_0_6px_var(--color-gold)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                                aria-label="Go back"
+                                @click="goBack"
+                            >
+                                <FontAwesomeIcon :icon="faArrowLeft" class="size-4" />
+                            </button>
+                        </Tooltip>
+                        <small class="text-lg font-playfair uppercase text-yellow">{{ props.subTitle }}</small>
+                    </div>
                     <h1 class="text-[35px] font-tavern text-cream font-bold">{{ props.title }}</h1>
 
                     <Separator />
@@ -73,13 +107,17 @@ function onPlainClick(b: PanelTitleButton, event: MouseEvent) {
                                     :to="b.to"
                                     :icon="b.icon"
                                     :iconType="iconTypeOf(b)"
-                                    :arcaneColor="b.color ?? 'blue'"
+                                    :intent="b.intent ?? 'secondary'"
+                                    :tone="b.tone"
+                                    :arcaneColor="b.color"
                                     @click="b.onClick?.($event)"
                                 />
 
                                 <Buttons
                                     v-else-if="b.variant === 'button'"
-                                    :color="b.color ?? 'blue'"
+                                    :intent="b.intent ?? 'secondary'"
+                                    :tone="b.tone"
+                                    :color="b.color"
                                     @click="onPlainClick(b, $event)"
                                 >
                                     <component v-if="b.icon && typeof b.icon !== 'string'" :is="b.icon" class="text-xl" />
@@ -92,7 +130,9 @@ function onPlainClick(b: PanelTitleButton, event: MouseEvent) {
                                     :to="b.to"
                                     :icon="b.icon"
                                     :iconType="iconTypeOf(b)"
-                                    :arcaneColor="b.color ?? 'blue'"
+                                    :intent="b.intent ?? 'secondary'"
+                                    :tone="b.tone"
+                                    :arcaneColor="b.color"
                                     @click="b.onClick?.($event)"
                                 />
                             </template>

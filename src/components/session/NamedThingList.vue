@@ -63,7 +63,7 @@ function submit() {
         :aria-label="placeholder"
         class="min-w-0 flex-1 rounded border border-gold bg-parchment/80 p-1 text-sm text-ink"
       />
-      <GlyphButton type="submit" size="sm" :disabled="busy" label="Add" arcaneColor="green" iconType="material" :icon="IconAdd" />
+      <GlyphButton type="submit" size="sm" :disabled="busy" label="Add" intent="success" iconType="material" :icon="IconAdd" />
     </form>
     <p v-if="error" class="mt-1 text-xs text-red" role="alert">{{ error }}</p>
   </div>

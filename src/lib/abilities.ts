@@ -64,3 +64,11 @@ export const PROFICIENCY_MULTIPLIER: Record<ProficiencyLevel, number> = {
 export function checkBonus(score: number, level: ProficiencyLevel, proficiencyBonus: number): number {
   return abilityModifier(score) + PROFICIENCY_MULTIPLIER[level] * proficiencyBonus
 }
+
+// Proficiency bonus comes from the character's level (5e table: +2 at 1-4, +3 at 5-8,
+// ... +6 at 17-20), so players never type it. New characters are level 1.
+export const STARTING_LEVEL = 1
+export function proficiencyBonusForLevel(level: number): number {
+  const clamped = Math.min(20, Math.max(1, Math.floor(level)))
+  return 2 + Math.floor((clamped - 1) / 4)
+}

@@ -4,16 +4,19 @@ import { useRouter } from 'vue-router'
 import Panel from '@/components/elements/Panel.vue'
 import PanelTitle from '@/components/elements/PanelTitle.vue'
 import Separator from '@/components/elements/Separator.vue'
-import Buttons from '@/components/common/Buttons.vue'
 import GlyphButton from '@/components/common/GlyphButton.vue'
 import IconArrowForward from '~icons/material-symbols/ArrowForward'
 import IconPersonAdd from '~icons/material-symbols/PersonAdd'
+import IconImage from '~icons/material-symbols/Image'
+import IconArrowBack from '~icons/material-symbols/ArrowBack'
+import SigilIcon from '@/components/common/SigilIcon.vue'
+import { useToastStore } from '@/stores/toast'
 import CharacterBasicsStep from '@/components/characters/creation/CharacterBasicsStep.vue'
 import CharacterSkillsStep from '@/components/characters/creation/CharacterSkillsStep.vue'
 import CharacterImagesStep from '@/components/characters/creation/CharacterImagesStep.vue'
 import type { CharacterForm } from '@/components/characters/creation/types'
 import { createCharacter } from '@/api/characters'
-import { ABILITIES } from '@/lib/abilities'
+import { ABILITIES, STARTING_LEVEL, proficiencyBonusForLevel } from '@/lib/abilities'
 import { parseApiError, type FieldErrors } from '@/lib/error'
 import { useCampaignStore } from '@/stores/campaign'
 import characterImage from '@/assets/icons/d20-gold.png'
@@ -26,6 +29,7 @@ import characterImage from '@/assets/icons/d20-gold.png'
 
 const router = useRouter()
 const campaign = useCampaignStore()
+const toast = useToastStore()
 
 const form = reactive<CharacterForm>({
     character_name: '',
@@ -40,7 +44,8 @@ const form = reactive<CharacterForm>({
     intelligence: 10,
     wisdom: 10,
     charisma: 10,
-    proficiency_bonus: 2,
+    // Computed from the level, never typed (read-only in the Skills step).
+    proficiency_bonus: proficiencyBonusForLevel(STARTING_LEVEL),
     saving_throw_proficiencies: [],
     skill_proficiencies: [],
     skill_expertise: [],
@@ -52,15 +57,22 @@ const form = reactive<CharacterForm>({
 
 // Steps as data. `fields` says which form fields live on a step, so an error from the API
 // (keyed by field) can send the user back to the step where that field is.
+// `icon` is shown in the step bar: rpg-awesome names, or a material-symbols component.
+// `key` (not the position) decides what a step shows and checks, so steps can be reordered
+// by moving a line here.
 const steps = [
-    { title: 'Character', fields: ['character_name', 'race_id', 'alignment', 'character_biography', 'class_id', 'subclass_id'] },
-    { title: 'Skills/Abilities', fields: [...ABILITIES.map((a) => a.column), 'proficiency_bonus', 'saving_throw_proficiencies', 'saving_throw_expertise', 'skill_proficiencies', 'skill_expertise'] },
-    { title: 'Starting Items', fields: [] },
-    { title: 'Spells', fields: [] },
-    { title: 'Images', fields: ['character_image', 'profile_picture'] },
+    { key: 'basics', title: 'Character', icon: 'helmet', fields: ['character_name', 'race_id', 'alignment', 'character_biography', 'class_id', 'subclass_id'] },
+    { key: 'profile', title: 'Profile', icon: IconImage, fields: ['character_image', 'profile_picture'] },
+    { key: 'skills', title: 'Skills/Abilities', icon: 'muscle-up', fields: [...ABILITIES.map((a) => a.column), 'proficiency_bonus', 'saving_throw_proficiencies', 'saving_throw_expertise', 'skill_proficiencies', 'skill_expertise'] },
+    { key: 'items', title: 'Starting Items', icon: 'ammo-bag', fields: [] },
+    { key: 'spells', title: 'Spells', icon: 'fairy-wand', fields: [] },
 ] as const
 
 const current = ref(0)
+// Which way the last move went, so the step content slides in from the right when moving
+// forward and from the left when going back (like an app's screen stack).
+const direction = ref<'forward' | 'back'>('forward')
+const currentKey = computed(() => steps[current.value]?.key)
 const isLast = computed(() => current.value === steps.length - 1)
 
 const errors = ref<FieldErrors>({})
@@ -71,19 +83,18 @@ const submitting = ref(false)
 // The API validates everything again (it's the real authority).
 function validateStep(index: number): FieldErrors {
     const found: FieldErrors = {}
-    if (index === 0) {
+    const key = steps[index]?.key
+    if (key === 'basics') {
         if (!form.character_name.trim()) found.character_name = ['Your character needs a name.']
         if (form.race_id === null) found.race_id = ['Pick a race.']
         if (!form.alignment) found.alignment = ['Choose an alignment.']
         if (form.class_id === null) found.class_id = ['Pick a class.']
     }
-    if (index === 1) {
+    if (key === 'skills') {
         for (const a of ABILITIES) {
             const v = form[a.column]
             if (!Number.isInteger(v) || v < 1 || v > 30) found[a.column] = ['1 to 30.']
         }
-        const pb = form.proficiency_bonus
-        if (!Number.isInteger(pb) || pb < 2 || pb > 6) found.proficiency_bonus = ['Between +2 and +6.']
     }
     return found
 }
@@ -108,6 +119,7 @@ function stepOwns(index: number, field: string): boolean {
 function goTo(index: number) {
     if (index < 0 || index >= steps.length) return
     message.value = ''
+    direction.value = index >= current.value ? 'forward' : 'back'
     current.value = index
 }
 
@@ -142,11 +154,15 @@ async function submit() {
         // Re-read the campaign so my_character_id is set: the "create your character" panels
         // disappear and the Characters link now opens the character page.
         await campaign.refresh()
+        // The party list badges players without a character: re-read it so we drop ours.
+        campaign.loadMembers(true)
+        toast.success('Character created', `${form.character_name.trim()} joins the party!`)
         await router.push({ name: 'characters' })
     } catch (e) {
         const parsed = parseApiError(e)
         message.value = parsed.message
         errors.value = parsed.fields
+        toast.error('Could not create the character', parsed.message)
         // Jump to the first step that has an error, so the message is next to its field.
         const firstBad = steps.findIndex((_, i) => Object.keys(parsed.fields).some((k) => stepOwns(i, k)))
         if (firstBad !== -1) current.value = firstBad
@@ -164,6 +180,20 @@ function onEnter() {
 function stepHasErrors(index: number): boolean {
     return Object.keys(errors.value).some((k) => stepOwns(index, k))
 }
+
+// One look per step state: errors first, then current, done (before current), upcoming.
+type StepState = 'error' | 'current' | 'done' | 'upcoming'
+function stepState(index: number): StepState {
+    if (stepHasErrors(index)) return 'error'
+    if (index === current.value) return 'current'
+    return index < current.value ? 'done' : 'upcoming'
+}
+const STEP_LOOK = {
+    error: { sigil: 'danger', box: 'border-red bg-red/10 text-red' },
+    current: { sigil: 'gold', box: 'border-gold bg-leather text-cream shadow-[0_0_14px_#ca901166] scale-[1.02]' },
+    done: { sigil: 'secondary', box: 'border-paper-edge bg-parchment text-leather hover:border-gold' },
+    upcoming: { sigil: 'stone', box: 'border-stone/60 bg-parchment/60 text-stone hover:border-paper-edge hover:text-almond' },
+} as const
 </script>
 
 <template>
@@ -173,69 +203,79 @@ function stepHasErrors(index: number): boolean {
 
 <div class="mx-auto w-full max-w-[1000px]">
     <Panel>
-        <!-- Step bar -->
+        <!-- Step bar: a rectangle per step with its icon in a ring popping out on the left.
+             No connecting line; colour says where you are (gold = here, green ring = visited,
+             red = has errors). -->
         <nav aria-label="Character creation steps">
-            <ol class="flex flex-wrap items-center gap-2">
-                <li v-for="(step, i) in steps" :key="step.title" class="flex flex-1 items-center gap-2 min-w-[140px]">
+            <ol class="grid grid-cols-2 gap-x-6 gap-y-4 ps-5 sm:grid-cols-3 lg:grid-cols-5">
+                <li v-for="(step, i) in steps" :key="step.title">
                     <button
                         type="button"
-                        class="flex items-center gap-2 rounded px-1 py-1 text-left disabled:cursor-not-allowed"
+                        class="relative flex h-12 w-full items-center rounded-md border-2 ps-9 pe-3 text-left transition-all duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
+                        :class="STEP_LOOK[stepState(i)].box"
                         :aria-current="i === current ? 'step' : undefined"
+                        :aria-label="`Step ${i + 1}: ${step.title}`"
                         @click="goTo(i)"
                     >
                         <span
-                            class="grid size-8 shrink-0 place-items-center rounded-full border-2 font-bold"
-                            :class="stepHasErrors(i)
-                                ? 'border-red text-red'
-                                : i === current
-                                    ? 'border-gold bg-gold text-ink'
-                                    : i < current
-                                        ? 'border-gold text-almond'
-                                        : 'border-stone text-stone'"
-                        >{{ i + 1 }}</span>
-                        <span class="font-tavern text-sm font-bold" :class="i === current ? 'text-leather' : 'text-stone'">
-                            {{ step.title }}
+                            class="absolute top-1/2 -left-5 grid size-10 -translate-y-1/2 place-items-center rounded-full border-2 bg-dark-brown transition-all duration-300"
+                            :class="i === current ? 'border-gold shadow-[0_0_10px_#ca9011aa]' : 'border-paper-edge'"
+                        >
+                            <SigilIcon :icon="step.icon" :color="STEP_LOOK[stepState(i)].sigil" :size="32" :glow="i === current" />
                         </span>
+                        <span class="font-tavern text-[15px] leading-tight font-bold">{{ step.title }}</span>
                     </button>
-                    <span v-if="i < steps.length - 1" class="hidden h-px flex-1 bg-paper-edge sm:block" aria-hidden="true" />
                 </li>
             </ol>
         </nav>
 
         <Separator />
 
-        <form class="mt-4" novalidate @submit.prevent="onEnter">
-            <h3 class="mb-4 font-tavern text-2xl font-bold text-almond">
-                Step {{ current + 1 }}: {{ steps[current]?.title }}
-            </h3>
+        <form class="mt-4 overflow-x-clip" novalidate @submit.prevent="onEnter">
+            <!-- Each step slides in (from the right going forward, from the left going back)
+                 while the previous one fades out the other way. -->
+            <Transition
+                mode="out-in"
+                enter-active-class="transition duration-250 ease-out motion-reduce:transition-none"
+                leave-active-class="transition duration-150 ease-in motion-reduce:transition-none"
+                :enter-from-class="direction === 'forward' ? 'translate-x-10 opacity-0' : '-translate-x-10 opacity-0'"
+                :leave-to-class="direction === 'forward' ? '-translate-x-10 opacity-0' : 'translate-x-10 opacity-0'"
+            >
+                <div :key="current">
+                    <h3 class="mb-4 font-tavern text-2xl font-bold text-almond">
+                        Step {{ current + 1 }}: {{ steps[current]?.title }}
+                    </h3>
 
-            <CharacterBasicsStep v-if="current === 0" v-model="form" :errors="errors"
-                :ruleset="campaign.current?.ruleset === '2024' ? '2024' : '2014'" />
-            <CharacterSkillsStep v-else-if="current === 1" v-model="form" :errors="errors" />
+                    <CharacterBasicsStep v-if="currentKey === 'basics'" v-model="form" :errors="errors"
+                        :ruleset="campaign.current?.ruleset === '2024' ? '2024' : '2014'" />
+                    <CharacterImagesStep v-else-if="currentKey === 'profile'" v-model="form" :errors="errors" />
+                    <CharacterSkillsStep v-else-if="currentKey === 'skills'" v-model="form" :errors="errors" />
 
-            <!-- TODO: Starting Items -->
-            <p v-else-if="current === 2" class="text-sm text-stone">
-                Starting items will be added here later. You can skip this step for now.
-            </p>
+                    <!-- TODO: Starting Items -->
+                    <p v-else-if="currentKey === 'items'" class="text-sm text-stone">
+                        Starting items will be added here later. You can skip this step for now.
+                    </p>
 
-            <!-- TODO: Spells -->
-            <p v-else-if="current === 3" class="text-sm text-stone">
-                Spells will be added here later. You can skip this step for now.
-            </p>
+                    <!-- TODO: Spells -->
+                    <p v-else-if="currentKey === 'spells'" class="text-sm text-stone">
+                        Spells will be added here later. You can skip this step for now.
+                    </p>
 
-            <CharacterImagesStep v-else v-model="form" :errors="errors" />
+                </div>
+            </Transition>
 
             <p v-if="message" class="mt-5 text-sm text-red" role="alert">{{ message }}</p>
 
             <div class="mt-6 flex items-center gap-3">
-                <Buttons v-if="current > 0" type="button" color="blue" @click="goTo(current - 1)">Back</Buttons>
+                <GlyphButton v-if="current > 0" type="button" label="Back" intent="secondary"
+                    iconType="material" :icon="IconArrowBack" @click="goTo(current - 1)" />
                 <RouterLink v-else :to="{ name: 'home' }" class="text-sm text-stone underline">Cancel</RouterLink>
 
                 <GlyphButton v-if="!isLast" type="submit" class="ms-auto" label="Next"
-                    arcaneColor="green" iconType="material" :icon="IconArrowForward" />
+                    intent="secondary" iconType="material" :icon="IconArrowForward" />
                 <GlyphButton v-else type="submit" class="ms-auto" :disabled="submitting"
                     :label="submitting ? 'Creating…' : 'Create Character'"
-                    arcaneColor="green" iconType="material" :icon="IconPersonAdd" />
+                    intent="success" iconType="material" :icon="IconPersonAdd" />
             </div>
         </form>
     </Panel>

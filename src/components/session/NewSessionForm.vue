@@ -7,6 +7,7 @@ import GlyphButton from '@/components/common/GlyphButton.vue'
 import { attachNamedThing, createSession } from '@/api/sessions'
 import { parseApiError } from '@/lib/error'
 import type { SessionDraft } from '@/stores/sessionDraft'
+import { useToastStore } from '@/stores/toast'
 
 // The New Session form on /game-sessions. On Continue it SAVES the session:
 //   Session #          -> game_sessions.session_number
@@ -89,6 +90,8 @@ const API_FIELDS: Record<string, string> = {
   name: 'forgottenRealms', // from the locations endpoint
 }
 
+const toast = useToastStore()
+
 async function submit() {
   if (saving.value || !validate()) return
   saving.value = true
@@ -111,6 +114,7 @@ async function submit() {
       await attachNamedThing(created.session_id, 'locations', { name: forgottenRealms.value.trim() })
     }
 
+    toast.success(`Session ${created.session_number} created`, title.value.trim())
     emit('created', {
       sessionId: created.session_id,
       campaignId: props.campaignId,
@@ -125,6 +129,7 @@ async function submit() {
     message.value = created
       ? `Session ${created.session_number} was saved, but the Forgotten Realms location wasn't: ${parsed.message}`
       : parsed.message
+    toast.error('Could not create the session', message.value)
     for (const [key, messages] of Object.entries(parsed.fields)) {
       const field = API_FIELDS[key]
       if (field && messages[0]) errors.value[field] = messages[0]
@@ -172,7 +177,7 @@ async function submit() {
         v-model="notes"
         rows="4"
         placeholder="Anything to remember before the session starts"
-        class="block w-full resize-y border-0 border-b-2 bg-transparent px-0 py-2 text-white focus:border-gold focus:ring-0 focus:outline-none"
+        class="block w-full resize-y border-0 border-b-2 bg-transparent px-0 py-2 text-heading focus:border-gold focus:ring-0 focus:outline-none"
         :class="errors.notes ? 'border-red' : 'border-stone'"
       ></textarea>
       <p v-if="errors.notes" class="mt-1 font-playfair text-sm text-red" role="alert">{{ errors.notes }}</p>
@@ -185,7 +190,7 @@ async function submit() {
         type="submit"
         :disabled="saving"
         :label="saving ? 'Saving…' : 'Continue'"
-        arcaneColor="green"
+        intent="success"
         iconType="material"
         :icon="IconArrowForward"
       />
