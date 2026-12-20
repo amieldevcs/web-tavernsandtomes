@@ -17,6 +17,14 @@ export interface Campaign {
     members_count?: number
     // The logged-in user's character in this campaign, or null if they haven't made one yet.
     my_character_id: number | null
+    // The same character, with what the sidebar / top bar show (null without a character).
+    my_character: MyCharacterSummary | null
+}
+
+export interface MyCharacterSummary {
+    id: number
+    character_name: string
+    profile_picture_url: string | null
 }
 
 // One person in a campaign (GET /campaigns/{id}/members)
@@ -28,6 +36,16 @@ export interface CampaignMember {
     is_story_writer: boolean
     // Has this member made their character in this campaign yet? (badge in the party list)
     has_character: boolean
+    // Their character in this campaign (null until they make one). Session pages show it
+    // instead of the account name.
+    character: PartyCharacter | null
+}
+
+export interface PartyCharacter {
+    id: number
+    character_name: string
+    class_name: string | null
+    profile_picture_url: string | null
 }
 
 // What POST /campaigns accepts. created_by is set by the server

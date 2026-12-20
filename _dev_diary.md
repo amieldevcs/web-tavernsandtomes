@@ -15,7 +15,6 @@ character file - viewing other player's file
 [ ] https://ph.pinterest.com/pin/610800768211136655/ - attributes?
 [ ] https://ph.pinterest.com/pin/553590979206383775/  - equipments
 [ ] https://ph.pinterest.com/pin/836121487106824835/ - skill checks?
-[ ] https://ph.pinterest.com/pin/710724384971914728/
 [ ] https://ph.pinterest.com/pin/692358142715998087/ - character buttons
 
 

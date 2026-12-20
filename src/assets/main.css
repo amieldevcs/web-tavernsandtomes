@@ -187,8 +187,17 @@
     --color-body-subtle: var(--color-almond);
 }
 
-/* Unlayered, so it wins over Flowbite's base rule and any placeholder: utility inside a panel. */
-.parchment-sheet ::placeholder {
+/* Placeholders on LIGHT backgrounds get a darker almond. Flowbite colours every placeholder
+   with --color-body (parchment, meant for the dark UI), which vanishes on paper. Covers:
+   - anything inside a parchment panel,
+   - light inputs and dialogs sitting on the dark UI (quick logs, initiative): matched by their
+     bg-parchment / bg-cream class, including opacity variants like bg-parchment/90.
+   Unlayered, so it wins over Flowbite's base rule and any placeholder: utility. */
+.parchment-sheet ::placeholder,
+[class*="bg-parchment"]::placeholder,
+[class*="bg-parchment"] ::placeholder,
+[class*="bg-cream"]::placeholder,
+[class*="bg-cream"] ::placeholder {
     color: var(--color-almond);
     opacity: 1;
 }

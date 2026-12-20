@@ -72,3 +72,8 @@ export function proficiencyBonusForLevel(level: number): number {
   const clamped = Math.min(20, Math.max(1, Math.floor(level)))
   return 2 + Math.floor((clamped - 1) / 4)
 }
+
+// Ability score limits for character creation (same as StoreCharacterRequest on the API).
+export const SCORE_MIN = 5
+export const SCORE_MAX = 25
+export const SCORE_DEFAULT = 10

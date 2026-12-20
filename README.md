@@ -10,6 +10,8 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
+**Current version: v0.4.0** (see [CHANGELOG.md](CHANGELOG.md)).
+
 ## ✨ What it does today
 
 ### 🏰 Campaigns & the party
@@ -79,7 +81,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 - [ ] AI session summary in place of the lorem ipsum.
 
 ### Bigger quests
-- [ ] **Character sheets**: replace the 5 placeholder characters (`src/lib/characters.ts`) with real ones.
+- [ ] **Character sheets**: view and edit a character after creating it (the session page already uses each player's character name, class and picture).
 - [ ] **Finish the invites flow**: an `/invitations/:token` landing page with login/register prefill, a notification bell, and auto-verifying the email of players who sign up through an invite.
 - [ ] **Guild registration**
 - [ ] **Remove a member** from a campaign

@@ -12,11 +12,12 @@ import IconArrowBack from '~icons/material-symbols/ArrowBack'
 import SigilIcon from '@/components/common/SigilIcon.vue'
 import { useToastStore } from '@/stores/toast'
 import CharacterBasicsStep from '@/components/characters/creation/CharacterBasicsStep.vue'
+import CharacterClassStep from '@/components/characters/creation/CharacterClassStep.vue'
 import CharacterSkillsStep from '@/components/characters/creation/CharacterSkillsStep.vue'
 import CharacterImagesStep from '@/components/characters/creation/CharacterImagesStep.vue'
 import type { CharacterForm } from '@/components/characters/creation/types'
 import { createCharacter } from '@/api/characters'
-import { ABILITIES, STARTING_LEVEL, proficiencyBonusForLevel } from '@/lib/abilities'
+import { ABILITIES, SCORE_MAX, SCORE_MIN, STARTING_LEVEL, proficiencyBonusForLevel } from '@/lib/abilities'
 import { parseApiError, type FieldErrors } from '@/lib/error'
 import { useCampaignStore } from '@/stores/campaign'
 import characterImage from '@/assets/icons/d20-gold.png'
@@ -50,7 +51,7 @@ const form = reactive<CharacterForm>({
     skill_proficiencies: [],
     skill_expertise: [],
     saving_throw_expertise: [],
-    // Step 5: the picked files (uploaded together with everything else on Create).
+    // Profile step: the picked files (uploaded together with everything else on Create).
     character_image: null,
     profile_picture: null,
 })
@@ -61,7 +62,8 @@ const form = reactive<CharacterForm>({
 // `key` (not the position) decides what a step shows and checks, so steps can be reordered
 // by moving a line here.
 const steps = [
-    { key: 'basics', title: 'Character', icon: 'helmet', fields: ['character_name', 'race_id', 'alignment', 'character_biography', 'class_id', 'subclass_id'] },
+    { key: 'basics', title: 'Character', icon: 'helmet', fields: ['character_name', 'race_id', 'alignment', 'character_biography'] },
+    { key: 'class', title: 'Class', icon: 'crossed-swords', fields: ['class_id', 'subclass_id'] },
     { key: 'profile', title: 'Profile', icon: IconImage, fields: ['character_image', 'profile_picture'] },
     { key: 'skills', title: 'Skills/Abilities', icon: 'muscle-up', fields: [...ABILITIES.map((a) => a.column), 'proficiency_bonus', 'saving_throw_proficiencies', 'saving_throw_expertise', 'skill_proficiencies', 'skill_expertise'] },
     { key: 'items', title: 'Starting Items', icon: 'ammo-bag', fields: [] },
@@ -88,12 +90,14 @@ function validateStep(index: number): FieldErrors {
         if (!form.character_name.trim()) found.character_name = ['Your character needs a name.']
         if (form.race_id === null) found.race_id = ['Pick a race.']
         if (!form.alignment) found.alignment = ['Choose an alignment.']
+    }
+    if (key === 'class') {
         if (form.class_id === null) found.class_id = ['Pick a class.']
     }
     if (key === 'skills') {
         for (const a of ABILITIES) {
             const v = form[a.column]
-            if (!Number.isInteger(v) || v < 1 || v > 30) found[a.column] = ['1 to 30.']
+            if (!Number.isInteger(v) || v < SCORE_MIN || v > SCORE_MAX) found[a.column] = [`${SCORE_MIN} to ${SCORE_MAX}.`]
         }
     }
     return found
@@ -201,13 +205,13 @@ const STEP_LOOK = {
     <PanelTitle :img-src="characterImage" title="Create Your Character" :subTitle="campaign.current?.campaign_name ?? ''" />
 </div>
 
-<div class="mx-auto w-full max-w-[1000px]">
+<div class="w-full">
     <Panel>
         <!-- Step bar: a rectangle per step with its icon in a ring popping out on the left.
              No connecting line; colour says where you are (gold = here, green ring = visited,
              red = has errors). -->
         <nav aria-label="Character creation steps">
-            <ol class="grid grid-cols-2 gap-x-6 gap-y-4 ps-5 sm:grid-cols-3 lg:grid-cols-5">
+            <ol class="grid grid-cols-2 gap-x-6 gap-y-4 ps-5 sm:grid-cols-3 lg:grid-cols-6">
                 <li v-for="(step, i) in steps" :key="step.title">
                     <button
                         type="button"
@@ -247,6 +251,8 @@ const STEP_LOOK = {
                     </h3>
 
                     <CharacterBasicsStep v-if="currentKey === 'basics'" v-model="form" :errors="errors"
+                        :ruleset="campaign.current?.ruleset === '2024' ? '2024' : '2014'" />
+                    <CharacterClassStep v-else-if="currentKey === 'class'" v-model="form" :errors="errors"
                         :ruleset="campaign.current?.ruleset === '2024' ? '2024' : '2014'" />
                     <CharacterImagesStep v-else-if="currentKey === 'profile'" v-model="form" :errors="errors" />
                     <CharacterSkillsStep v-else-if="currentKey === 'skills'" v-model="form" :errors="errors" />

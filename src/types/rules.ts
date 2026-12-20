@@ -15,19 +15,38 @@ export interface RuleSubclass {
   class_id: number
   slug: string
   name: string
+  // null when the rules data has no description yet.
+  description: string | null
   // null = same spellcasting as the class; 'third' for Eldritch Knight / Arcane Trickster.
-  caster_type: string | null
+  caster_type: CasterType | null
+  spellcasting_ability: string | null
+  spell_preparation: 'known' | 'prepared' | null
+  source: string | null
+}
+
+export type CasterType = 'full' | 'half' | 'artificer' | 'third' | 'pact' | 'none'
+
+// One feature a class gains at a level. The classes list only carries level 1 features.
+export interface RuleClassFeature {
+  id: number
+  name: string
+  level: number
+  description: string
 }
 
 export interface RuleClass {
   id: number
   slug: string
   name: string
+  // null when the rules data has no description yet.
+  description: string | null
   hit_die: number
   // The class level at which the subclass is chosen.
   subclass_level: number
-  caster_type: 'full' | 'half' | 'artificer' | 'third' | 'pact' | 'none'
+  caster_type: CasterType
   spellcasting_ability: string | null
   spell_preparation: 'known' | 'prepared' | null
+  source: string | null
   subclasses: RuleSubclass[]
+  level_1_features: RuleClassFeature[]
 }
