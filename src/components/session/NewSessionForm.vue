@@ -2,6 +2,8 @@
 import { computed, nextTick, ref } from 'vue'
 import TextField from '@/components/auth/TextField.vue'
 import IconEdit from '~icons/material-symbols/Edit'
+import IconArrowForward from '~icons/material-symbols/ArrowForward'
+import GlyphButton from '@/components/common/GlyphButton.vue'
 import { attachNamedThing, createSession } from '@/api/sessions'
 import { parseApiError } from '@/lib/error'
 import type { SessionDraft } from '@/stores/sessionDraft'
@@ -179,9 +181,14 @@ async function submit() {
     <p v-if="message" class="mb-3 text-sm text-red" role="alert">{{ message }}</p>
 
     <div class="flex gap-2">
-      <button type="submit" :disabled="saving" class="rounded border border-gold bg-leather px-4 py-1.5 font-tavern text-cream hover:bg-cedar disabled:opacity-60">
-        {{ saving ? 'Saving…' : 'Continue' }}
-      </button>
+      <GlyphButton
+        type="submit"
+        :disabled="saving"
+        :label="saving ? 'Saving…' : 'Continue'"
+        arcaneColor="green"
+        iconType="material"
+        :icon="IconArrowForward"
+      />
       <button type="button" class="rounded border border-stone px-4 py-1.5 text-leather" @click="emit('cancel')">Cancel</button>
     </div>
   </form>

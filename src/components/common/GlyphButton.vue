@@ -73,7 +73,8 @@ const letters = computed(() => Array.from(props.label))
 
 const arcaneClass = computed(() => [
     `arcane-${props.arcaneColor}`,
-    { 'is-active': props.active, 'is-sm': props.size === 'sm' },
+    // label="" = icon-only button (pass aria-label so screen readers still get a name)
+    { 'is-active': props.active, 'is-sm': props.size === 'sm', 'glyph-icon-only': !props.label },
 ])
 </script>
 
@@ -112,7 +113,7 @@ const arcaneClass = computed(() => [
         </div>
 
         <!-- Animated Text -->
-        <span class="glyph-button-text">
+        <span v-if="label" class="glyph-button-text">
             <span
                 v-for="(letter, index) in letters"
                 :key="index"
@@ -161,6 +162,14 @@ const arcaneClass = computed(() => [
     margin-right: 10px;
 
     transition: all 0.3s;
+}
+
+/* Icon-only: no text beside the icon, so drop the gaps meant to separate them */
+.glyph-icon-only .glyph-icon {
+    margin-right: 0;
+}
+.glyph-icon-only .glyph-icon > * {
+    margin-inline-end: 0;
 }
 
 /* Floating Icon */
@@ -224,7 +233,7 @@ const arcaneClass = computed(() => [
     border-color: var(--arcane-color);
 }
 .glyph-button.is-active,
-.glyph-button:hover {
+.glyph-button:hover:not(:disabled) {
     box-shadow:
         0 0 3px var(--arcane-color),
         0 0 5px var(--arcane-color),
@@ -264,6 +273,13 @@ const arcaneClass = computed(() => [
         0 0 40px var(--arcane-color);
 
     transition-delay: calc(var(--letter-index) * 25ms);
+}
+
+/* Disabled (e.g. a submit button while saving): dimmed, and no hover glow, so it
+   doesn't look clickable. :not(:disabled) is used below for the same reason. */
+.glyph-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 /* Small version */

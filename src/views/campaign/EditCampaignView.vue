@@ -2,7 +2,8 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import Panel from '@/components/elements/Panel.vue'
-import Buttons from '@/components/common/Buttons.vue'
+import GlyphButton from '@/components/common/GlyphButton.vue'
+import IconSave from '~icons/material-symbols/Save'
 import InvitationList from '@/components/campaign/InvitationList.vue'
 import { updateCampaign } from '@/api/campaign'
 import { parseApiError, type FieldErrors } from '@/lib/error'
@@ -107,9 +108,15 @@ const labelClass = 'absolute text-body font-tavern font-bold text-stone duration
                 <p v-else-if="saved" class="mb-3 text-sm text-jade" role="status">Campaign saved.</p>
 
                 <div v-if="!locked" class="flex">
-                    <Buttons type="submit" :disabled="saving" color="green" class="ms-auto">
-                        <span>{{ saving ? 'Saving…' : 'Save Changes' }}</span>
-                    </Buttons>
+                    <GlyphButton
+                        type="submit"
+                        class="ms-auto"
+                        :disabled="saving"
+                        :label="saving ? 'Saving…' : 'Save Changes'"
+                        arcaneColor="green"
+                        iconType="material"
+                        :icon="IconSave"
+                    />
                 </div>
             </form>
         </Panel>

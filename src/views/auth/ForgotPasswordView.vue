@@ -3,6 +3,8 @@ import { ref } from 'vue'
 import {RouterLink} from 'vue-router'
 import AuthCard from '@/components/auth/AuthCard.vue';
 import TextField from '@/components/auth/TextField.vue';
+import GlyphButton from '@/components/common/GlyphButton.vue'
+import IconMail from '~icons/material-symbols/Mail'
 import { useAuthStore } from '@/stores/auth';
 import { parseApiError, type FieldErrors } from '@/lib/error';
 
@@ -37,10 +39,9 @@ async function submit() {
             <form @submit.prevent="submit">
                 <TextField id="email" label="Email" type="email" autocomplete="email"
                     v-model="email" :error="errors.email?.[0]" required />
-                <button type="submit" :disabled="loading"
-                    class="bg-blue hover:bg-cyan w-full rounded px-4 py-2 text-white disabled:opacity-60">
-                    {{ loading ? 'Sending…' : 'Email me a reset link' }}
-                </button>
+                <GlyphButton type="submit" :disabled="loading" class="w-full"
+                    :label="loading ? 'Sending…' : 'Email me a reset link'"
+                    arcaneColor="blue" iconType="material" :icon="IconMail" />
             </form>
 
             <template #footer>

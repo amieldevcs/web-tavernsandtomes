@@ -3,4 +3,6 @@
 // UI comes later. The router only lets you in here when you have a character.
 </script>
 
-<template></template>
+<template>
+  <div />
+</template>

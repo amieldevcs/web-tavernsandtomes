@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { faXmark } from '@fortawesome/free-solid-svg-icons'
 import ArcaneButton from '@/components/common/ArcaneButton.vue'
+import GlyphButton from '@/components/common/GlyphButton.vue'
 import { useGameSessionStore } from '@/stores/gameSession'
 import { sortInitiative } from '@/lib/initiative'
 import { COMBAT_START } from '@/lib/combat'
@@ -107,7 +108,7 @@ async function save() {
 
       <div class="flex justify-end gap-2">
         <ArcaneButton type="button" label="Cancel" arcaneColor="pearl" :icon="faXmark" iconType="fontawesome" @click="open = false" />
-        <ArcaneButton
+        <GlyphButton
           type="submit"
           :label="saving ? 'Starting…' : 'Start Combat'"
           arcaneColor="red"

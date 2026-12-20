@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { faFeatherPointed, faXmark } from '@fortawesome/free-solid-svg-icons'
 import ArcaneButton from '@/components/common/ArcaneButton.vue'
+import GlyphButton from '@/components/common/GlyphButton.vue'
 import SessionLog from '@/components/session/SessionLog.vue'
 import { useGameSessionStore } from '@/stores/gameSession'
 import { parseApiError } from '@/lib/error'
@@ -258,7 +259,7 @@ const border = (key: string) => (errors.value[key] ? 'border-red' : 'border-gold
           iconType="fontawesome"
           @click="emit('cancelEdit')"
         />
-        <ArcaneButton
+        <GlyphButton
           type="submit"
           size="sm"
           :label="saving ? 'Saving…' : editing ? 'Save Entry' : '+ Add Entry'"

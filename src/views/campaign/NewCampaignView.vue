@@ -6,9 +6,8 @@ import InviteMembers from '@/components/campaign/InviteMembers.vue';
 import { createCampaign, sendInvitations } from '@/api/campaign';
 import type { Campaign } from '@/types/campaign';
 import { parseApiError, type FieldErrors } from '@/lib/error';
-import Buttons from '@/components/common/Buttons.vue';
+import GlyphButton from '@/components/common/GlyphButton.vue'
 import { faPenClip } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
 const router = useRouter();
 
@@ -112,10 +111,15 @@ async function submit() {
                     Skip invitations for now
                 </RouterLink>
 
-                <Buttons type="submit" :disabled="loading" color="green" class="ms-auto">
-                    <FontAwesomeIcon :icon="faPenClip" class="fa-lg text-shine bg-charcoal p-1 rounded-full"/>
-                    <span>{{ loading ? (created ? 'Sending invites…' : 'Creating…') : (inviteFailed ? 'Retry invitations' : 'Create Campaign') }}</span>
-                </Buttons>
+                <GlyphButton
+                    type="submit"
+                    class="ms-auto"
+                    :disabled="loading"
+                    :label="loading ? (created ? 'Sending invites…' : 'Creating…') : (inviteFailed ? 'Retry invitations' : 'Create Campaign')"
+                    arcaneColor="green"
+                    iconType="fontawesome"
+                    :icon="faPenClip"
+                />
             </div>
         </form>
     </Panel>
