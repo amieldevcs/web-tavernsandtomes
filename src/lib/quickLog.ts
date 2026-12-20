@@ -12,7 +12,8 @@ import {
   faWandMagicSparkles,
 } from '@fortawesome/free-solid-svg-icons'
 import type { Die, EventDetails, LogType, SessionEvent, SessionEventPayload } from '@/types/session'
-import { DICE } from '@/types/session'
+import { DICE, dieFaces } from '@/types/session'
+import { ABILITIES, SKILLS } from '@/lib/abilities'
 import { WHOLE_PARTY } from '@/lib/characters'
 import { COMBAT_END, COMBAT_START, NEXT_ROUND } from '@/lib/combat'
 
@@ -310,6 +311,16 @@ export function buildPayload(form: QuickLogForm, options: PayloadOptions = {}): 
 
 // Client-side checks, so the obvious mistakes are caught before a round trip.
 // The API still validates everything (its 422 messages land on the same keys).
+// Choices for a skill check's "Purpose / Skill" (searchable dropdown in the quick log).
+// Stored as the label text in details.roll.purpose, so older free-text lines still read fine.
+export const PURPOSE_OPTIONS: readonly { label: string; hint: string }[] = [
+  ...SKILLS.map((s) => ({ label: s.label, hint: s.ability.toUpperCase() })),
+  ...ABILITIES.map((a) => ({ label: `${a.label} check`, hint: 'Ability' })),
+  ...ABILITIES.map((a) => ({ label: `${a.label} save`, hint: 'Saving throw' })),
+  { label: 'Initiative', hint: 'DEX' },
+  { label: 'Death save', hint: 'Saving throw' },
+]
+
 export function validateForm(form: QuickLogForm): Record<string, string> {
   const config = QUICK_LOG_KINDS[form.kind]
   const groups = fieldsFor(form.kind, form.action)
@@ -325,7 +336,11 @@ export function validateForm(form: QuickLogForm): Record<string, string> {
   if (config.noteRequired && !form.note.trim()) errors.note = 'Write what happened.'
 
   const result = toInt(form.rollResult)
-  if (has('roll') && result !== null && result < 0) errors.roll = 'A roll cannot be negative.'
+  // The die decides the range: a d20 rolls 1-20, a d6 1-6. (The modifier is separate.)
+  const faces = dieFaces(form.die)
+  if (has('roll') && result !== null && (result < 1 || result > faces)) {
+    errors.roll = `A ${form.die} rolls 1 to ${faces}.`
+  }
   const level = toInt(form.spellLevel)
   if (has('spell') && level !== null && (level < 0 || level > 9)) errors.spell = 'Spell level is 0 (cantrip) to 9.'
   const gold = toInt(form.gold)

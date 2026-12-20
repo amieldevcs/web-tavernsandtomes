@@ -11,8 +11,12 @@ import {
     faDoorOpen
  } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import PlayerAvatar from '@/components/common/PlayerAvatar.vue'
+import { usePlayerIdentity } from '@/composables/usePlayerIdentity'
 
 const auth = useAuthStore()
+// Character name + profile picture once a character exists in this campaign.
+const { displayName, accountName, character } = usePlayerIdentity()
 const router = useRouter()
 
 async function logout() {
@@ -31,10 +35,9 @@ onMounted( () => {
         type="button" 
         data-popover-target="popover-user-tooltip"
         data-popover-trigger="click"
-        class="p-1 rounded-full border border-timber cursor-pointer ring-2">
-        <div class="bg-timber rounded-full p-1">
-            <span>DU</span>
-        </div>
+        class="cursor-pointer rounded-full p-0.5 ring-2 ring-timber transition hover:ring-gold"
+        :aria-label="`Account menu for ${displayName}`">
+        <PlayerAvatar class="size-9" />
     </button>
 
     <div data-popover 
@@ -49,8 +52,13 @@ onMounted( () => {
 
         <div class="p-3">
             
-            <div class="mb-2 pb-2 border-b border-stone">
-                <span class="font-bold">{{ auth.user?.name }}</span>
+            <div class="mb-2 flex items-center gap-2 pb-2 border-b border-stone">
+                <PlayerAvatar class="size-9" />
+                <div class="min-w-0">
+                    <span class="block truncate font-bold">{{ displayName }}</span>
+                    <!-- Account name under the character's, so it's clear whose account this is. -->
+                    <span v-if="character" class="block truncate text-xs text-paper-muted">{{ accountName }}</span>
+                </div>
             </div>
 
             <ul>

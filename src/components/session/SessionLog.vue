@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faDiceD20, faDiceD6 } from '@fortawesome/free-solid-svg-icons'
 
@@ -10,6 +10,7 @@ import { describeEvent, formatTime } from '@/lib/sessionLog'
 import { badgeColor, eventLook, isMiss, isTinted } from '@/lib/quickLog'
 import { sortInitiative } from '@/lib/initiative'
 import type { SessionEvent } from '@/types/session'
+import { useParty } from '@/composables/useParty'
 
 // One log line: "Character — [Badge] highlight", a detail line, then Notes.
 // The same component draws saved lines AND the quick log's "Current Entry" preview,
@@ -23,6 +24,14 @@ const look = computed(() => eventLook(props.event))
 const color = computed(() => badgeColor(look.value.color))
 const described = computed(() => describeEvent(props.event))
 const missed = computed(() => isMiss(props.event))
+
+// The logged character's profile picture. Lines store the character by name, so we look the
+// name up in the party. "Party", monsters and players without a picture get the default
+// avatar, and so does a picture that fails to load.
+const { memberFor } = useParty()
+const avatarUrl = computed(() => memberFor(props.event.log_characters)?.avatarUrl ?? null)
+const avatarBroken = ref(false)
+watch(avatarUrl, () => (avatarBroken.value = false))
 // Rests and Roll Initiative: a light wash of the badge colour behind the whole entry.
 // Done with a CSS variable because Tailwind can't see class names built at runtime.
 const tint = computed(() =>
@@ -48,7 +57,12 @@ const initiative = computed(() => (props.event.details?.initiative ? sortInitiat
         <div class="w-full flex justify-between gap-3">
             <div class="flex items-start min-w-0">
                 <div class="avatar me-4">
-                    <Avatar />
+                    <Avatar
+                        :src="avatarUrl && !avatarBroken ? avatarUrl : undefined"
+                        :alt="event.log_characters ? `${event.log_characters}'s profile picture` : ''"
+                        class="object-cover"
+                        @error="avatarBroken = true"
+                    />
                 </div>
                 <div class="session-entry max-w-[600px] min-w-0">
                     <div class="session-entry--user mb-2">
