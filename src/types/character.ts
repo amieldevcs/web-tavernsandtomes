@@ -22,7 +22,6 @@ export interface CharacterPayload {
   intelligence: number
   wisdom: number
   charisma: number
-  proficiency_bonus: number
   saving_throw_proficiencies: AbilityKey[]
   // Saving throws with expertise (double proficiency). Each one is also in saving_throw_proficiencies.
   saving_throw_expertise: AbilityKey[]
@@ -34,8 +33,15 @@ export interface CharacterPayload {
   profile_picture: File | null
 }
 
+// The scores and proficiencies: what the Skills step and the sheet's Abilities section edit.
+export type AbilitiesForm = Pick<
+  CharacterPayload,
+  | 'strength' | 'dexterity' | 'constitution' | 'intelligence' | 'wisdom' | 'charisma'
+  | 'saving_throw_proficiencies' | 'saving_throw_expertise' | 'skill_proficiencies' | 'skill_expertise'
+>
+
 // What PATCH /characters/{id} accepts. Only the fields sent are changed.
-export interface CharacterUpdate {
+export interface CharacterUpdate extends Partial<AbilitiesForm> {
   race_id?: number
   alignment?: string
   languages?: string[] | null

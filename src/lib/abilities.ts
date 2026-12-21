@@ -88,3 +88,7 @@ export function proficiencyBonusForLevel(level: number): number {
 export const SCORE_MIN = 5
 export const SCORE_MAX = 25
 export const SCORE_DEFAULT = 10
+// On the sheet a score may use the rulebook's full range: magic items and curses go further than
+// creation does (same as UpdateCharacterRequest on the API).
+export const SHEET_SCORE_MIN = 1
+export const SHEET_SCORE_MAX = 30

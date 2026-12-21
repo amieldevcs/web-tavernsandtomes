@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import GlyphButton from '@/components/common/GlyphButton.vue'
+import AbilitiesForm from '@/components/characters/sheet/AbilitiesForm.vue'
 import AbilityBlock from '@/components/characters/sheet/AbilityBlock.vue'
 import SheetHeading from '@/components/characters/sheet/SheetHeading.vue'
 import SheetPanel from '@/components/characters/sheet/SheetPanel.vue'
@@ -7,8 +9,12 @@ import { ABILITIES, abilityModifier, formatModifier } from '@/lib/abilities'
 import { passivePerception, unarmoredArmorClass } from '@/lib/characterSheet'
 import type { CharacterSheet } from '@/types/character'
 
-// Section 2: abilities in one column, combat numbers in the other.
+// Section 2: abilities in one column, combat numbers in the other. Scores, saving throws and skills
+// can be edited. The vitals can't: proficiency follows the level, passive perception the skill, and
+// armor class will come from the equipped items.
 const props = defineProps<{ character: CharacterSheet }>()
+
+const editing = ref(false)
 
 const stats = computed(() => {
     const c = props.character
@@ -29,9 +35,15 @@ const conModifier = computed(() => formatModifier(abilityModifier(props.characte
 
     <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
         <SheetPanel title="Abilities" icon="muscle-up">
-            <div class="divide-y divide-paper-edge">
-                <AbilityBlock v-for="a in ABILITIES" :key="a.key" :character="character" :ability="a" />
-            </div>
+            <AbilitiesForm v-if="editing" :character="character" @done="editing = false" />
+            <template v-else>
+                <div class="flex justify-end">
+                    <GlyphButton label="Edit Abilities" size="sm" intent="secondary" icon="quill-ink" @click="editing = true" />
+                </div>
+                <div class="divide-y divide-paper-edge">
+                    <AbilityBlock v-for="a in ABILITIES" :key="a.key" :character="character" :ability="a" />
+                </div>
+            </template>
         </SheetPanel>
 
         <div class="grid min-w-0 gap-6">
