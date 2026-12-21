@@ -31,10 +31,14 @@ const form = reactive({
     alignment: c.alignment,
     languages: startLanguages,
 })
+const multiclassed = c.classes.length > 1
 const missing = ref<{ race_id?: string; class_id?: string }>({})
 
 const raceOptions = computed<SearchOption[]>(() => races.value.map((r) => ({ value: r.id, label: r.name })))
-const classOptions = computed<SearchOption[]>(() => classes.value.map((k) => ({ value: k.id, label: k.name })))
+const classOptions = computed<SearchOption[]>(() => 
+    classes.value
+        .filter((k) => !c.classes.slice(1).some((extra) => extra.id === k.id)) // already taken as an extra class
+        .map((k) => ({ value: k.id, label: k.name })))
 const chosenClass = computed(() => classes.value.find((k) => k.id === form.class_id))
 const subclassOptions = computed<SearchOption[]>(() =>
     (chosenClass.value?.subclasses ?? []).map((s) => ({ value: s.id, label: s.name })))
@@ -49,12 +53,12 @@ async function submit() {
         race_id: form.race_id === null ? 'Pick a race.' : undefined,
         class_id: form.class_id === null ? 'Pick a class.' : undefined,
     }
-    const { race_id, class_id, languages, ...rest } = form
+    const { race_id, class_id, languages, level, ...rest } = form
     if (race_id === null || class_id === null) return
 
     // Languages are only sent when changed: until then they keep following the race.
     const changed = languages.join() !== startLanguages.join()
-    const body = { ...rest, race_id, class_id, ...(changed ? { languages } : {}) }
+    const body = { ...rest, race_id, class_id, ...(multiclassed ? {} : { level }), ...(changed ? { languages } : {}) }
     if (await save(() => updateCharacter(c.id, body), 'Character record saved')) emit('done')
 }
 
@@ -71,7 +75,9 @@ const labelClass = 'block font-playfair font-bold text-maroon'
 
         <div class="flex flex-wrap items-center justify-between gap-2">
             <span :class="labelClass">Level</span>
-            <LevelStepper v-model="form.level" label="Level" />
+            <LevelStepper v-if="!multiclassed" v-model="form.level" label="Level" />
+            <!-- With several classes a level belongs to one of them, so it's set there. -->
+            <p v-else class="text-sm text-almond">{{ c.level }} in total, set per class in Class &amp; Levels.</p>
             <p v-if="errors.level" class="basis-full text-sm text-maroon" role="alert">{{ errors.level[0] }}</p>
         </div>
 
@@ -84,7 +90,7 @@ const labelClass = 'block font-playfair font-bold text-maroon'
 
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
-                <label for="record-class" :class="labelClass">Class</label>
+                <label for="record-class" :class="labelClass">{{ multiclassed ? 'Starting Class' : 'Class' }}</label>
                 <SearchSelect id="record-class" v-model="form.class_id" :options="classOptions" placeholder="Search classes…"
                     :disabled="!classOptions.length" :invalid="!!(missing.class_id || errors.class_id)" />
                 <p v-if="missing.class_id || errors.class_id" class="text-sm text-maroon" role="alert">{{ missing.class_id ?? errors.class_id?.[0] }}</p>

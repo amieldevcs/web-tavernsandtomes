@@ -25,6 +25,19 @@ export function skillLevel(c: CharacterSheet, key: SkillKey): ProficiencyLevel {
   return c.skill_proficiencies.includes(key) ? 'proficient' : 'none'
 }
 
+// "Paladin / Wizard", or with levels "Paladin 3 / Wizard 2". A single class needs no level: the
+// sheet shows the character's own next to it.
+export function classNames(c: CharacterSheet, levels = false): string {
+  return c.classes.map((k) => (levels && c.classes.length > 1 ? `${k.name} ${k.level}` : k.name)).join(' / ')
+}
+
+// All hit dice, e.g. "3d10 + 2d6". Classes with the same die share a pool: "5d10".
+export function hitDice(c: CharacterSheet): string {
+  const pools = new Map<number, number>()
+  for (const k of c.classes) pools.set(k.hit_die, (pools.get(k.hit_die) ?? 0) + k.level)
+  return [...pools].map(([die, count]) => `${count}d${die}`).join(' + ')
+}
+
 // AC without armor: 10 + DEX. Armor, shields and class rules (a Monk's Unarmored Defense)
 // come with the equipment section.
 export function unarmoredArmorClass(c: CharacterSheet): number {

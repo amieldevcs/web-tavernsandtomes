@@ -47,7 +47,10 @@ export interface CharacterUpdate extends Partial<AbilitiesForm> {
   languages?: string[] | null
   class_id?: number
   subclass_id?: number | null
+  // The TOTAL level; what the multiclasses don't use belongs to the starting class.
   level?: number
+  // Every extra class as one complete list ([] = back to a single class).
+  multiclasses?: { class_id: number; subclass_id: number | null; level: number }[]
 }
 
 // How the API returns a linked rules row: the id plus the name to display.
@@ -93,17 +96,29 @@ export interface RaceTrait {
 export interface ClassFeature {
   name: string
   level: number // the class level it's gained at
+  class_name: string
   source: 'class' | 'subclass'
   description: string
 }
 
+// One class of the character with its own level.
+export interface ClassLevel {
+  id: number
+  name: string
+  subclass: NamedRef | null
+  level: number
+  hit_die: number
+}
+
 // CharacterSheetResource (GET /characters/{id}): the character plus what only the sheet needs.
 export interface CharacterSheet extends Character {
-  // Both null when the rules data has no value for this race / class.
+  // null when the rules data has no value for this race.
   speed: number | null
-  hit_die: number | null
+  // The starting class first (same as character_class), then the multiclasses. Their levels
+  // add up to `level`.
+  classes: ClassLevel[]
   race_traits: RaceTrait[]
-  // Class and subclass features up to the character's level, lowest level first.
+  // Features gained so far, class by class, lowest level first.
   class_features: ClassFeature[]
 }
 

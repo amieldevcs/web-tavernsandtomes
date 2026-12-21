@@ -2,11 +2,12 @@
 import { computed, ref } from 'vue'
 import GlyphButton from '@/components/common/GlyphButton.vue'
 import CharacterPortrait from '@/components/characters/sheet/CharacterPortrait.vue'
+import ClassLevelsPanel from '@/components/characters/sheet/ClassLevelsPanel.vue'
 import PicturesForm from '@/components/characters/sheet/PicturesForm.vue'
 import RecordForm from '@/components/characters/sheet/RecordForm.vue'
 import SheetPanel from '@/components/characters/sheet/SheetPanel.vue'
 import Separator2 from '@/components/elements/Separator2.vue'
-import { spokenLanguages } from '@/lib/characterSheet'
+import { classNames, spokenLanguages } from '@/lib/characterSheet'
 import type { CharacterSheet } from '@/types/character'
 
 // Section 1: who the character is.
@@ -15,8 +16,8 @@ const props = defineProps<{ character: CharacterSheet }>()
 const facts = computed(() => [
     { label: 'Level', value: String(props.character.level) },
     { label: 'Race', value: props.character.race.name },
-    { label: 'Class', value: props.character.character_class.name },
-    { label: 'Subclass', value: props.character.subclass?.name ?? 'None yet' },
+    { label: 'Class', value: classNames(props.character, true) },
+    { label: 'Subclass', value: props.character.classes.map((k) => k.subclass?.name).filter(Boolean).join(' / ') || 'None yet' },
     { label: 'Alignment', value: props.character.alignment },
 ])
 const languages = computed(() => spokenLanguages(props.character))
@@ -42,7 +43,7 @@ const editingPictures = ref(false)
             <header class="text-center">
                 <h2 class="font-kings text-5xl leading-tight break-words text-maroon sm:text-6xl">{{ character.character_name }}</h2>
                 <p class="font-kings text-2xl text-leather">
-                    {{ character.character_class.name }}<template v-if="character.subclass">, {{ character.subclass.name }}</template>
+                    {{ classNames(character, true) }}<template v-if="character.classes.length === 1 && character.subclass">, {{ character.subclass.name }}</template>
                 </p>
                 <Separator2 padding="pt-2 pb-4" />
             </header>
@@ -69,6 +70,9 @@ const editingPictures = ref(false)
                 </template>
             </SheetPanel>
         </div>
+
+        <!-- Levelling and multiclassing start at level 2; the record above takes a new character there. -->
+        <ClassLevelsPanel v-if="character.level > 1" :character="character" class="md:col-span-2" />
 
         <!-- TODO (future): milestones. A "Milestone" button per character will push what happened in
              the story into this biography. Not started: it needs its own design first. -->

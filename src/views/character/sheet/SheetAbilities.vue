@@ -6,7 +6,7 @@ import AbilityBlock from '@/components/characters/sheet/AbilityBlock.vue'
 import SheetHeading from '@/components/characters/sheet/SheetHeading.vue'
 import SheetPanel from '@/components/characters/sheet/SheetPanel.vue'
 import { ABILITIES, abilityModifier, formatModifier } from '@/lib/abilities'
-import { passivePerception, unarmoredArmorClass } from '@/lib/characterSheet'
+import { classNames, hitDice, passivePerception, unarmoredArmorClass } from '@/lib/characterSheet'
 import type { CharacterSheet } from '@/types/character'
 
 // Section 2: abilities in one column, combat numbers in the other. Scores, saving throws and skills
@@ -21,7 +21,7 @@ const stats = computed(() => {
     return [
         { label: 'Armor Class', value: String(unarmoredArmorClass(c)), note: 'Unarmored' },
         { label: 'Speed', value: c.speed === null ? '—' : String(c.speed), note: 'Feet' },
-        { label: 'Hit Die', value: c.hit_die === null ? '—' : `d${c.hit_die}`, note: c.character_class.name },
+        { label: 'Hit Die', value: [...new Set(c.classes.map((k) => `d${k.hit_die}`))].join('/'), note: classNames(c) },
         { label: 'Proficiency', value: formatModifier(c.proficiency_bonus), note: 'Bonus' },
         { label: 'Perception', value: String(passivePerception(c)), note: 'Passive' },
     ]
@@ -56,7 +56,7 @@ const conModifier = computed(() => formatModifier(abilityModifier(props.characte
                         :class="i < 3 ? 'col-span-2' : 'col-span-3'"
                     >
                         <dt class="font-playfair text-xs font-bold text-maroon sm:text-sm">{{ s.label }}</dt>
-                        <dd class="font-tavern text-3xl leading-tight text-ink">{{ s.value }}</dd>
+                        <dd class="font-tavern leading-tight text-ink" :class="s.value.length > 4 ? 'text-xl leading-9' : 'text-3xl'">{{ s.value }}</dd>
                         <dd class="text-xs text-almond">{{ s.note }}</dd>
                     </div>
                 </dl>
@@ -68,11 +68,10 @@ const conModifier = computed(() => formatModifier(abilityModifier(props.characte
             </SheetPanel>
 
             <SheetPanel title="Hit Dice" icon="perspective-dice-random">
-                <div v-if="character.hit_die !== null" class="text-center">
-                    <p class="font-tavern text-3xl leading-tight text-ink">{{ character.level }}d{{ character.hit_die }}</p>
-                    <p class="text-sm text-almond">Each die spent on a short rest heals 1d{{ character.hit_die }} {{ conModifier }}.</p>
+                <div class="text-center">
+                    <p class="font-tavern text-3xl leading-tight text-ink">{{ hitDice(character) }}</p>
+                    <p class="text-sm text-almond">Each die spent on a short rest heals its roll {{ conModifier }}.</p>
                 </div>
-                <p v-else class="text-center text-sm text-almond">No hit die recorded for this class.</p>
             </SheetPanel>
         </div>
     </div>
