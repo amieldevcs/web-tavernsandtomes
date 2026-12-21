@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import GlyphButton from '@/components/common/GlyphButton.vue'
 import CharacterPortrait from '@/components/characters/sheet/CharacterPortrait.vue'
+import PicturesForm from '@/components/characters/sheet/PicturesForm.vue'
 import RecordForm from '@/components/characters/sheet/RecordForm.vue'
 import SheetPanel from '@/components/characters/sheet/SheetPanel.vue'
 import Separator2 from '@/components/elements/Separator2.vue'
@@ -21,11 +22,21 @@ const facts = computed(() => [
 const languages = computed(() => spokenLanguages(props.character))
 
 const editingRecord = ref(false)
+const editingPictures = ref(false)
 </script>
 
 <template>
     <div class="grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <CharacterPortrait :src="character.character_image_url" :name="character.character_name" />
+        <SheetPanel v-if="editingPictures" title="Pictures" icon="helmet" class="md:col-span-2">
+            <PicturesForm :character="character" @done="editingPictures = false" />
+        </SheetPanel>
+
+        <div>
+            <CharacterPortrait :src="character.character_image_url" :name="character.character_name" />
+            <div v-if="!editingPictures" class="mt-6 text-center">
+                <GlyphButton label="Change Pictures" size="sm" intent="secondary" icon="quill-ink" @click="editingPictures = true" />
+            </div>
+        </div>
 
         <div class="min-w-0">
             <header class="text-center">
