@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { passivePerception, racialLanguages, saveLevel, skillLevel, unarmoredArmorClass } from '@/lib/characterSheet'
+import { PARTY_SHEET_SECTIONS, SHEET_SECTIONS, passivePerception, racialLanguages, saveLevel, skillLevel, unarmoredArmorClass } from '@/lib/characterSheet'
 import { sortNotes } from '@/lib/notes'
 import type { CharacterNote, CharacterSheet } from '@/types/character'
 
@@ -24,6 +24,12 @@ describe('character sheet numbers', () => {
   it('works out armor class and passive perception', () => {
     expect(unarmoredArmorClass(character)).toBe(13) // 10 + DEX 3
     expect(passivePerception(character)).toBe(14) // 10 + WIS 2 + proficiency 2
+  })
+})
+
+describe('party sheet sections', () => {
+  it('is every section except the private diary', () => {
+    expect(PARTY_SHEET_SECTIONS.map((s) => s.label)).toEqual(SHEET_SECTIONS.map((s) => s.label).filter((l) => l !== 'Diary'))
   })
 })
 

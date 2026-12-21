@@ -15,7 +15,7 @@ import IconShield  from '~icons/material-symbols/Shield'
 import campaignImage from "@/assets/icons/lamp-gold.png";
 import CharacterSnapshot from '@/components/characters/CharacterSnapshot.vue';
 import ActionsPanel from '@/components/campaign/ActionsPanel.vue';
-import PartyMembers from '@/components/campaign/PartyMembers.vue';
+import PartyPanel from '@/components/campaign/PartyPanel.vue';
 import StartCampaignPanel from '@/components/campaign/StartCampaignPanel.vue';
 import CreateCharacterPanel from '@/components/characters/CreateCharacterPanel.vue';
 import IconSwords from '~icons/material-symbols/Swords'
@@ -75,12 +75,7 @@ const titleSettings = computed<PanelTitleSettings>(() => ({
     </div>
 
     <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-4">
-        <Panel v-if="campaign.hasCampaign" class="min-w-0 xl:col-span-3">
-            <h3 class="font-tavern text-xl font-bold text-almond mb-2">
-                Party <span class="text-sm text-stone">({{ campaign.memberCount }})</span>
-            </h3>
-            <PartyMembers variant="rows" />
-        </Panel>
+        <PartyPanel v-if="campaign.hasCampaign" class="min-w-0 xl:col-span-3" />
         <ActionsPanel class="xl:sticky xl:top-24" />
     </div>
 

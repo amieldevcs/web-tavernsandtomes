@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import SheetHeading from '@/components/characters/sheet/SheetHeading.vue'
-import { SHEET_SECTIONS } from '@/lib/characterSheet'
+import { PARTY_SHEET_SECTIONS, SHEET_SECTIONS } from '@/lib/characterSheet'
 import type { CharacterSheet } from '@/types/character'
 
 // Stand-in for the sections that aren't designed yet (equipment, tool proficiencies).
@@ -10,7 +10,7 @@ import type { CharacterSheet } from '@/types/character'
 defineProps<{ character: CharacterSheet }>()
 
 const route = useRoute()
-const title = computed(() => SHEET_SECTIONS.find((s) => s.route === route.name)?.label ?? '')
+const title = computed(() => [...SHEET_SECTIONS, ...PARTY_SHEET_SECTIONS].find((s) => s.route === route.name)?.label ?? '')
 </script>
 
 <template>

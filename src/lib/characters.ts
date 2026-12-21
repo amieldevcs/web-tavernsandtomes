@@ -40,3 +40,18 @@ export function findPartyMember(party: PartyMember[], name: string | null | unde
   if (!key) return null
   return party.find((p) => p.name.toLowerCase() === key) ?? null
 }
+
+export function roleLabel(role: string): string {
+  return role === 'dm' ? 'Dungeon Master' : role === 'co_dm' ? 'Co-DM' : 'Player'
+}
+
+// The DM runs the table and doesn't need a character, so only players are told they lack one.
+export function needsCharacter(member: CampaignMember): boolean {
+  return member.role !== 'dm' && !member.has_character
+}
+
+// The party cards: heroes first, then who still has to make one. Keeps the API's order (by
+// name) inside each group.
+export function heroesFirst(members: CampaignMember[]): CampaignMember[] {
+  return [...members].sort((a, b) => Number(!a.character) - Number(!b.character))
+}

@@ -14,6 +14,12 @@ export const SHEET_SECTIONS = [
   { route: 'character-diary', label: 'Diary', icon: 'quill-ink' },
 ] as const
 
+// The same sheet opened from the party list (/party/:characterId). No Diary: that is private to
+// the character's player, and the API refuses it to everyone else.
+export const PARTY_SHEET_SECTIONS = SHEET_SECTIONS
+  .filter((s) => s.route !== 'character-diary')
+  .map((s) => ({ ...s, route: `party-${s.route}` }))
+
 // The API stores plain lists; expert = in the expertise list, proficient = only in the other.
 export function saveLevel(c: CharacterSheet, key: AbilityKey): ProficiencyLevel {
   if (c.saving_throw_expertise.includes(key)) return 'expert'

@@ -4,6 +4,7 @@ import type {
   CampaignMember,
   CampaignInvitation,
   CampaignPayload,
+  GuildPayload,
   SendInvitationsResult,
   StartCampaignPayload,
   UpdateCampaignPayload,
@@ -61,4 +62,14 @@ export async function fetchInvitations(campaignId: string): Promise<CampaignInvi
 // Cancel a pending invitation (the link in the email stops working)
 export async function cancelInvitation(campaignId: string, invitationId: string): Promise<void> {
   await api.delete(`/campaigns/${campaignId}/invitations/${invitationId}`)
+}
+
+// Guild name + emblem. Sent as form-data because of the file (the browser sets the header).
+export async function updateGuild(campaignId: string, payload: GuildPayload): Promise<Campaign> {
+  const body = new FormData()
+  body.append('guild_name', payload.guild_name)
+  if (payload.guild_emblem) body.append('guild_emblem', payload.guild_emblem)
+  if (payload.remove_emblem) body.append('remove_emblem', '1')
+  const { data } = await api.post<{ data: Campaign }>(`/campaigns/${campaignId}/guild`, body)
+  return data.data
 }
