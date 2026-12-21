@@ -6,7 +6,7 @@ import NoteRibbon from './NoteRibbon.vue'
 import { createNote, updateNote } from '@/api/characters'
 import { parseApiError, type FieldErrors } from '@/lib/error'
 import { formatDate } from '@/lib/format'
-import { NOTE_COLORS, noteColor, today } from '@/lib/notes'
+import { NOTE_COLORS, ribbon, today } from '@/lib/notes'
 import type { CharacterNote, NoteColor } from '@/types/character'
 
 // Writes a new entry, or edits `note` when given. A new entry is dated today; editing keeps
@@ -56,7 +56,7 @@ async function save() {
 <template>
     <DiaryPage>
         <template v-if="form.color" #ribbon>
-            <NoteRibbon :hex="noteColor(form.color)!.hex">{{ noteColor(form.color)!.label }}</NoteRibbon>
+            <NoteRibbon v-bind="ribbon(form.color)" />
         </template>
 
         <form novalidate :aria-label="note ? 'Edit diary entry' : 'New diary entry'" @submit.prevent="save">
@@ -86,7 +86,7 @@ async function save() {
                     </label>
                     <label v-for="c in NOTE_COLORS" :key="c.key" class="choice">
                         <input v-model="form.color" type="radio" name="note-color" :value="c.key" class="sr-only" />
-                        <NoteRibbon :hex="c.hex">{{ c.label }}</NoteRibbon>
+                        <NoteRibbon :hex="c.hex" :label="c.label" />
                     </label>
                 </div>
             </fieldset>
@@ -94,7 +94,7 @@ async function save() {
             <p v-if="message" class="mt-4 text-sm text-maroon" role="alert">{{ message }}</p>
 
             <div class="mt-5 flex flex-wrap items-center gap-4">
-                <GlyphButton type="submit" size="sm" :label="saving ? 'Saving…' : 'Save Entry'" intent="success" icon="quill-ink" :disabled="saving" />
+                <GlyphButton type="submit" class="save-entry" :label="saving ? 'Saving…' : 'Save Entry'" intent="success" icon="quill-ink" :disabled="saving" />
                 <button type="button" class="text-sm text-almond underline hover:text-leather" @click="emit('cancel')">Cancel</button>
             </div>
         </form>
@@ -102,6 +102,13 @@ async function save() {
 </template>
 
 <style scoped>
+/* The main action of the page: larger than a normal GlyphButton (two classes to win over it). */
+.save-entry.glyph-button {
+    min-height: 56px;
+    padding-inline: 24px 28px;
+    font-size: 17px;
+}
+
 /* No box: the writing sits straight on the ruled lines. */
 .field {
     width: 100%;

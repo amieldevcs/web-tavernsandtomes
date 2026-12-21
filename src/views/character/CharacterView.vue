@@ -4,6 +4,7 @@ import { RouterView, useRouter } from 'vue-router'
 import GlyphButton from '@/components/common/GlyphButton.vue'
 import SheetSidebar from '@/components/characters/sheet/SheetSidebar.vue'
 import { fetchCharacterSheet } from '@/api/characters'
+import { provideSheetEditor } from '@/composables/useSheetEditor'
 import { parseApiError } from '@/lib/error'
 import { useCampaignStore } from '@/stores/campaign'
 import type { CharacterSheet } from '@/types/character'
@@ -32,6 +33,15 @@ async function load() {
         if (current === request) error.value = parseApiError(e).message
     }
 }
+
+// Anything edited on the sheet arrives here as the API's new version of it. The id check drops an
+// answer that comes in after the campaign (and so the character) was switched.
+provideSheetEditor((sheet) => {
+    if (sheet.id !== character.value?.id) return
+    character.value = sheet
+    // The party list and the session page show class and picture too: re-read them.
+    campaign.loadMembers(true)
+})
 
 // Also runs when the campaign is switched while the sheet is open: show that campaign's
 // character, or go create one. (Not on logout, when there is no campaign at all.)

@@ -9,10 +9,11 @@ import type { CharacterForm, StepErrors } from './types'
 // Profile step: two optional pictures, picked with the button, by clicking the box, or by
 // dragging a file onto the box. Nothing is uploaded here: the chosen File objects stay in
 // the form and go up with "Create Character", in the same request as everything else.
-const form = defineModel<CharacterForm>({ required: true })
-defineProps<{ errors: StepErrors }>()
-
+// The character sheet reuses this to replace pictures: `current` holds the saved ones (URLs),
+// shown until a new file is picked.
 type ImageField = 'character_image' | 'profile_picture'
+const form = defineModel<Pick<CharacterForm, ImageField>>({ required: true })
+defineProps<{ errors: StepErrors; current?: Record<ImageField, string | null> }>()
 
 // Same limits as the API (StoreCharacterRequest), checked here too so a wrong file is
 // refused the moment it's picked instead of after pressing Create.
@@ -154,8 +155,8 @@ function remove(key: ImageField) {
             @drop.prevent="onDrop(f.key, $event)"
         >
             <img
-                v-if="previews[f.key]"
-                :src="previews[f.key]"
+                v-if="previews[f.key] ?? current?.[f.key]"
+                :src="previews[f.key] ?? current?.[f.key] ?? undefined"
                 :alt="`${f.title} preview`"
                 class="pointer-events-none size-full object-cover"
             />
@@ -166,7 +167,7 @@ function remove(key: ImageField) {
 
             <!-- While dragging over a box that already has a picture: say it will be replaced. -->
             <span
-                v-if="dragOver === f.key && previews[f.key]"
+                v-if="dragOver === f.key && (previews[f.key] ?? current?.[f.key])"
                 class="pointer-events-none absolute inset-0 grid place-items-center bg-ink/60 px-3 font-tavern text-sm font-bold text-cream"
             >
                 Drop to replace
@@ -189,7 +190,7 @@ function remove(key: ImageField) {
             <GlyphButton
                 type="button"
                 size="sm"
-                :label="form[f.key] ? 'Change' : 'Choose Image'"
+                :label="form[f.key] || current?.[f.key] ? 'Change' : 'Choose Image'"
                 intent="secondary" tone="cyan"
                 iconType="material"
                 :icon="IconImage"
@@ -199,7 +200,7 @@ function remove(key: ImageField) {
                 v-if="form[f.key]"
                 type="button"
                 size="sm"
-                label="Remove"
+                :label="current?.[f.key] ? 'Undo' : 'Remove'"
                 intent="danger"
                 iconType="material"
                 :icon="IconClose"

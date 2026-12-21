@@ -4,14 +4,22 @@ import {
     ABILITIES, ABILITY_COLORS, SKILLS, SCORE_MAX, SCORE_MIN, abilityModifier, checkBonus, formatModifier, type ProficiencyLevel,
     type AbilityColumn,
 } from '@/lib/abilities'
-import type { AbilityKey, SkillKey } from '@/types/character'
-import type { CharacterForm, StepErrors } from './types'
+import type { AbilitiesForm, AbilityKey, SkillKey } from '@/types/character'
+import type { StepErrors } from './types'
 
 // Skills/Abilities step: one block per ability, like a paper sheet: the score card on the left
 // (gold frame, big modifier, editable score), and on the right that ability's saving
 // throw followed by the skills that use it, each with a None / Proficient / Expert choice.
-const form = defineModel<CharacterForm>({ required: true })
-const props = defineProps<{ errors: StepErrors }>()
+// The character sheet reuses it for editing, in one column and with a wider score range.
+const form = defineModel<AbilitiesForm>({ required: true })
+const props = withDefaults(defineProps<{
+    errors: StepErrors
+    // Worked out from the level by the parent; shown here, never edited.
+    proficiencyBonus: number
+    scoreMin?: number
+    scoreMax?: number
+    singleColumn?: boolean
+}>(), { scoreMin: SCORE_MIN, scoreMax: SCORE_MAX })
 
 // The skills of each ability, in the alphabetical order of SKILLS (CON has none).
 const groups = computed(() =>
@@ -32,7 +40,6 @@ const scoreOf = computed(() => {
     return out
 })
 
-const bonus = computed(() => (Number.isFinite(form.value.proficiency_bonus) ? form.value.proficiency_bonus : 0))
 
 // ---- Proficiency levels ----------------------------------------------------------------
 // The API stores plain lists (saving_throw_proficiencies, skill_proficiencies,
@@ -80,7 +87,7 @@ function listError(field: string): string | undefined {
 // ---- Typing a score -----------------------------------------------------------------------
 // Focusing a score empties the box so you can type straight away (no deleting the 10 first).
 // Typing updates the form as you go, so the modifier follows. Leaving the box empty puts
-// back the number it had before (10 unless you'd changed it); a number outside 5-25 is
+// back the number it had before (10 unless you'd changed it); a number outside the limits is
 // pulled to the nearest limit.
 const editing = ref<AbilityColumn | null>(null) // the score being typed in
 const draft = ref('') // what's in that box right now
@@ -106,7 +113,7 @@ function onScoreBlur(column: AbilityColumn) {
     if (draft.value === '' || !Number.isInteger(Number(draft.value))) {
         form.value[column] = before
     } else {
-        form.value[column] = Math.min(SCORE_MAX, Math.max(SCORE_MIN, Number(draft.value)))
+        form.value[column] = Math.min(props.scoreMax, Math.max(props.scoreMin, Number(draft.value)))
     }
     editing.value = null
 }
@@ -150,25 +157,28 @@ function onFirstSaveShiftTab(e: KeyboardEvent) {
     <div class="flex flex-wrap items-end gap-3">
         <div>
             <span id="proficiency_bonus_label" class="block font-tavern text-lg font-bold text-almond">Proficiency Bonus</span>
-            <p class="text-xs text-almond">Set by level (+2 at levels 1–4). Proficient adds it once, Expert twice.</p>
+            <p class="text-xs text-almond">Set by level (+2 at level 1, up to +6 at 17). Proficient adds it once, Expert twice.</p>
         </div>
         <output
             id="proficiency_bonus"
             aria-labelledby="proficiency_bonus_label"
             class="min-w-16 rounded-md border border-paper-edge bg-parchment px-3 py-1 text-center text-xl font-bold text-ink"
-        >{{ formatModifier(bonus) }}</output>
+        >{{ formatModifier(proficiencyBonus) }}</output>
     </div>
 
     <!-- One block per ability -->
-    <div class="grid grid-cols-1 gap-x-8 gap-y-4 lg:grid-cols-2">
+    <div class="grid grid-cols-1 gap-x-8 gap-y-4" :class="{ 'lg:grid-cols-2': !singleColumn }">
         <section
             v-for="(a, index) in groups"
             :key="a.key"
-            class="flex items-start gap-4"
+            class="@container"
             :aria-labelledby="`ability-${a.key}`"
         >
+            <!-- @container: side by side only when the BLOCK is wide enough. The screen's width says
+                 little here: on the character sheet this form sits in a narrow column. -->
+            <div class="flex flex-col gap-2 @min-[350px]:flex-row @min-[350px]:items-start @min-[350px]:gap-4">
             <!-- Score card: the gold frame is drawn on top of it by .ability-frame::after -->
-            <div class="w-28 shrink-0">
+            <div class="mx-auto w-28 shrink-0 @min-[350px]:mx-0">
             <div class="ability-frame flex aspect-square flex-col items-center justify-center p-3">
                 <span :id="`ability-${a.key}`" class="font-tavern text-sm font-bold uppercase tracking-wider" :style="{ color: a.color }" :title="a.label">
                     {{ a.key }}
@@ -179,7 +189,7 @@ function onFirstSaveShiftTab(e: KeyboardEvent) {
                     :id="`score-${a.key}`"
                     :value="shownScore(a.column)"
                     :placeholder="String(form[a.column])"
-                    type="number" :min="SCORE_MIN" :max="SCORE_MAX" step="1" inputmode="numeric"
+                    type="number" :min="scoreMin" :max="scoreMax" step="1" inputmode="numeric"
                     class="w-16 border-0 border-b bg-transparent p-0 text-center font-tavern text-3xl leading-tight text-ink focus:border-gold focus:outline-none focus:ring-0"
                     :class="errors[a.column] ? 'border-red' : 'border-stone/50'"
                     @keydown.tab="onScoreTab(index, $event)"
@@ -196,12 +206,12 @@ function onFirstSaveShiftTab(e: KeyboardEvent) {
             </div>
 
             <!-- Saving throw + skills of this ability (no frame: only the score card has one) -->
-            <ul class="min-w-0 flex-1 divide-y divide-paper-edge/30 text-sm">
+            <ul class="w-full min-w-0 flex-1 divide-y divide-paper-edge/30 text-sm">
                 <li>
                     <div class="flex items-center gap-2 py-1">
                         <label :for="`save-${a.key}`" class="flex-1 font-tavern font-bold" :style="{ color: a.color }">Saving Throw</label>
                         <span class="w-8 text-right font-bold text-ink">
-                            {{ formatModifier(checkBonus(scoreOf[a.key], saveLevel(a.key), bonus)) }}
+                            {{ formatModifier(checkBonus(scoreOf[a.key], saveLevel(a.key), proficiencyBonus)) }}
                         </span>
                         <select
                             :id="`save-${a.key}`"
@@ -221,7 +231,7 @@ function onFirstSaveShiftTab(e: KeyboardEvent) {
                     <div class="flex items-center gap-2 py-1">
                         <label :for="`skill-${s.key}`" class="flex-1" :style="{ color: a.color }">{{ s.label }}</label>
                         <span class="w-8 text-right font-bold text-ink">
-                            {{ formatModifier(checkBonus(scoreOf[a.key], skillLevel(s.key), bonus)) }}
+                            {{ formatModifier(checkBonus(scoreOf[a.key], skillLevel(s.key), proficiencyBonus)) }}
                         </span>
                         <select
                             :id="`skill-${s.key}`"
@@ -237,6 +247,7 @@ function onFirstSaveShiftTab(e: KeyboardEvent) {
                     </div>
                 </li>
             </ul>
+            </div>
         </section>
     </div>
 

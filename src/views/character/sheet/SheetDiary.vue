@@ -8,7 +8,7 @@ import SheetHeading from '@/components/characters/sheet/SheetHeading.vue'
 import { deleteNote, fetchNotes } from '@/api/characters'
 import { parseApiError } from '@/lib/error'
 import { formatDate } from '@/lib/format'
-import { NOTE_COLORS, noteColor, sortNotes } from '@/lib/notes'
+import { NOTE_COLORS, ribbon, sortNotes } from '@/lib/notes'
 import { useToastStore } from '@/stores/toast'
 import type { CharacterNote, CharacterSheet, NoteColor } from '@/types/character'
 
@@ -89,7 +89,7 @@ async function remove(note: CharacterNote) {
                         v-for="f in filters" :key="f.key" type="button" class="filter" :class="{ 'is-on': filter === f.key }"
                         :aria-pressed="filter === f.key" @click="filter = filter === f.key ? null : f.key"
                     >
-                        <NoteRibbon :hex="f.hex">{{ f.label }} ({{ f.count }})</NoteRibbon>
+                        <NoteRibbon :hex="f.hex" :label="`${f.label} (${f.count})`" />
                     </button>
                 </template>
             </div>
@@ -107,7 +107,7 @@ async function remove(note: CharacterNote) {
                 <NoteForm v-if="editing === n.id" :character-id="character.id" :note="n" @saved="onSaved" @cancel="editing = null" />
                 <DiaryPage v-else>
                     <template v-if="n.color" #ribbon>
-                        <NoteRibbon :hex="noteColor(n.color)!.hex">{{ noteColor(n.color)!.label }}</NoteRibbon>
+                        <NoteRibbon v-bind="ribbon(n.color)" />
                     </template>
                     <article>
                         <p class="h-[28px] font-cursive text-3xl leading-[28px] text-maroon">

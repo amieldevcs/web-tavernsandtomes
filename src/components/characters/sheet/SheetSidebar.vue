@@ -2,7 +2,7 @@
 import { useRoute } from 'vue-router'
 import GlyphButton from '@/components/common/GlyphButton.vue'
 import RpgIcon from '@/components/common/RpgIcon.vue'
-import { SHEET_SECTIONS } from '@/lib/characterSheet'
+import { SHEET_SECTIONS, classNames } from '@/lib/characterSheet'
 import type { CharacterSheet } from '@/types/character'
 
 // The sheet's side panel: who this is, and one button per section. Each button is a link to a
@@ -28,7 +28,7 @@ const route = useRoute()
             </span>
             <div class="min-w-0">
                 <p class="font-kings text-3xl leading-tight break-words text-shine">{{ character.character_name }}</p>
-                <p class="text-sm">Level {{ character.level }} {{ character.character_class.name }}</p>
+                <p class="text-sm">Level {{ character.level }} {{ classNames(character) }}</p>
             </div>
         </div>
 
