@@ -16,7 +16,7 @@ const ui = useUiStore()
   <!-- Login/register pages: just the page, no sidebar or header. -->
   <RouterView v-if="route.meta.layout === 'auth'" />
 
-  <div v-else class="min-h-screen pt-16">
+  <div v-else class="min-h-screen pt-20">
     <DashboardSidebar />
     <MainHeader />
     <!-- The left margin follows the sidebar's width (collapsed or not), animated with it. -->

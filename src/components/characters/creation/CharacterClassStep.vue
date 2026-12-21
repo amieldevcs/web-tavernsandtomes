@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, watch } from 'vue'
 import SearchSelect, { type SearchOption } from '@/components/common/SearchSelect.vue'
-import RpgIcon from '@/components/common/RpgIcon.vue'
 import IconCheck from '~icons/material-symbols/Check'
 import { useRulesStore } from '@/stores/rules'
 import type { CasterType, Ruleset } from '@/types/rules'
@@ -41,6 +40,32 @@ watch(() => form.value.class_id, () => {
 // Clicking the chosen card again keeps it chosen (a class is required, so no "unpick").
 function pick(id: number) {
     form.value.class_id = id
+}
+
+// ---- Class banners ---------------------------------------------------------------------
+// Every src/assets/classes/banner-{class slug}-3x2.* file, found by Vite (any of these image
+// types). Dropping a new file in the folder is enough: no import or list to update.
+const bannerFiles = import.meta.glob<string>('/src/assets/classes/banner-*-3x2.{webp,jpeg,jpg,png,avif}', {
+    eager: true,
+    import: 'default',
+    query: '?url',
+})
+
+// "/src/assets/classes/banner-bard-3x2.webp" -> { "banner-bard-3x2": url }, so the file type
+// doesn't matter when looking one up.
+const bannerUrls = Object.fromEntries(
+    Object.entries(bannerFiles).map(([path, url]) => [path.replace(/^.*\/|\.\w+$/g, ''), url]),
+)
+
+// A class without a file still gets an <img>, pointing at the file it's waiting for. The
+// browser shows it as a broken image with the alt text (the file name), so it's easy to see
+// which banners still have to be made.
+function banner(slug: string): { src: string; alt: string } {
+    const name = `banner-${slug}-3x2`
+    const url = bannerUrls[name]
+    return url
+        ? { src: url, alt: '' } // decorative: the class name is written over it
+        : { src: `/src/assets/classes/${name}.webp`, alt: `Missing: ${name}` }
 }
 
 // Plain-language labels for the rules' spellcasting keys.
@@ -91,7 +116,7 @@ const labelClass = 'block font-tavern font-bold text-stone text-sm mb-1'
         <div class="lg:col-span-3">
             <p v-if="errors.class_id" class="mb-2 text-sm text-red" role="alert">{{ errors.class_id[0] }}</p>
             <div
-                class="grid max-h-[70vh] grid-cols-2 gap-3 overflow-y-auto p-1 sm:grid-cols-3"
+                class="grid max-h-[70vh] grid-cols-2 gap-3 overflow-y-auto p-1"
                 role="group"
                 aria-label="Classes"
             >
@@ -99,24 +124,25 @@ const labelClass = 'block font-tavern font-bold text-stone text-sm mb-1'
                     v-for="c in classes"
                     :key="c.id"
                     type="button"
-                    class="group relative flex flex-col overflow-hidden rounded-lg border-2 bg-cream/60 text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                    class="group relative block aspect-[3/2] overflow-hidden rounded-sm border-2 bg-leather text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
                     :class="c.id === form.class_id
                         ? 'border-gold shadow-[0_0_14px_#ca901188]'
                         : 'border-paper-edge/60 hover:-translate-y-0.5 hover:border-gold/70'"
                     :aria-pressed="c.id === form.class_id"
                     @click="pick(c.id)"
                 >
-                    <!-- Placeholder art until class images exist -->
-                    <span
-                        class="grid aspect-[4/3] place-items-center bg-leather/90 text-4xl text-gold/70 transition-colors group-hover:text-gold"
-                        aria-hidden="true"
-                    >
-                        <RpgIcon name="crossed-swords" />
-                    </span>
+                    <!-- Fills the whole card, which is 3:2 like the files. The light text is only
+                         seen when the banner is missing (the browser shows the alt text). -->
+                    <img
+                        v-bind="banner(c.slug)"
+                        class="absolute inset-0 size-full object-cover text-sm text-cream transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
+                    />
 
-                    <span class="flex items-baseline justify-between gap-2 px-3 py-2">
-                        <span class="truncate font-tavern text-base font-bold text-leather">{{ c.name }}</span>
-                        <span class="shrink-0 text-xs font-bold text-stone">d{{ c.hit_die }}</span>
+                    <!-- Name over the bottom of the image. The dark fade keeps the white text
+                         readable on bright banners. -->
+                    <span class="absolute inset-x-0 bottom-0 flex items-baseline justify-between gap-2 bg-linear-to-t from-black/85 via-black/50 to-transparent px-3 pt-10 pb-2 text-white">
+                        <span class="truncate font-tavern text-xl font-bold">{{ c.name }}</span>
+                        <span class="shrink-0 text-sm font-bold">d{{ c.hit_die }}</span>
                     </span>
 
                     <!-- Check badge on the chosen class -->

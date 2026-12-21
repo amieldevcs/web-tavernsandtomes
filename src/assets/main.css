@@ -43,17 +43,17 @@
 
   /* Accents */
   --color-pearl: var(--color-cream); /* acid */
-  --color-cyan: #1799D2; /* cold */
-  --color-red: #F14534; /* fire */
-  --color-blue: #51D8FE; /* force */
-  --color-orange: #FF9C61;  /* lightning */
+  --color-cyan: #1799D2; /* cold - artificer*/
+  --color-red: #F14534; /* fire - fighter */
+  --color-blue: #51D8FE; /* force - cleric */
+  --color-orange: #FF9C61;  /* lightning - barbarian */
   --color-black: var(--color-charcoal); /* necrotic */
-  --color-purple: #E2A8FF; /* poison */
-  --color-green: #55F4C7;  /* psychic */
-  --color-lime: #C8DF31; /* psychic */
-  --color-shine: #FFEAA6; /* gradient */
-  --color-pink: #FE00A6; /* thunder */
-  --color-crimson: #2D011F;
+  --color-purple: #E2A8FF; /* poison - purple */
+  --color-green: #55F4C7;  /* psychic - druid*/
+  --color-lime: #C8DF31; /* psychic - ranger */
+  --color-shine: #FFEAA6; /* gradient - paladin */
+  --color-pink: #FE00A6; /* thunder - bard */
+  --color-crimson: #2D011F; /* warlock */
   
   /* bootstrap color names*/
   --color-light: var(--color-cream);
