@@ -1,5 +1,11 @@
 import api from '@/api/client'
-import type { Character, CharacterPayload } from '@/types/character'
+import type {
+  Character,
+  CharacterNote,
+  CharacterNotePayload,
+  CharacterPayload,
+  CharacterSheet,
+} from '@/types/character'
 
 // Creates the logged-in user's character in a campaign (one per campaign; a second
 // attempt answers 422 on character_name).
@@ -30,4 +36,35 @@ function toFormData(payload: CharacterPayload): FormData {
     else body.append(key, String(value))
   }
   return body
+}
+
+// The whole character sheet. Any member of the character's campaign may read it.
+export async function fetchCharacterSheet(characterId: number): Promise<CharacterSheet> {
+  const { data } = await api.get<{ data: CharacterSheet }>(`/characters/${characterId}`)
+  return data.data
+}
+
+// ---- Diary (only the character's own player gets these; everyone else a 403) -------------
+
+export async function fetchNotes(characterId: number): Promise<CharacterNote[]> {
+  const { data } = await api.get<{ data: CharacterNote[] }>(`/characters/${characterId}/notes`)
+  return data.data
+}
+
+export async function createNote(characterId: number, payload: CharacterNotePayload): Promise<CharacterNote> {
+  const { data } = await api.post<{ data: CharacterNote }>(`/characters/${characterId}/notes`, payload)
+  return data.data
+}
+
+export async function updateNote(
+  characterId: number,
+  noteId: string,
+  payload: Partial<CharacterNotePayload>,
+): Promise<CharacterNote> {
+  const { data } = await api.patch<{ data: CharacterNote }>(`/characters/${characterId}/notes/${noteId}`, payload)
+  return data.data
+}
+
+export async function deleteNote(characterId: number, noteId: string): Promise<void> {
+  await api.delete(`/characters/${characterId}/notes/${noteId}`)
 }

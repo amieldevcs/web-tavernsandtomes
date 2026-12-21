@@ -11,6 +11,9 @@
 
 
 @theme {
+  /* Wine-red of the character sheet's panel titles and ribbons */
+  --color-maroon: #6B1F24;
+
   /* Black and whites */
   --color-gray: #E2D6C6;
   --color-cream: #f5ecd9;

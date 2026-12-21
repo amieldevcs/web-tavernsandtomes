@@ -1,8 +1,90 @@
 <script setup lang="ts">
-// The current user's character in the current campaign. Placeholder: the character sheet
-// UI comes later. The router only lets you in here when you have a character.
+import { ref, watch } from 'vue'
+import { RouterView, useRouter } from 'vue-router'
+import GlyphButton from '@/components/common/GlyphButton.vue'
+import SheetSidebar from '@/components/characters/sheet/SheetSidebar.vue'
+import { fetchCharacterSheet } from '@/api/characters'
+import { parseApiError } from '@/lib/error'
+import { useCampaignStore } from '@/stores/campaign'
+import type { CharacterSheet } from '@/types/character'
+
+// The current user's character sheet: 3/4 sheet, 1/4 side panel. This page loads the character
+// once and hands it to the open section (a child route, see the router), so switching section
+// is instant. The router only lets you in here when you have a character.
+const campaign = useCampaignStore()
+const router = useRouter()
+
+const character = ref<CharacterSheet | null>(null)
+const error = ref('')
+// Numbers each request, so a slow answer for the previous campaign can't replace a newer one.
+let request = 0
+
+async function load() {
+    const id = campaign.current?.my_character_id
+    const current = ++request
+    character.value = null
+    error.value = ''
+    if (id == null) return
+    try {
+        const sheet = await fetchCharacterSheet(id)
+        if (current === request) character.value = sheet
+    } catch (e) {
+        if (current === request) error.value = parseApiError(e).message
+    }
+}
+
+// Also runs when the campaign is switched while the sheet is open: show that campaign's
+// character, or go create one. (Not on logout, when there is no campaign at all.)
+watch(
+    () => campaign.current?.my_character_id,
+    (id) => {
+        if (id == null && campaign.hasCampaign) router.replace({ name: 'character-new' })
+        else load()
+    },
+    { immediate: true },
+)
 </script>
 
 <template>
-  <div />
+    <div v-if="character" class="grid grid-cols-1 items-start gap-6 xl:grid-cols-4">
+        <div class="sheet-frame parchment-sheet min-w-0 xl:col-span-3">
+            <!-- key: a different character starts every section fresh (the diary's open form...) -->
+            <RouterView v-slot="{ Component }">
+                <component :is="Component" :key="character.id" :character="character" />
+            </RouterView>
+        </div>
+
+        <!-- Beside the sheet from 1280px (xl): narrower, the glyph buttons' labels don't fit in a
+             quarter. Below that it goes on top, so the buttons aren't under the whole sheet. -->
+        <SheetSidebar :character="character" class="order-first xl:sticky xl:top-24 xl:order-none" />
+    </div>
+
+    <div v-else class="sheet-frame parchment-sheet grid min-h-80 place-items-center text-center">
+        <div v-if="error" role="alert">
+            <h2 class="font-tavern text-2xl font-bold text-leather">The sheet could not be opened</h2>
+            <p class="mt-1 mb-4 text-sm text-leather">{{ error }}</p>
+            <GlyphButton label="Try Again" intent="secondary" @click="load" />
+        </div>
+        <p v-else class="font-tavern text-xl text-almond" role="status">Unrolling the parchment…</p>
+    </div>
 </template>
+
+<style scoped>
+/* 9-slice frame: see the comment in sheet-frame.svg. The parchment is laid out from
+   the border's outer edge (border-box), otherwise it would restart, with a visible seam, where
+   the border begins. For the same reason .parchment-sheet's inner shadow is dropped. */
+.sheet-frame {
+    background-origin: border-box;
+    box-shadow: 0 5px 14px #0e090638;
+    border: 44px solid transparent;
+    border-image: url('../../assets/app/sheet-frame.svg') 60 / 44px stretch;
+    border-radius: 4px;
+}
+
+@media (max-width: 640px) {
+    .sheet-frame {
+        border-width: 24px;
+        border-image-width: 24px;
+    }
+}
+</style>

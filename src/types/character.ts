@@ -51,6 +51,7 @@ export interface Character {
   character_biography: string | null
   character_class: NamedRef
   subclass: NamedRef | null
+  level: number
   abilities: Record<AbilityKey, number>
   proficiency_bonus: number
   saving_throw_proficiencies: AbilityKey[]
@@ -64,3 +65,38 @@ export interface Character {
   profile_picture_url: string | null
   created_at: string | null
 }
+
+export interface RaceTrait {
+  name: string
+  description: string
+}
+
+export interface ClassFeature {
+  name: string
+  level: number // the class level it's gained at
+  source: 'class' | 'subclass'
+  description: string
+}
+
+// CharacterSheetResource (GET /characters/{id}): the character plus what only the sheet needs.
+export interface CharacterSheet extends Character {
+  // Both null when the rules data has no value for this race / class.
+  speed: number | null
+  hit_die: number | null
+  race_traits: RaceTrait[]
+  // Class and subclass features up to the character's level, lowest level first.
+  class_features: ClassFeature[]
+}
+
+export type NoteColor = 'crimson' | 'amber' | 'forest' | 'azure' | 'violet' | 'slate'
+
+// One diary entry. color null = no ribbon.
+export interface CharacterNote {
+  id: string
+  title: string
+  body: string | null
+  color: NoteColor | null
+  entry_date: string // YYYY-MM-DD
+}
+
+export type CharacterNotePayload = Omit<CharacterNote, 'id'>

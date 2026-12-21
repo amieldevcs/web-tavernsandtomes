@@ -10,6 +10,17 @@ export const ABILITIES = [
   { key: 'cha', label: 'Charisma', column: 'charisma' },
 ] as const satisfies readonly { key: AbilityKey; label: string; column: keyof CharacterPayload }[]
 
+// Readable on parchment, one hue per ability so the eye finds a block quickly. Shared by
+// character creation and the character sheet.
+export const ABILITY_COLORS: Record<AbilityKey, string> = {
+  str: '#B83A2C',
+  dex: '#3E7B2C',
+  con: '#A57202',
+  int: '#2D5FA6',
+  wis: '#6E4A9E',
+  cha: '#A3456F',
+}
+
 export type AbilityColumn = (typeof ABILITIES)[number]['column']
 
 // The 18 skills and the ability each one uses (same list as App\Enums\Skill).
