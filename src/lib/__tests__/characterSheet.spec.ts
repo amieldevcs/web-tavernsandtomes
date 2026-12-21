@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { passivePerception, racialLanguages, saveLevel, skillLevel, unarmoredArmorClass } from '@/lib/characterSheet'
+import { passivePerception, racialLanguages, saveLevel, skillLevel, spokenLanguages, unarmoredArmorClass } from '@/lib/characterSheet'
 import { sortNotes } from '@/lib/notes'
 import type { CharacterNote, CharacterSheet } from '@/types/character'
 
@@ -40,6 +40,17 @@ describe('racialLanguages', () => {
   })
   it('is empty without a Languages trait', () => {
     expect(racialLanguages([])).toEqual([])
+  })
+})
+
+describe('spokenLanguages', () => {
+  const race_traits = [{ name: 'Languages', description: 'You can speak Common and Orc.' }]
+  const sheet = (languages: string[] | null) => ({ languages, race_traits }) as unknown as CharacterSheet
+
+  it('follows the race until the player sets their own', () => {
+    expect(spokenLanguages(sheet(null))).toEqual(['Common', 'Orc'])
+    expect(spokenLanguages(sheet(['Draconic']))).toEqual(['Draconic'])
+    expect(spokenLanguages(sheet([]))).toEqual([])
   })
 })
 

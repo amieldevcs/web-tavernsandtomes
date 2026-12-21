@@ -34,6 +34,16 @@ export interface CharacterPayload {
   profile_picture: File | null
 }
 
+// What PATCH /characters/{id} accepts. Only the fields sent are changed.
+export interface CharacterUpdate {
+  race_id?: number
+  alignment?: string
+  languages?: string[] | null
+  class_id?: number
+  subclass_id?: number | null
+  level?: number
+}
+
 // How the API returns a linked rules row: the id plus the name to display.
 export interface NamedRef {
   id: number
@@ -48,11 +58,14 @@ export interface Character {
   character_name: string
   race: NamedRef
   alignment: string
+  // null = not set by the player; the sheet then shows the race's own (see spokenLanguages).
+  languages: string[] | null
   character_biography: string | null
   character_class: NamedRef
   subclass: NamedRef | null
   level: number
   abilities: Record<AbilityKey, number>
+  // Worked out by the API from the level, so it can't be edited.
   proficiency_bonus: number
   saving_throw_proficiencies: AbilityKey[]
   // Saving throws with expertise (double proficiency). Each one is also in saving_throw_proficiencies.

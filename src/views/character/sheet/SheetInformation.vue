@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import GlyphButton from '@/components/common/GlyphButton.vue'
 import CharacterPortrait from '@/components/characters/sheet/CharacterPortrait.vue'
+import RecordForm from '@/components/characters/sheet/RecordForm.vue'
 import SheetPanel from '@/components/characters/sheet/SheetPanel.vue'
 import Separator2 from '@/components/elements/Separator2.vue'
-import { racialLanguages } from '@/lib/characterSheet'
+import { spokenLanguages } from '@/lib/characterSheet'
 import type { CharacterSheet } from '@/types/character'
 
 // Section 1: who the character is.
@@ -12,9 +14,13 @@ const props = defineProps<{ character: CharacterSheet }>()
 const facts = computed(() => [
     { label: 'Level', value: String(props.character.level) },
     { label: 'Race', value: props.character.race.name },
+    { label: 'Class', value: props.character.character_class.name },
+    { label: 'Subclass', value: props.character.subclass?.name ?? 'None yet' },
     { label: 'Alignment', value: props.character.alignment },
 ])
-const languages = computed(() => racialLanguages(props.character.race_traits))
+const languages = computed(() => spokenLanguages(props.character))
+
+const editingRecord = ref(false)
 </script>
 
 <template>
@@ -31,6 +37,8 @@ const languages = computed(() => racialLanguages(props.character.race_traits))
             </header>
 
             <SheetPanel title="Character Record" icon="scroll-unfurled">
+                <RecordForm v-if="editingRecord" :character="character" @done="editingRecord = false" />
+                <template v-else>
                 <dl class="divide-y divide-paper-edge/50">
                     <div v-for="f in facts" :key="f.label" class="flex items-baseline gap-4 py-2">
                         <dt class="w-28 shrink-0 font-playfair font-bold text-maroon">{{ f.label }}</dt>
@@ -41,12 +49,18 @@ const languages = computed(() => racialLanguages(props.character.race_traits))
                         <dd v-if="languages.length" class="flex min-w-0 flex-wrap gap-1.5">
                             <span v-for="l in languages" :key="l" class="border border-paper-edge bg-cream/70 px-2 py-0.5 text-sm text-ink">{{ l }}</span>
                         </dd>
-                        <dd v-else class="text-sm text-almond">None recorded for this race.</dd>
+                        <dd v-else class="text-sm text-almond">None recorded.</dd>
                     </div>
                 </dl>
+                <div class="mt-3 flex justify-end">
+                    <GlyphButton label="Edit Record" size="sm" intent="secondary" icon="quill-ink" @click="editingRecord = true" />
+                </div>
+                </template>
             </SheetPanel>
         </div>
 
+        <!-- TODO (future): milestones. A "Milestone" button per character will push what happened in
+             the story into this biography. Not started: it needs its own design first. -->
         <SheetPanel title="Biography" icon="book" class="md:col-span-2">
             <p v-if="character.character_biography" class="mx-auto max-w-[70ch] leading-7 break-words whitespace-pre-line text-ink">{{ character.character_biography }}</p>
             <p v-else class="text-center text-sm text-almond">No biography was written for this character.</p>

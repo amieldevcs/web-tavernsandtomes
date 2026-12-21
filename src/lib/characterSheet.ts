@@ -36,10 +36,15 @@ export function passivePerception(c: CharacterSheet): number {
   return 10 + checkBonus(c.abilities.wis, skillLevel(c, 'perception'), c.proficiency_bonus)
 }
 
-const LANGUAGES = [
+export const LANGUAGES: readonly string[] = [
   'Common', 'Dwarvish', 'Elvish', 'Giant', 'Gnomish', 'Goblin', 'Halfling', 'Orc',
   'Abyssal', 'Celestial', 'Draconic', 'Deep Speech', 'Infernal', 'Primordial', 'Sylvan', 'Undercommon',
 ]
+
+// What the sheet shows: the player's own list once they've set one, until then the race's.
+export function spokenLanguages(c: CharacterSheet): string[] {
+  return c.languages ?? racialLanguages(c.race_traits)
+}
 
 // The languages a race speaks. The rules data only has them as a sentence ("You can speak,
 // read, and write Common and Dwarvish. Dwarvish is full of hard consonants..."). Only the first

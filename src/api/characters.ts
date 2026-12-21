@@ -5,6 +5,7 @@ import type {
   CharacterNotePayload,
   CharacterPayload,
   CharacterSheet,
+  CharacterUpdate,
 } from '@/types/character'
 
 // Creates the logged-in user's character in a campaign (one per campaign; a second
@@ -41,6 +42,13 @@ function toFormData(payload: CharacterPayload): FormData {
 // The whole character sheet. Any member of the character's campaign may read it.
 export async function fetchCharacterSheet(characterId: number): Promise<CharacterSheet> {
   const { data } = await api.get<{ data: CharacterSheet }>(`/characters/${characterId}`)
+  return data.data
+}
+
+// Changes part of the character (its own player only) and returns the whole new sheet: one change
+// moves other numbers, e.g. a new level brings features and a higher proficiency bonus.
+export async function updateCharacter(characterId: number, changes: CharacterUpdate): Promise<CharacterSheet> {
+  const { data } = await api.patch<{ data: CharacterSheet }>(`/characters/${characterId}`, changes)
   return data.data
 }
 
