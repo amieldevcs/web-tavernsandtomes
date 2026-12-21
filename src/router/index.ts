@@ -35,8 +35,18 @@ const appRoutes: RouteRecordRaw[] = [
   // (not the sidebar) means typed URLs and bookmarks get the same redirect.
   {
     path: '/characters',
-    name: 'characters',
     component: () => import('@/views/character/CharacterView.vue'),
+    // The sheet's sections are child routes: CharacterView draws the frame and the section
+    // buttons and loads the character once, the child fills the page. The first child has an
+    // empty path, so /characters (route name 'characters') opens the Character section.
+    children: [
+      { path: '', name: 'characters', component: () => import('@/views/character/sheet/SheetInformation.vue') },
+      { path: 'abilities', name: 'character-abilities', component: () => import('@/views/character/sheet/SheetAbilities.vue') },
+      { path: 'equipment', name: 'character-equipment', component: () => import('@/views/character/sheet/SheetComingSoon.vue') },
+      { path: 'features', name: 'character-features', component: () => import('@/views/character/sheet/SheetFeatures.vue') },
+      { path: 'tools', name: 'character-tools', component: () => import('@/views/character/sheet/SheetComingSoon.vue') },
+      { path: 'diary', name: 'character-diary', component: () => import('@/views/character/sheet/SheetDiary.vue') },
+    ],
     beforeEnter: () => {
       const campaign = useCampaignStore()
       if (!campaign.hasCampaign) return { name: 'campaign-new' }

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" width="72" height="72">
+  <!-- Thin frame of the panels inside the sheet: 9-slice border-image, slice 24. -->
+  <g fill="none" stroke="#8A6440">
+    <path stroke-width="1.6" d="M14 3 H58 C58 9 63 14 69 14 V58 C63 58 58 63 58 69 H14 C14 63 9 58 3 58 V14 C9 14 14 9 14 3 Z" />
+    <path stroke-width=".7" d="M18 7 H54 C55 13 59 17 65 18 V54 C59 55 55 59 54 65 H18 C17 59 13 55 7 54 V18 C13 17 17 13 18 7 Z" />
+  </g>
+  <path fill="#A57202" d="M6 3 L9 6 L6 9 L3 6 Z M66 3 L69 6 L66 9 L63 6 Z M66 63 L69 66 L66 69 L63 66 Z M6 63 L9 66 L6 69 L3 66 Z" />
+</svg>

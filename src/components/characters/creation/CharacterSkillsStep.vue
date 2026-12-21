@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import {
-    ABILITIES, SKILLS, SCORE_MAX, SCORE_MIN, abilityModifier, checkBonus, formatModifier, type ProficiencyLevel,
+    ABILITIES, ABILITY_COLORS, SKILLS, SCORE_MAX, SCORE_MIN, abilityModifier, checkBonus, formatModifier, type ProficiencyLevel,
     type AbilityColumn,
 } from '@/lib/abilities'
 import type { AbilityKey, SkillKey } from '@/types/character'
@@ -12,16 +12,6 @@ import type { CharacterForm, StepErrors } from './types'
 // throw followed by the skills that use it, each with a None / Proficient / Expert choice.
 const form = defineModel<CharacterForm>({ required: true })
 const props = defineProps<{ errors: StepErrors }>()
-
-// Readable on parchment, one hue per ability so the eye finds a block quickly.
-const ABILITY_COLORS: Record<AbilityKey, string> = {
-    str: '#B83A2C',
-    dex: '#3E7B2C',
-    con: '#A57202',
-    int: '#2D5FA6',
-    wis: '#6E4A9E',
-    cha: '#A3456F',
-}
 
 // The skills of each ability, in the alphabetical order of SKILLS (CON has none).
 const groups = computed(() =>
