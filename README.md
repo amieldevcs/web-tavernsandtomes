@@ -70,7 +70,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-The campaign page: the party is now a row of framed character cards under the guild's name and emblem. Clicking a card opens that member's character sheet, read-only and without the Diary.
+The campaign page: the party is now a row of character cards, framed in thin gold lines like an old book cover, under the guild's name and emblem. Clicking a card opens that member's character sheet, read-only and without the Diary.
 
 ## 🗺️ Roadmap / To-do
 

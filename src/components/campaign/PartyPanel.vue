@@ -21,7 +21,7 @@ const editing = ref(false)
 
 const members = computed(() => heroesFirst(campaign.members))
 
-// Fresh on every visit, unlike the cached chips: hit points and levels change during play. The
+// Fresh on every visit, unlike the cached chips: levels and pictures change during play. The
 // old cards stay up while it loads.
 onMounted(() => campaign.loadMembers(true))
 watch(
