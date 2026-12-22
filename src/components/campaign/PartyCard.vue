@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import RpgIcon from '@/components/common/RpgIcon.vue'
 import heroCrest from '@/assets/app/hero-crest.svg'
-import { classBannerUrl } from '@/lib/classBanners'
+import { classBanner } from '@/lib/classBanners'
 import { needsCharacter, roleLabel } from '@/lib/characters'
 import type { CampaignMember } from '@/types/campaign'
 
@@ -13,7 +13,7 @@ const props = defineProps<{ member: CampaignMember }>()
 
 const hero = computed(() => props.member.character)
 // The player's own art, or their class's banner until they upload one.
-const image = computed(() => hero.value?.character_image_url ?? classBannerUrl(hero.value?.class_slug))
+const image = computed(() => hero.value?.character_image_url ?? classBanner(hero.value?.class_slug ?? ''))
 
 const hp = computed(() => {
     const h = hero.value

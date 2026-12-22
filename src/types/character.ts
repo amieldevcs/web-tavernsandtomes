@@ -22,7 +22,6 @@ export interface CharacterPayload {
   intelligence: number
   wisdom: number
   charisma: number
-  proficiency_bonus: number
   saving_throw_proficiencies: AbilityKey[]
   // Saving throws with expertise (double proficiency). Each one is also in saving_throw_proficiencies.
   saving_throw_expertise: AbilityKey[]
@@ -32,6 +31,26 @@ export interface CharacterPayload {
   // Step 5. Optional; sent as files in a multipart request (see api/characters.ts).
   character_image: File | null
   profile_picture: File | null
+}
+
+// The scores and proficiencies: what the Skills step and the sheet's Abilities section edit.
+export type AbilitiesForm = Pick<
+  CharacterPayload,
+  | 'strength' | 'dexterity' | 'constitution' | 'intelligence' | 'wisdom' | 'charisma'
+  | 'saving_throw_proficiencies' | 'saving_throw_expertise' | 'skill_proficiencies' | 'skill_expertise'
+>
+
+// What PATCH /characters/{id} accepts. Only the fields sent are changed.
+export interface CharacterUpdate extends Partial<AbilitiesForm> {
+  race_id?: number
+  alignment?: string
+  languages?: string[] | null
+  class_id?: number
+  subclass_id?: number | null
+  // The TOTAL level; what the multiclasses don't use belongs to the starting class.
+  level?: number
+  // Every extra class as one complete list ([] = back to a single class).
+  multiclasses?: { class_id: number; subclass_id: number | null; level: number }[]
 }
 
 // How the API returns a linked rules row: the id plus the name to display.
@@ -48,11 +67,14 @@ export interface Character {
   character_name: string
   race: NamedRef
   alignment: string
+  // null = not set by the player; the sheet then shows the race's own (see spokenLanguages).
+  languages: string[] | null
   character_biography: string | null
   character_class: NamedRef
   subclass: NamedRef | null
   level: number
   abilities: Record<AbilityKey, number>
+  // Worked out by the API from the level, so it can't be edited.
   proficiency_bonus: number
   saving_throw_proficiencies: AbilityKey[]
   // Saving throws with expertise (double proficiency). Each one is also in saving_throw_proficiencies.
@@ -74,17 +96,29 @@ export interface RaceTrait {
 export interface ClassFeature {
   name: string
   level: number // the class level it's gained at
+  class_name: string
   source: 'class' | 'subclass'
   description: string
 }
 
+// One class of the character with its own level.
+export interface ClassLevel {
+  id: number
+  name: string
+  subclass: NamedRef | null
+  level: number
+  hit_die: number
+}
+
 // CharacterSheetResource (GET /characters/{id}): the character plus what only the sheet needs.
 export interface CharacterSheet extends Character {
-  // Both null when the rules data has no value for this race / class.
+  // null when the rules data has no value for this race.
   speed: number | null
-  hit_die: number | null
+  // The starting class first (same as character_class), then the multiclasses. Their levels
+  // add up to `level`.
+  classes: ClassLevel[]
   race_traits: RaceTrait[]
-  // Class and subclass features up to the character's level, lowest level first.
+  // Features gained so far, class by class, lowest level first.
   class_features: ClassFeature[]
 }
 

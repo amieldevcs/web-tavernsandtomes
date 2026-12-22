@@ -12,7 +12,7 @@ const urls = Object.fromEntries(
   Object.entries(files).map(([path, url]) => [path.replace(/^.*\/banner-|-3x2\.\w+$/g, ''), url]),
 )
 
-// null when that class has no banner yet.
-export function classBannerUrl(slug: string | null | undefined): string | null {
-  return (slug && urls[slug]) || null
+// The banner of a class by its slug ("paladin"), or null when it hasn't been made yet.
+export function classBanner(slug: string): string | null {
+  return urls[slug] ?? null
 }

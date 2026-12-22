@@ -45,8 +45,6 @@ const form = reactive<CharacterForm>({
     intelligence: 10,
     wisdom: 10,
     charisma: 10,
-    // Computed from the level, never typed (read-only in the Skills step).
-    proficiency_bonus: proficiencyBonusForLevel(STARTING_LEVEL),
     saving_throw_proficiencies: [],
     skill_proficiencies: [],
     skill_expertise: [],
@@ -65,7 +63,7 @@ const steps = [
     { key: 'basics', title: 'Character', icon: 'helmet', fields: ['character_name', 'race_id', 'alignment', 'character_biography'] },
     { key: 'class', title: 'Class', icon: 'crossed-swords', fields: ['class_id', 'subclass_id'] },
     { key: 'profile', title: 'Profile', icon: IconImage, fields: ['character_image', 'profile_picture'] },
-    { key: 'skills', title: 'Skills/Abilities', icon: 'muscle-up', fields: [...ABILITIES.map((a) => a.column), 'proficiency_bonus', 'saving_throw_proficiencies', 'saving_throw_expertise', 'skill_proficiencies', 'skill_expertise'] },
+    { key: 'skills', title: 'Skills/Abilities', icon: 'muscle-up', fields: [...ABILITIES.map((a) => a.column), 'saving_throw_proficiencies', 'saving_throw_expertise', 'skill_proficiencies', 'skill_expertise'] },
     { key: 'items', title: 'Starting Items', icon: 'ammo-bag', fields: [] },
     { key: 'spells', title: 'Spells', icon: 'fairy-wand', fields: [] },
 ] as const
@@ -255,7 +253,8 @@ const STEP_LOOK = {
                     <CharacterClassStep v-else-if="currentKey === 'class'" v-model="form" :errors="errors"
                         :ruleset="campaign.current?.ruleset === '2024' ? '2024' : '2014'" />
                     <CharacterImagesStep v-else-if="currentKey === 'profile'" v-model="form" :errors="errors" />
-                    <CharacterSkillsStep v-else-if="currentKey === 'skills'" v-model="form" :errors="errors" />
+                    <CharacterSkillsStep v-else-if="currentKey === 'skills'" v-model="form" :errors="errors"
+                        :proficiency-bonus="proficiencyBonusForLevel(STARTING_LEVEL)" />
 
                     <!-- TODO: Starting Items -->
                     <p v-else-if="currentKey === 'items'" class="text-sm text-stone">

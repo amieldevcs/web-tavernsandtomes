@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PARTY_SHEET_SECTIONS, SHEET_SECTIONS, passivePerception, racialLanguages, saveLevel, skillLevel, unarmoredArmorClass } from '@/lib/characterSheet'
+import { PARTY_SHEET_SECTIONS, SHEET_SECTIONS, classNames, hitDice, passivePerception, racialLanguages, saveLevel, skillLevel, spokenLanguages, unarmoredArmorClass } from '@/lib/characterSheet'
 import { sortNotes } from '@/lib/notes'
 import type { CharacterNote, CharacterSheet } from '@/types/character'
 
@@ -46,6 +46,33 @@ describe('racialLanguages', () => {
   })
   it('is empty without a Languages trait', () => {
     expect(racialLanguages([])).toEqual([])
+  })
+})
+
+describe('classes', () => {
+  const sheet = (...classes: [string, number, number][]) =>
+    ({ classes: classes.map(([name, level, hit_die]) => ({ name, level, hit_die })) }) as unknown as CharacterSheet
+  const multi = sheet(['Paladin', 3, 10], ['Wizard', 2, 6])
+
+  it('names them, with levels only when there are several', () => {
+    expect(classNames(sheet(['Paladin', 3, 10]), true)).toBe('Paladin')
+    expect(classNames(multi)).toBe('Paladin / Wizard')
+    expect(classNames(multi, true)).toBe('Paladin 3 / Wizard 2')
+  })
+  it('pools hit dice of the same size', () => {
+    expect(hitDice(multi)).toBe('3d10 + 2d6')
+    expect(hitDice(sheet(['Paladin', 3, 10], ['Fighter', 2, 10]))).toBe('5d10')
+  })
+})
+
+describe('spokenLanguages', () => {
+  const race_traits = [{ name: 'Languages', description: 'You can speak Common and Orc.' }]
+  const sheet = (languages: string[] | null) => ({ languages, race_traits }) as unknown as CharacterSheet
+
+  it('follows the race until the player sets their own', () => {
+    expect(spokenLanguages(sheet(null))).toEqual(['Common', 'Orc'])
+    expect(spokenLanguages(sheet(['Draconic']))).toEqual(['Draconic'])
+    expect(spokenLanguages(sheet([]))).toEqual([])
   })
 })
 

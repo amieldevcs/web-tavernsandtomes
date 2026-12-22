@@ -79,6 +79,7 @@ export function checkBonus(score: number, level: ProficiencyLevel, proficiencyBo
 // Proficiency bonus comes from the character's level (5e table: +2 at 1-4, +3 at 5-8,
 // ... +6 at 17-20), so players never type it. New characters are level 1.
 export const STARTING_LEVEL = 1
+export const MAX_LEVEL = 20
 export function proficiencyBonusForLevel(level: number): number {
   const clamped = Math.min(20, Math.max(1, Math.floor(level)))
   return 2 + Math.floor((clamped - 1) / 4)
@@ -88,3 +89,7 @@ export function proficiencyBonusForLevel(level: number): number {
 export const SCORE_MIN = 5
 export const SCORE_MAX = 25
 export const SCORE_DEFAULT = 10
+// On the sheet a score may use the rulebook's full range: magic items and curses go further than
+// creation does (same as UpdateCharacterRequest on the API).
+export const SHEET_SCORE_MIN = 1
+export const SHEET_SCORE_MAX = 30

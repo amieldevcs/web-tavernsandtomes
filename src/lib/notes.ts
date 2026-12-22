@@ -1,7 +1,7 @@
 import type { CharacterNote, NoteColor } from '@/types/character'
 
-// The diary's ribbon colours (same keys as App\Enums\NoteColor on the API). Dark enough for
-// the cream label on them to stay readable.
+// The diary's ribbon colours (same keys as App\Enums\NoteColor on the API). The label is
+// not shown, only read out by screen readers.
 export const NOTE_COLORS: readonly { key: NoteColor; label: string; hex: string }[] = [
   { key: 'crimson', label: 'Crimson', hex: '#9B2C2C' },
   { key: 'amber', label: 'Amber', hex: '#96640A' },
@@ -11,8 +11,10 @@ export const NOTE_COLORS: readonly { key: NoteColor; label: string; hex: string 
   { key: 'slate', label: 'Slate', hex: '#55585E' },
 ]
 
-export function noteColor(key: NoteColor | null) {
-  return NOTE_COLORS.find((c) => c.key === key) ?? null
+// The props of <NoteRibbon> for a colour.
+export function ribbon(key: NoteColor) {
+  const { hex, label } = NOTE_COLORS.find((c) => c.key === key)!
+  return { hex, label }
 }
 
 // Newest first, like the API. JavaScript's sort is stable, so entries of the same day keep the

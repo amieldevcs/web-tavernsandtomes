@@ -2,7 +2,7 @@
 import { computed, onMounted, watch } from 'vue'
 import SearchSelect, { type SearchOption } from '@/components/common/SearchSelect.vue'
 import IconCheck from '~icons/material-symbols/Check'
-import { classBannerUrl } from '@/lib/classBanners'
+import { classBanner } from '@/lib/classBanners'
 import { useRulesStore } from '@/stores/rules'
 import type { CasterType, Ruleset } from '@/types/rules'
 import type { CharacterForm, StepErrors } from './types'
@@ -49,7 +49,7 @@ function pick(id: number) {
 // which banners still have to be made.
 function banner(slug: string): { src: string; alt: string } {
     const name = `banner-${slug}-3x2`
-    const url = classBannerUrl(slug)
+    const url = classBanner(slug)
     return url
         ? { src: url, alt: '' } // decorative: the class name is written over it
         : { src: `/src/assets/classes/${name}.webp`, alt: `Missing: ${name}` }
