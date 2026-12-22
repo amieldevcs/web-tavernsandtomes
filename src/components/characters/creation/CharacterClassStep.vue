@@ -2,6 +2,7 @@
 import { computed, onMounted, watch } from 'vue'
 import SearchSelect, { type SearchOption } from '@/components/common/SearchSelect.vue'
 import IconCheck from '~icons/material-symbols/Check'
+import { classBanner } from '@/lib/classBanners'
 import { useRulesStore } from '@/stores/rules'
 import type { CasterType, Ruleset } from '@/types/rules'
 import type { CharacterForm, StepErrors } from './types'
@@ -43,26 +44,12 @@ function pick(id: number) {
 }
 
 // ---- Class banners ---------------------------------------------------------------------
-// Every src/assets/classes/banner-{class slug}-3x2.* file, found by Vite (any of these image
-// types). Dropping a new file in the folder is enough: no import or list to update.
-const bannerFiles = import.meta.glob<string>('/src/assets/classes/banner-*-3x2.{webp,jpeg,jpg,png,avif}', {
-    eager: true,
-    import: 'default',
-    query: '?url',
-})
-
-// "/src/assets/classes/banner-bard-3x2.webp" -> { "banner-bard-3x2": url }, so the file type
-// doesn't matter when looking one up.
-const bannerUrls = Object.fromEntries(
-    Object.entries(bannerFiles).map(([path, url]) => [path.replace(/^.*\/|\.\w+$/g, ''), url]),
-)
-
 // A class without a file still gets an <img>, pointing at the file it's waiting for. The
 // browser shows it as a broken image with the alt text (the file name), so it's easy to see
 // which banners still have to be made.
 function banner(slug: string): { src: string; alt: string } {
     const name = `banner-${slug}-3x2`
-    const url = bannerUrls[name]
+    const url = classBanner(slug)
     return url
         ? { src: url, alt: '' } // decorative: the class name is written over it
         : { src: `/src/assets/classes/${name}.webp`, alt: `Missing: ${name}` }

@@ -68,6 +68,10 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ---
 
+## 🔨 Being worked on
+
+The character sheet: its sidebar now opens with the banner of the character's class, with the name and level over it.
+
 ## 🗺️ Roadmap / To-do
 
 ### Next up on the session page
