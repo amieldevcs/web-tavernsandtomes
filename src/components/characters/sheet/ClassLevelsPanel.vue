@@ -12,8 +12,9 @@ import { MAX_LEVEL } from '@/lib/abilities'
 import { spellcastingOf } from '@/lib/spellcasting'
 import type { CharacterSheet } from '@/types/character'
 
-// Levelling up and multiclassing: one row per class with its subclass, its level and what it
-// gives. Everything edits a draft first, so the numbers can be compared before saving.
+// Levelling up and multiclassing: one short row per class with its level and what it gives.
+// Everything edits a draft first, so the numbers can be compared before saving. Subclasses are only
+// shown here; they're picked in the Character Record.
 const props = defineProps<{ character: CharacterSheet }>()
 
 const { rules, ruleset, classes } = useRuleset()
@@ -25,6 +26,7 @@ interface Row {
     class_id: number | null
     subclass_id: number | null
     level: number
+    isNew?: boolean // added here, not saved yet
 }
 let nextKey = 0
 const saved = () => props.character.classes.map((k): Row =>
@@ -56,8 +58,8 @@ function classOptions(row: Row): SearchOption[] {
     const taken = rows.value.filter((r) => r !== row).map((r) => r.class_id)
     return classes.value.filter((k) => !taken.includes(k.id)).map((k) => ({ value: k.id, label: k.name, hint: `d${k.hit_die}` }))
 }
-function subclassOptions(row: Row): SearchOption[] {
-    return (ruleOf(row)?.subclasses ?? []).map((s) => ({ value: s.id, label: s.name }))
+function subclassName(row: Row): string {
+    return ruleOf(row)?.subclasses.find((s) => s.id === row.subclass_id)?.name ?? 'No subclass yet'
 }
 
 function pickClass(row: Row, id: number | null) {
@@ -76,17 +78,17 @@ function facts(row: Row) {
     if (!magic) return [...list, { label: 'Spellcasting', value: 'None', note: '' }]
     return [
         ...list,
-        { label: 'Spellcasting Ability', value: magic.abilityLabel, note: '' },
+        { label: 'Spell Ability', value: magic.abilityLabel, note: '' },
         {
             label: magic.kind === 'known' ? 'Spells Known' : 'Spells Prepared',
             value: magic.count === null ? '—' : String(magic.count),
-            note: row.level < magic.startsAt ? `Starts at level ${magic.startsAt}` : '',
+            note: row.level < magic.startsAt ? `from level ${magic.startsAt}` : '',
         },
     ]
 }
 
 function addClass() {
-    rows.value.push({ key: nextKey++, class_id: null, subclass_id: null, level: 1 })
+    rows.value.push({ key: nextKey++, class_id: null, subclass_id: null, level: 1, isNew: true })
 }
 function removeRow(row: Row) {
     rows.value = rows.value.filter((r) => r !== row)
@@ -106,8 +108,6 @@ async function submit() {
 // API messages are keyed per row (multiclasses.0.class_id), but the draft can't really produce
 // them; the first one is shown with the general message.
 const problem = computed(() => Object.values(errors.value)[0]?.[0] ?? message.value)
-
-const labelClass = 'block font-playfair text-sm font-bold text-maroon'
 </script>
 
 <template>
@@ -120,59 +120,46 @@ const labelClass = 'block font-playfair text-sm font-bold text-maroon'
             </p>
 
             <ul v-else class="divide-y divide-paper-edge/60">
-                <li v-for="(row, i) in rows" :key="row.key" class="grid gap-x-6 gap-y-3 py-4 first:pt-0 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto]">
-                    <div>
-                        <label :for="`class-${row.key}`" :class="labelClass">{{ i === 0 ? 'Starting Class' : 'Class' }}</label>
-                        <!-- The starting class is changed in the Character Record. -->
-                        <p v-if="i === 0" :id="`class-${row.key}`" class="py-1 font-tavern text-2xl leading-tight text-ink">{{ character.character_class.name }}</p>
-                        <template v-else>
-                            <SearchSelect
-                                :id="`class-${row.key}`" :model-value="row.class_id" :options="classOptions(row)" placeholder="Choose a class…"
-                                :invalid="missingClass && row.class_id === null" @update:model-value="pickClass(row, $event)"
-                            />
-                            <p v-if="missingClass && row.class_id === null" class="text-sm text-maroon" role="alert">Pick a class, or remove this row.</p>
-                        </template>
-                    </div>
-
-                    <div>
-                        <label :for="`subclass-${row.key}`" :class="labelClass">Subclass</label>
+                <li v-for="(row, i) in rows" :key="row.key" class="flex flex-wrap items-center gap-x-6 gap-y-2 py-2.5 first:pt-0">
+                    <div class="min-w-40 flex-1">
+                        <!-- A saved class is text; only a new row still has to choose one. The starting
+                             class is changed in the Character Record. -->
+                        <p v-if="!row.isNew" class="font-tavern text-xl leading-tight text-ink">
+                            {{ i === 0 ? character.character_class.name : ruleOf(row)?.name }}
+                        </p>
                         <SearchSelect
-                            :id="`subclass-${row.key}`" v-model="row.subclass_id" :options="subclassOptions(row)"
-                            placeholder="None yet" :disabled="!subclassOptions(row).length"
+                            v-else :id="`class-${row.key}`" :model-value="row.class_id" :options="classOptions(row)" placeholder="Choose a class…" aria-label="Class"
+                            :invalid="missingClass && row.class_id === null" @update:model-value="pickClass(row, $event)"
                         />
-                        <p v-if="ruleOf(row) && row.level < ruleOf(row)!.subclass_level" class="text-xs text-almond">
-                            Chosen at {{ ruleOf(row)!.name }} level {{ ruleOf(row)!.subclass_level }}.
+                        <p v-if="missingClass && row.class_id === null" class="text-sm text-maroon" role="alert">Pick a class, or remove this row.</p>
+                        <p class="flex gap-3 text-xs text-almond">
+                            <span v-if="ruleOf(row)">{{ subclassName(row) }}</span>
+                            <button v-if="i > 0" type="button" class="text-maroon underline hover:text-leather"
+                                :aria-label="`Remove ${ruleOf(row)?.name ?? 'this class'}`" @click="removeRow(row)">Remove</button>
                         </p>
                     </div>
 
-                    <div class="sm:col-span-2 lg:col-span-1">
-                        <span :class="labelClass" class="mb-1">Level</span>
-                        <LevelStepper
-                            v-model="row.level" :label="`${ruleOf(row)?.name ?? 'New class'} level`"
-                            :max="row.level + MAX_LEVEL - total"
-                        />
-                    </div>
-
-                    <dl v-if="facts(row).length" class="grid gap-2 sm:col-span-2 sm:grid-cols-3 lg:col-span-3">
-                        <div v-for="f in facts(row)" :key="f.label" class="border border-paper-edge bg-cream/60 px-3 py-2 text-center">
-                            <dt class="font-playfair text-sm font-bold text-maroon">{{ f.label }}</dt>
-                            <dd class="font-tavern text-xl leading-tight text-ink">{{ f.value }}</dd>
-                            <dd v-if="f.note" class="text-xs text-almond">{{ f.note }}</dd>
+                    <!-- Fixed widths where there is room, so the numbers of all classes line up. -->
+                    <dl class="grid grid-cols-[auto_auto_auto] gap-x-3 sm:grid-cols-[3.5rem_6rem_6.5rem]">
+                        <div v-for="f in facts(row)" :key="f.label">
+                            <dt class="font-playfair text-xs font-bold text-maroon">{{ f.label }}</dt>
+                            <dd class="font-tavern text-lg leading-tight text-ink">
+                                {{ f.value }} <span v-if="f.note" class="font-sans text-xs text-almond">{{ f.note }}</span>
+                            </dd>
                         </div>
                     </dl>
 
-                    <div v-if="i > 0" class="sm:col-span-2 lg:col-span-3">
-                        <button type="button" class="p-1 text-sm text-maroon underline hover:text-leather" @click="removeRow(row)">
-                            Remove {{ ruleOf(row)?.name ?? 'this class' }}
-                        </button>
-                    </div>
+                    <LevelStepper
+                        v-model="row.level" compact :label="`${ruleOf(row)?.name ?? 'New class'} level`"
+                        :max="row.level + MAX_LEVEL - total"
+                    />
                 </li>
             </ul>
 
-            <div class="mt-2 flex flex-wrap items-center justify-between gap-4 border-t border-paper-edge pt-4">
-                <p class="font-playfair font-bold text-maroon">
-                    Character level <span class="ms-1 font-tavern text-2xl text-ink">{{ total }}</span>
-                    <span v-if="total !== character.level" class="ms-2 font-sans text-sm font-normal text-almond">was {{ character.level }}</span>
+            <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-paper-edge pt-2">
+                <p class="font-playfair text-sm font-bold text-maroon">
+                    Character level <span class="ms-1 font-tavern text-lg leading-none text-ink">{{ total }}</span>
+                    <span v-if="total !== character.level" class="ms-2 font-sans text-xs font-normal text-almond">was {{ character.level }}</span>
                 </p>
                 <GlyphButton
                     label="Multi-class" size="sm" intent="secondary" icon="crossed-swords"

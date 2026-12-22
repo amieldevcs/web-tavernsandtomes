@@ -70,7 +70,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-The character sheet: its sidebar now opens with the banner of the character's class, with the name and level over it.
+The character sheet: its sidebar now opens with the banner of the character's class, with the name and level over it, and Class & Levels is one short row per class.
 
 ## 🗺️ Roadmap / To-do
 
@@ -85,6 +85,7 @@ The character sheet: its sidebar now opens with the banner of the character's cl
 - [ ] AI session summary in place of the lorem ipsum.
 
 ### Bigger quests
+- [ ] **Milestones**: a button on the character sheet that adds a story milestone to the biography.
 - [ ] **Character sheets**: view and edit a character after creating it (the session page already uses each player's character name, class and picture).
 - [ ] **Finish the invites flow**: an `/invitations/:token` landing page with login/register prefill, a notification bell, and auto-verifying the email of players who sign up through an invite.
 - [ ] **Guild registration**
