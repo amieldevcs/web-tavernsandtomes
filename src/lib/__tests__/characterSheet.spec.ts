@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PARTY_SHEET_SECTIONS, SHEET_SECTIONS, classNames, hitDice, passivePerception, racialLanguages, saveLevel, skillLevel, spokenLanguages, unarmoredArmorClass } from '@/lib/characterSheet'
+import { PARTY_SHEET_SECTIONS, SHEET_SECTIONS, classNames, hitDice, knownTools, openToolChoices, passivePerception, racialLanguages, saveLevel, skillLevel, spokenLanguages, unarmoredArmorClass } from '@/lib/characterSheet'
 import { sortNotes } from '@/lib/notes'
 import type { CharacterNote, CharacterSheet } from '@/types/character'
 
@@ -24,6 +24,23 @@ describe('character sheet numbers', () => {
   it('works out armor class and passive perception', () => {
     expect(unarmoredArmorClass(character)).toBe(13) // 10 + DEX 3
     expect(passivePerception(character)).toBe(14) // 10 + WIS 2 + proficiency 2
+  })
+})
+
+describe('tools', () => {
+  const grant = (source: string, choose: number, ...names: string[]) =>
+    ({ id: 1, source, choose, options: [], tools: names.map((name, id) => ({ id, name })) })
+  const grants = [grant('Dwarf', 1), grant('Rogue', 0, "Thieves' Tools"), grant('Artificer', 0, "Tinker's Tools", "Thieves' Tools"), grant('Bard', 3, 'Lute')]
+
+  it('lists each tool once with everything that gives it', () => {
+    expect(knownTools(grants)).toEqual([
+      { name: 'Lute', sources: ['Bard'] },
+      { name: "Thieves' Tools", sources: ['Rogue', 'Artificer'] },
+      { name: "Tinker's Tools", sources: ['Artificer'] },
+    ])
+  })
+  it('counts what is still to be chosen', () => {
+    expect(openToolChoices(grants)).toEqual([{ source: 'Dwarf', count: 1 }, { source: 'Bard', count: 2 }])
   })
 })
 

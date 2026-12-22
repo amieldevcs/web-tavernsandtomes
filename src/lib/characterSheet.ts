@@ -1,5 +1,5 @@
 import { abilityModifier, checkBonus, type ProficiencyLevel } from '@/lib/abilities'
-import type { AbilityKey, CharacterSheet, RaceTrait, SkillKey } from '@/types/character'
+import type { AbilityKey, CharacterSheet, RaceTrait, SkillKey, ToolGrant } from '@/types/character'
 
 // Numbers and texts the character sheet works out from the character. Pure functions, so the
 // 5e rules in here are easy to test (see __tests__/characterSheet.spec.ts).
@@ -54,6 +54,23 @@ export function unarmoredArmorClass(c: CharacterSheet): number {
 // 10 + the Perception bonus.
 export function passivePerception(c: CharacterSheet): number {
   return 10 + checkBonus(c.abilities.wis, skillLevel(c, 'perception'), c.proficiency_bonus)
+}
+
+// Every tool the character is proficient with, by name. The same tool from two places is one row
+// that names both.
+export function knownTools(grants: ToolGrant[]): { name: string; sources: string[] }[] {
+  const tools = new Map<string, Set<string>>()
+  for (const g of grants) {
+    for (const t of g.tools) tools.set(t.name, (tools.get(t.name) ?? new Set()).add(g.source))
+  }
+  return [...tools].map(([name, sources]) => ({ name, sources: [...sources] })).sort((a, b) => a.name.localeCompare(b.name))
+}
+
+// How many tools are still to be chosen, per source: "Bard: 2".
+export function openToolChoices(grants: ToolGrant[]): { source: string; count: number }[] {
+  return grants
+    .map((g) => ({ source: g.source, count: g.choose === 0 ? 0 : g.choose - g.tools.length }))
+    .filter((g) => g.count > 0)
 }
 
 export const LANGUAGES: readonly string[] = [

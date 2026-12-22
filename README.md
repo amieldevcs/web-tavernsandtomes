@@ -79,7 +79,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-UI improvements: the quick logger now stays fixed to the bottom of the screen while you scroll the session page, and saving throws are only proficient or not, on the character sheet and in its forms, because 5e has no expertise in saves. On the character sheet, players can now enter the maximum hit points they rolled, up to the highest their hit dice and constitution allow.
+The character sheet's Tool Proficiencies page: it lists the tools a race and class give and where each one comes from, and players pick the ones they may choose.
 
 ## 🗺️ Roadmap / To-do
 
@@ -94,6 +94,7 @@ UI improvements: the quick logger now stays fixed to the bottom of the screen wh
 - [ ] AI session summary in place of the lorem ipsum.
 
 ### Bigger quests
+- [ ] **Backgrounds**: pick one in character creation and get its skills, tools and languages.
 - [ ] **Milestones**: a button on the character sheet that adds a story milestone to the biography.
 - [ ] **Character sheets**: the Equipment and Tools pages.
 - [ ] **Finish the invites flow**: an `/invitations/:token` landing page with login/register prefill, a notification bell, and auto-verifying the email of players who sign up through an invite.

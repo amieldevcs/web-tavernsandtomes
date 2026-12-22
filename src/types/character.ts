@@ -51,6 +51,8 @@ export interface CharacterUpdate extends Partial<AbilitiesForm> {
   level?: number
   // null = back to the standard average.
   max_hit_points?: number | null
+  // The complete list of picks for each grant sent.
+  tool_choices?: { grant_id: number; item_ids: number[] }[]
   // Every extra class as one complete list ([] = back to a single class).
   multiclasses?: { class_id: number; subclass_id: number | null; level: number }[]
 }
@@ -112,6 +114,21 @@ export interface ClassLevel {
   hit_die: number
 }
 
+export interface Tool {
+  id: number | null // null = not in the item catalog yet
+  name: string
+}
+
+// Tools from one race or class. choose 0 = `tools` is fixed; otherwise the player picks that many
+// from `options`, and `tools` has the picks so far.
+export interface ToolGrant {
+  id: number
+  source: string // "Bard", "Dwarf"
+  choose: number
+  tools: Tool[]
+  options: { id: number; name: string }[]
+}
+
 // CharacterSheetResource (GET /characters/{id}): the character plus what only the sheet needs.
 export interface CharacterSheet extends Character {
   // null when the rules data has no value for this race.
@@ -123,6 +140,8 @@ export interface CharacterSheet extends Character {
   // The starting class first (same as character_class), then the multiclasses. Their levels
   // add up to `level`.
   classes: ClassLevel[]
+  // Where the tool proficiencies come from: race first, then class by class.
+  tool_grants: ToolGrant[]
   race_traits: RaceTrait[]
   // Features gained so far, class by class, lowest level first.
   class_features: ClassFeature[]

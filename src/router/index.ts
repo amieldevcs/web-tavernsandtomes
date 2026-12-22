@@ -44,7 +44,7 @@ const appRoutes: RouteRecordRaw[] = ([
       { path: 'abilities', name: 'character-abilities', component: () => import('@/views/character/sheet/SheetAbilities.vue') },
       { path: 'equipment', name: 'character-equipment', component: () => import('@/views/character/sheet/SheetComingSoon.vue') },
       { path: 'features', name: 'character-features', component: () => import('@/views/character/sheet/SheetFeatures.vue') },
-      { path: 'tools', name: 'character-tools', component: () => import('@/views/character/sheet/SheetComingSoon.vue') },
+      { path: 'tools', name: 'character-tools', component: () => import('@/views/character/sheet/SheetTools.vue') },
       { path: 'diary', name: 'character-diary', component: () => import('@/views/character/sheet/SheetDiary.vue') },
     ],
     beforeEnter: () => {
@@ -65,7 +65,7 @@ const appRoutes: RouteRecordRaw[] = ([
       { path: 'abilities', name: 'party-character-abilities', component: () => import('@/views/character/sheet/SheetAbilities.vue') },
       { path: 'equipment', name: 'party-character-equipment', component: () => import('@/views/character/sheet/SheetComingSoon.vue') },
       { path: 'features', name: 'party-character-features', component: () => import('@/views/character/sheet/SheetFeatures.vue') },
-      { path: 'tools', name: 'party-character-tools', component: () => import('@/views/character/sheet/SheetComingSoon.vue') },
+      { path: 'tools', name: 'party-character-tools', component: () => import('@/views/character/sheet/SheetTools.vue') },
     ],
     // Your own character opens as your own sheet, Diary included.
     beforeEnter: (to) => {
