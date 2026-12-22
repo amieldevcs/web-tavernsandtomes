@@ -7,6 +7,7 @@ import PicturesForm from '@/components/characters/sheet/PicturesForm.vue'
 import RecordForm from '@/components/characters/sheet/RecordForm.vue'
 import SheetPanel from '@/components/characters/sheet/SheetPanel.vue'
 import Separator2 from '@/components/elements/Separator2.vue'
+import { useSheetEditable } from '@/composables/useSheetEditor'
 import { classNames, spokenLanguages } from '@/lib/characterSheet'
 import type { CharacterSheet } from '@/types/character'
 
@@ -22,6 +23,7 @@ const facts = computed(() => [
 ])
 const languages = computed(() => spokenLanguages(props.character))
 
+const editable = useSheetEditable()
 const editingRecord = ref(false)
 const editingPictures = ref(false)
 </script>
@@ -34,7 +36,7 @@ const editingPictures = ref(false)
 
         <div>
             <CharacterPortrait :src="character.character_image_url" :name="character.character_name" />
-            <div v-if="!editingPictures" class="mt-6 text-center">
+            <div v-if="editable && !editingPictures" class="mt-6 text-center">
                 <GlyphButton label="Change Pictures" size="sm" intent="secondary" icon="quill-ink" @click="editingPictures = true" />
             </div>
         </div>
@@ -64,7 +66,7 @@ const editingPictures = ref(false)
                         <dd v-else class="text-sm text-almond">None recorded.</dd>
                     </div>
                 </dl>
-                <div class="mt-3 flex justify-end">
+                <div v-if="editable" class="mt-3 flex justify-end">
                     <GlyphButton label="Edit Record" size="sm" intent="secondary" icon="quill-ink" @click="editingRecord = true" />
                 </div>
                 </template>

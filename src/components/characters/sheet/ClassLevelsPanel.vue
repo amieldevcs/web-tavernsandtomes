@@ -7,7 +7,7 @@ import LevelStepper from './LevelStepper.vue'
 import SheetPanel from './SheetPanel.vue'
 import { updateCharacter } from '@/api/characters'
 import { useRuleset } from '@/composables/useRuleset'
-import { useSheetEditor } from '@/composables/useSheetEditor'
+import { useSheetEditable, useSheetEditor } from '@/composables/useSheetEditor'
 import { MAX_LEVEL } from '@/lib/abilities'
 import { spellcastingOf } from '@/lib/spellcasting'
 import type { CharacterSheet } from '@/types/character'
@@ -20,6 +20,7 @@ const props = defineProps<{ character: CharacterSheet }>()
 const { rules, ruleset, classes } = useRuleset()
 onMounted(() => rules.load(ruleset.value))
 const { saving, errors, message, save, clear } = useSheetEditor()
+const editable = useSheetEditable() // false: only the levels, nothing to change
 
 interface Row {
     key: number // for v-for: a new row has no class yet
@@ -134,7 +135,7 @@ const problem = computed(() => Object.values(errors.value)[0]?.[0] ?? message.va
                         <p v-if="missingClass && row.class_id === null" class="text-sm text-maroon" role="alert">Pick a class, or remove this row.</p>
                         <p class="flex gap-3 text-xs text-almond">
                             <span v-if="ruleOf(row)">{{ subclassName(row) }}</span>
-                            <button v-if="i > 0" type="button" class="text-maroon underline hover:text-leather"
+                            <button v-if="editable && i > 0" type="button" class="text-maroon underline hover:text-leather"
                                 :aria-label="`Remove ${ruleOf(row)?.name ?? 'this class'}`" @click="removeRow(row)">Remove</button>
                         </p>
                     </div>
@@ -150,7 +151,7 @@ const problem = computed(() => Object.values(errors.value)[0]?.[0] ?? message.va
                     </dl>
 
                     <LevelStepper
-                        v-model="row.level" compact :label="`${ruleOf(row)?.name ?? 'New class'} level`"
+                        v-if="editable" v-model="row.level" compact :label="`${ruleOf(row)?.name ?? 'New class'} level`"
                         :max="row.level + MAX_LEVEL - total"
                     />
                 </li>
@@ -162,7 +163,7 @@ const problem = computed(() => Object.values(errors.value)[0]?.[0] ?? message.va
                     <span v-if="total !== character.level" class="ms-2 font-sans text-xs font-normal text-almond">was {{ character.level }}</span>
                 </p>
                 <GlyphButton
-                    label="Multi-class" size="sm" intent="secondary" icon="crossed-swords"
+                    v-if="editable" label="Multi-class" size="sm" intent="secondary" icon="crossed-swords"
                     :disabled="total >= MAX_LEVEL || !classes.length" @click="addClass"
                 />
             </div>

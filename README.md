@@ -17,7 +17,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 ### 🏰 Campaigns & the party
 - Create a campaign, invite players and start it. Starting crowns a Dungeon Master and opens Session 1.
 - Switch between campaigns from the top bar. Your current campaign is remembered on the server.
-- See the party at a glance: compact chips on the Adventurer's Hall, full member rows on the Campaign page.
+- See the party at a glance: compact chips on the Adventurer's Hall, framed character cards on the Campaign page.
 
 ### 📜 Game sessions
 - **Every session of the campaign**, newest first, with its number, title, date, party gold, an **In Progress / Done** status and a summary block. The summary is ready for an AI recap later.
@@ -70,7 +70,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-The character sheet: its sidebar now opens with the banner of the character's class, with the name and level over it, and Class & Levels is one short row per class.
+The campaign page: the party is now a row of framed character cards under the guild's name and emblem. Clicking a card opens that member's character sheet, read-only and without the Diary.
 
 ## 🗺️ Roadmap / To-do
 
@@ -89,6 +89,7 @@ The character sheet: its sidebar now opens with the banner of the character's cl
 - [ ] **Character sheets**: view and edit a character after creating it (the session page already uses each player's character name, class and picture).
 - [ ] **Finish the invites flow**: an `/invitations/:token` landing page with login/register prefill, a notification bell, and auto-verifying the email of players who sign up through an invite.
 - [ ] **Guild registration**
+- [ ] **Hit points**: record damage and healing, so the party cards show who is hurt.
 - [ ] **Remove a member** from a campaign
 - [ ] **Spells** page
 

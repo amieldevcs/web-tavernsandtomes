@@ -1,4 +1,4 @@
-import { inject, provide, ref, type InjectionKey } from 'vue'
+import { inject, provide, ref, type InjectionKey, type Ref } from 'vue'
 import { parseApiError, type FieldErrors } from '@/lib/error'
 import { useToastStore } from '@/stores/toast'
 import type { CharacterSheet } from '@/types/character'
@@ -8,8 +8,18 @@ import type { CharacterSheet } from '@/types/character'
 // every section (and the side panel) shows the new numbers at once.
 const KEY: InjectionKey<(sheet: CharacterSheet) => void> = Symbol('character-sheet')
 
-export function provideSheetEditor(apply: (sheet: CharacterSheet) => void) {
+const EDITABLE: InjectionKey<Readonly<Ref<boolean>>> = Symbol('character-sheet-editable')
+
+// editable: false on another party member's sheet. Only the player may change a character; the API
+// refuses anyone else.
+export function provideSheetEditor(apply: (sheet: CharacterSheet) => void, editable: Readonly<Ref<boolean>>) {
   provide(KEY, apply)
+  provide(EDITABLE, editable)
+}
+
+// Whether to show the sheet's edit buttons.
+export function useSheetEditable(): Readonly<Ref<boolean>> {
+  return inject(EDITABLE, ref(false))
 }
 
 export function useSheetEditor() {

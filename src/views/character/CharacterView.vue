@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterView, useRouter } from 'vue-router'
 import GlyphButton from '@/components/common/GlyphButton.vue'
 import SheetSidebar from '@/components/characters/sheet/SheetSidebar.vue'
@@ -43,7 +43,7 @@ provideSheetEditor((sheet) => {
     character.value = sheet
     // The party list and the session page show class and picture too: re-read them.
     campaign.loadMembers(true)
-})
+}, computed(() => props.characterId === undefined))
 
 // Also runs when the campaign is switched while the sheet is open: show that campaign's
 // character, or go create one. (Not on logout, when there is no campaign at all.)

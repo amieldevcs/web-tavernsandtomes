@@ -5,6 +5,7 @@ import AbilitiesForm from '@/components/characters/sheet/AbilitiesForm.vue'
 import AbilityBlock from '@/components/characters/sheet/AbilityBlock.vue'
 import SheetHeading from '@/components/characters/sheet/SheetHeading.vue'
 import SheetPanel from '@/components/characters/sheet/SheetPanel.vue'
+import { useSheetEditable } from '@/composables/useSheetEditor'
 import { ABILITIES, abilityModifier, formatModifier } from '@/lib/abilities'
 import { classNames, hitDice, passivePerception, unarmoredArmorClass } from '@/lib/characterSheet'
 import type { CharacterSheet } from '@/types/character'
@@ -14,6 +15,7 @@ import type { CharacterSheet } from '@/types/character'
 // armor class will come from the equipped items.
 const props = defineProps<{ character: CharacterSheet }>()
 
+const editable = useSheetEditable()
 const editing = ref(false)
 
 const stats = computed(() => {
@@ -37,7 +39,7 @@ const conModifier = computed(() => formatModifier(abilityModifier(props.characte
         <SheetPanel title="Abilities" icon="muscle-up">
             <AbilitiesForm v-if="editing" :character="character" @done="editing = false" />
             <template v-else>
-                <div class="flex justify-end">
+                <div v-if="editable" class="flex justify-end">
                     <GlyphButton label="Edit Abilities" size="sm" intent="secondary" icon="quill-ink" @click="editing = true" />
                 </div>
                 <div class="divide-y divide-paper-edge">
