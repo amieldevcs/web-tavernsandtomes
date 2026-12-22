@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import GlyphButton from '@/components/common/GlyphButton.vue'
 import AbilitiesForm from '@/components/characters/sheet/AbilitiesForm.vue'
 import AbilityBlock from '@/components/characters/sheet/AbilityBlock.vue'
+import HitPointsPanel from '@/components/characters/sheet/HitPointsPanel.vue'
 import SheetHeading from '@/components/characters/sheet/SheetHeading.vue'
 import SheetPanel from '@/components/characters/sheet/SheetPanel.vue'
 import { useSheetEditable } from '@/composables/useSheetEditor'
@@ -64,10 +65,7 @@ const conModifier = computed(() => formatModifier(abilityModifier(props.characte
                 </dl>
             </SheetPanel>
 
-            <!-- Empty on purpose: the counter itself is designed later. -->
-            <SheetPanel title="Hit Points" icon="hearts">
-                <div class="min-h-32"></div>
-            </SheetPanel>
+            <HitPointsPanel :character="character" />
 
             <SheetPanel title="Hit Dice" icon="perspective-dice-random">
                 <div class="text-center">
