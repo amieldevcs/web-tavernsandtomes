@@ -32,6 +32,9 @@ const form = reactive({
     languages: startLanguages,
 })
 const multiclassed = c.classes.length > 1
+// The extra classes: only their subclass is picked here. Taking, levelling and dropping a class
+// happens in Class & Levels.
+const extras = reactive(c.classes.slice(1).map((k) => ({ class_id: k.id, name: k.name, level: k.level, subclass_id: k.subclass?.id ?? null })))
 const missing = ref<{ race_id?: string; class_id?: string }>({})
 
 const raceOptions = computed<SearchOption[]>(() => races.value.map((r) => ({ value: r.id, label: r.name })))
@@ -40,8 +43,9 @@ const classOptions = computed<SearchOption[]>(() =>
         .filter((k) => !c.classes.slice(1).some((extra) => extra.id === k.id)) // already taken as an extra class
         .map((k) => ({ value: k.id, label: k.name })))
 const chosenClass = computed(() => classes.value.find((k) => k.id === form.class_id))
-const subclassOptions = computed<SearchOption[]>(() =>
-    (chosenClass.value?.subclasses ?? []).map((s) => ({ value: s.id, label: s.name })))
+function subclassOptions(classId: number | null): SearchOption[] {
+    return (classes.value.find((k) => k.id === classId)?.subclasses ?? []).map((s) => ({ value: s.id, label: s.name }))
+}
 // Keeps an alignment that isn't one of the nine (e.g. "Unaligned") selectable.
 const alignments = computed(() => [...new Set([...ALIGNMENTS, c.alignment])])
 
@@ -58,7 +62,9 @@ async function submit() {
 
     // Languages are only sent when changed: until then they keep following the race.
     const changed = languages.join() !== startLanguages.join()
-    const body = { ...rest, race_id, class_id, ...(multiclassed ? {} : { level }), ...(changed ? { languages } : {}) }
+    // The API takes the extra classes as one complete list.
+    const multiclasses = extras.map((k) => ({ class_id: k.class_id, subclass_id: k.subclass_id, level: k.level }))
+    const body = { ...rest, race_id, class_id, ...(multiclassed ? { multiclasses } : { level }), ...(changed ? { languages } : {}) }
     if (await save(() => updateCharacter(c.id, body), 'Character record saved')) emit('done')
 }
 
@@ -97,11 +103,18 @@ const labelClass = 'block font-playfair font-bold text-maroon'
             </div>
             <div>
                 <label for="record-subclass" :class="labelClass">Subclass</label>
-                <SearchSelect id="record-subclass" v-model="form.subclass_id" :options="subclassOptions" placeholder="None yet"
-                    :disabled="!subclassOptions.length" :invalid="!!errors.subclass_id" />
+                <SearchSelect id="record-subclass" v-model="form.subclass_id" :options="subclassOptions(form.class_id)" placeholder="None yet"
+                    :disabled="!subclassOptions(form.class_id).length" :invalid="!!errors.subclass_id" />
                 <p v-if="errors.subclass_id" class="text-sm text-maroon" role="alert">{{ errors.subclass_id[0] }}</p>
                 <p v-else-if="chosenClass" class="text-xs text-almond">Chosen at {{ chosenClass.name }} level {{ chosenClass.subclass_level }}.</p>
             </div>
+        </div>
+
+        <div v-for="(k, i) in extras" :key="k.class_id">
+            <label :for="`record-subclass-${k.class_id}`" :class="labelClass">{{ k.name }} Subclass</label>
+            <SearchSelect :id="`record-subclass-${k.class_id}`" v-model="k.subclass_id" :options="subclassOptions(k.class_id)" placeholder="None yet"
+                :disabled="!subclassOptions(k.class_id).length" :invalid="!!errors[`multiclasses.${i}.subclass_id`]" />
+            <p v-if="errors[`multiclasses.${i}.subclass_id`]" class="text-sm text-maroon" role="alert">{{ errors[`multiclasses.${i}.subclass_id`]![0] }}</p>
         </div>
 
         <div>
