@@ -10,7 +10,25 @@ Versions before 0.4.0 were never tagged at the time. They were worked out afterw
 
 ## [Unreleased]: 0.5.0 (in progress)
 **Characters** (from Dec 21)
-- Character creation API and the step form in the web app (started).
+- Character creation API and the step form in the web app.
+- Character sheet with information, abilities, features and diary pages.
+- Diary notes with colored ribbons.
+- Editing on the sheet: race, class, level, alignment, languages, ability scores, saving throws, skills and pictures.
+- Multiclassing: extra classes with their own level and subclass.
+- Maximum hit points can be entered, limited by hit dice and Constitution.
+- Class banners in the sheet sidebar.
+- Saving throws no longer offer expertise.
+
+**Campaign party and guild** (Dec 22)
+- Party cards showing each member's character.
+- Guild name and emblem.
+- Party members' character sheets can be opened, read-only.
+- Restyled actions panel; the last session summary was removed.
+
+**Rules data and session page** (Dec 21 – Dec 22)
+- Paladin subclasses use their full "Oath of..." names.
+- Quick log improvements, and the quick logger stays fixed to the bottom of the session page.
+- Development seeder with a test character and game session.
 
 ## [0.4.0]: 2026-12-20
 **Game sessions** (Dec 16 – Dec 20)
