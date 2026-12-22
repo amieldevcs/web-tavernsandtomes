@@ -49,6 +49,8 @@ export interface CharacterUpdate extends Partial<AbilitiesForm> {
   subclass_id?: number | null
   // The TOTAL level; what the multiclasses don't use belongs to the starting class.
   level?: number
+  // null = back to the standard average.
+  max_hit_points?: number | null
   // Every extra class as one complete list ([] = back to a single class).
   multiclasses?: { class_id: number; subclass_id: number | null; level: number }[]
 }
@@ -114,6 +116,10 @@ export interface ClassLevel {
 export interface CharacterSheet extends Character {
   // null when the rules data has no value for this race.
   speed: number | null
+  // The maximum the player entered, or the standard average until then. `highest` is the limit
+  // for entering it: every hit die at its best roll plus constitution. null = no hit die known.
+  max_hit_points: number | null
+  highest_hit_points: number | null
   // The starting class first (same as character_class), then the multiclasses. Their levels
   // add up to `level`.
   classes: ClassLevel[]

@@ -70,7 +70,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-UI improvements: the quick logger now stays fixed to the bottom of the screen while you scroll the session page, and saving throws are only proficient or not, on the character sheet and in its forms, because 5e has no expertise in saves.
+UI improvements: the quick logger now stays fixed to the bottom of the screen while you scroll the session page, and saving throws are only proficient or not, on the character sheet and in its forms, because 5e has no expertise in saves. On the character sheet, players can now enter the maximum hit points they rolled, up to the highest their hit dice and constitution allow.
 
 ## 🗺️ Roadmap / To-do
 
