@@ -70,7 +70,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-The campaign page: the party is now a row of character cards, framed in thin gold lines like an old book cover, under the guild's name and emblem. Clicking a card opens that member's character sheet, read-only and without the Diary.
+UI improvements: the quick logger now stays fixed to the bottom of the screen while you scroll the session page, and saving throws are only proficient or not, on the character sheet and in its forms, because 5e has no expertise in saves.
 
 ## 🗺️ Roadmap / To-do
 
@@ -89,6 +89,7 @@ The campaign page: the party is now a row of character cards, framed in thin gol
 - [ ] **Character sheets**: view and edit a character after creating it (the session page already uses each player's character name, class and picture).
 - [ ] **Finish the invites flow**: an `/invitations/:token` landing page with login/register prefill, a notification bell, and auto-verifying the email of players who sign up through an invite.
 - [ ] **Guild registration**
+- [ ] **Class saving throws**: tick the saving throws a class is proficient in automatically.
 - [ ] **Hit points**: record damage and healing, so the party cards show who is hurt.
 - [ ] **Remove a member** from a campaign
 - [ ] **Spells** page
@@ -96,6 +97,7 @@ The campaign page: the party is now a row of character cards, framed in thin gol
 ### Polish
 - [ ] Touch-friendly drag and drop for the log on tablets.
 - [ ] Mobile layout for the session page.
+- [ ] Collapse the quick logger to a thin bar, for more room to read the log.
 - [ ] Browser (end-to-end) tests for the session flow.
 
 ---

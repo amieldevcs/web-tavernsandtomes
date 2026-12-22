@@ -21,6 +21,7 @@ import {
 } from '@/lib/quickLog'
 import type { SessionEvent } from '@/types/session'
 import { useToastStore } from '@/stores/toast'
+import { useUiStore } from '@/stores/ui'
 
 // The quick-log window at the bottom of the session page.
 //   - top row: one ArcaneButton per quick log (the open one is "active"), the rests, and
@@ -65,6 +66,7 @@ function choose(next: QuickLogKind) {
 }
 
 const toast = useToastStore()
+const ui = useUiStore()
 
 async function finishCombat() {
   if (finishing.value) return
@@ -99,9 +101,14 @@ async function rest(action: RestAction) {
 }
 </script>
 <template>
+    <!-- The bar is fixed to the bottom of the screen, so it takes no room in the page. This
+         wrapper reserves the same height, so the end of the page can scroll clear of the bar.
+         The height is set once, here; the bar inherits it. Short screens: at most half. -->
+    <div class="h-[340px] max-h-[50vh]">
+    <!-- headerOffsetClass: starts where the sidebar ends, collapsed or not (like the header). -->
     <nav
-        class="border-t sticky bottom-0 z-20 h-[340px] overflow-y-auto pt-2 pb-5 transition-colors duration-500"
-        :class="combat.active ? 'bg-red/60 border-red' : 'bg-leather/80 border-gold'"
+        class="fixed start-0 end-0 bottom-0 z-20 h-[inherit] max-h-[inherit] overflow-y-auto border-t pt-2 pb-5 transition-[inset,background-color,border-color] duration-300"
+        :class="[ui.headerOffsetClass, combat.active ? 'bg-red/60 border-red' : 'bg-leather/80 border-gold']"
         aria-label="Quick logs"
     >
         <!-- Quick-log types + rests + combat. The divider below separates them from the form. -->
@@ -192,6 +199,7 @@ async function rest(action: RestAction) {
 
         <InitiativeDialog v-model:open="initiativeOpen" />
     </nav>
+    </div>
 </template>
 
 <style>

@@ -24,7 +24,7 @@ const form = reactive<AbilitiesForm>({
     charisma: c.abilities.cha,
     // Copies: the form must not edit the sheet's own lists before it's saved.
     saving_throw_proficiencies: [...c.saving_throw_proficiencies],
-    saving_throw_expertise: [...c.saving_throw_expertise],
+    saving_throw_expertise: [], // 5e has none; saving clears any stored earlier (the API wants the key)
     skill_proficiencies: [...c.skill_proficiencies],
     skill_expertise: [...c.skill_expertise],
 })

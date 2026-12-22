@@ -35,10 +35,11 @@ const LEVEL_LABEL = { none: '', proficient: 'Proficient', expert: 'Expert' } as 
 
         <ul class="min-w-0 flex-1 divide-y divide-paper-edge/40 text-sm">
             <li v-for="r in rows" :key="r.key" class="flex items-center gap-2 py-1.5">
-                <!-- Two pips: one filled = proficient, both = expert -->
-                <span aria-hidden="true" class="flex shrink-0 gap-1" :style="{ color }">
+                <!-- Skills have two pips: one filled = proficient, both = expert. Saving throws have
+                     one: 5e has no expertise in saves. w-6 = two pips, so the names line up. -->
+                <span aria-hidden="true" class="flex w-6 shrink-0 gap-1" :style="{ color }">
                     <span
-                        v-for="n in 2" :key="n"
+                        v-for="n in (r.isSave ? 1 : 2)" :key="n"
                         class="size-2.5 rotate-45 border border-current"
                         :class="{ 'bg-current': n <= PROFICIENCY_MULTIPLIER[r.level] }"
                     ></span>

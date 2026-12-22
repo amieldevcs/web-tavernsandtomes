@@ -16,7 +16,7 @@ const character = {
 describe('character sheet numbers', () => {
   it('reads proficiency levels from the API lists', () => {
     expect([saveLevel(character, 'dex'), saveLevel(character, 'str'), saveLevel(character, 'con')])
-      .toEqual(['expert', 'proficient', 'none'])
+      .toEqual(['proficient', 'proficient', 'none']) // no expertise in saves, even if stored
     expect([skillLevel(character, 'stealth'), skillLevel(character, 'perception'), skillLevel(character, 'arcana')])
       .toEqual(['expert', 'proficient', 'none'])
   })
