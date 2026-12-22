@@ -1,0 +1,34 @@
+<script setup lang="ts">
+import GlyphButton from '@/components/common/GlyphButton.vue'
+import { faDragon } from '@fortawesome/free-solid-svg-icons'
+import IconHistoryEdu from '~icons/material-symbols/HistoryEdu'
+
+// The campaign page's side panel. Same look as the character sheet's (SheetSidebar.vue).
+</script>
+
+<template>
+    <aside aria-labelledby="actions-title" class="relative rounded-lg border border-timber bg-dark-brown p-4 text-parchment shadow-[0_12px_32px_#09060463]">
+        <div aria-hidden="true" class="pointer-events-none absolute inset-1.5 rounded border border-gold/30"></div>
+
+        <h2 id="actions-title" class="relative text-center font-kings text-3xl leading-tight text-shine">Actions</h2>
+
+        <ul class="relative mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1">
+            <li><GlyphButton to="/" label="Log a Session" intent="success" icon="vial" size="sm" class="action-button" /></li>
+            <li><GlyphButton to="/" label="Create Quest" intent="success" tone="blue" :icon="faDragon" iconType="fontawesome" size="sm" class="action-button" /></li>
+            <li><GlyphButton label="Add NPC" intent="secondary" :icon="IconHistoryEdu" iconType="material" size="sm" class="action-button" /></li>
+            <li><GlyphButton label="Add Notes" intent="secondary" tone="purple" :icon="IconHistoryEdu" iconType="material" size="sm" class="action-button" /></li>
+        </ul>
+    </aside>
+</template>
+
+<style scoped>
+/* Full-width, left-aligned, and tall enough to tap. The extra classes are needed to win over
+   GlyphButton's own .glyph-button.is-sm padding. */
+.action-button.glyph-button.is-sm {
+    display: flex;
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 44px;
+    padding-inline: 10px 6px;
+}
+</style>

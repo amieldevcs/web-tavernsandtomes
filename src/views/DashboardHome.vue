@@ -81,7 +81,7 @@ const playerCount = computed(() => campaignStore.memberCount);
                     <!-- end flex -->
 
                     <div v-if="campaign" class="mt-2">
-                        <PartyMembers variant="chips" />
+                        <PartyMembers />
                     </div>
                 </div>
                 <!-- end campaign settings -->

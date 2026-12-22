@@ -19,6 +19,16 @@ export interface Campaign {
     my_character_id: number | null
     // The same character, with what the sidebar / top bar show (null without a character).
     my_character: MyCharacterSummary | null
+    // The party's guild. Both null until an admin or the DM adds one.
+    guild_name: string | null
+    guild_emblem_url: string | null
+}
+
+// What POST /campaigns/{id}/guild accepts (admins and the DM, also after the campaign starts)
+export interface GuildPayload {
+    guild_name: string // '' takes the name away
+    guild_emblem: File | null // null keeps the current emblem
+    remove_emblem: boolean
 }
 
 export interface MyCharacterSummary {
@@ -45,6 +55,13 @@ export interface PartyCharacter {
     id: number
     character_name: string
     class_name: string | null
+    class_slug: string | null // finds the class banner (lib/classBanners.ts)
+    race_name: string | null
+    level: number
+    // Both null when the rules data has no hit die for the class.
+    current_hit_points: number | null
+    max_hit_points: number | null
+    character_image_url: string | null
     profile_picture_url: string | null
 }
 

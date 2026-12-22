@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 44" width="120" height="44">
+  <!-- Winged ruby that sits on the top edge of a party card, over hero-frame.svg. -->
+  <defs>
+    <linearGradient id="gilt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFEAA6" />
+      <stop offset=".5" stop-color="#CA9011" />
+      <stop offset="1" stop-color="#A57202" />
+    </linearGradient>
+    <g id="wing" stroke-linejoin="round">
+      <path fill="#3E2719" stroke="url(#gilt)" stroke-width="1.8" d="M60 8 C44 4 24 6 4 14 C16 16 20 20 24 25 C32 24 36 27 40 32 C48 29 55 30 60 36 Z" />
+      <path fill="none" stroke="#CA9011" stroke-width="1" d="M54 13 C40 10 26 11 14 14 M52 19 C42 16 32 17 26 20 M52 25 C48 23 44 24 41 27" />
+    </g>
+  </defs>
+  <use href="#wing" />
+  <use href="#wing" transform="translate(120 0) scale(-1 1)" />
+  <path fill="#6B1F24" stroke="url(#gilt)" stroke-width="2.4" stroke-linejoin="round" d="M60 3 L74 21 L60 41 L46 21 Z" />
+  <path fill="#F14534" opacity=".5" d="M60 9 L69 21 H60 Z" />
+</svg>

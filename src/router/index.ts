@@ -19,7 +19,7 @@ declare module 'vue-router' {
 
 // Every page of the app itself needs a logged-in, verified user. Adding the
 // flags here once beats repeating them on each route.
-const appRoutes: RouteRecordRaw[] = [
+const appRoutes: RouteRecordRaw[] = ([
   { path: '/', name: 'home', component: DashboardHome },
   { path: '/campaign', name: 'campaign', component: CampaignView },
   { path: '/game-sessions', name: 'game-sessions', component: GameSessionView },
@@ -53,6 +53,25 @@ const appRoutes: RouteRecordRaw[] = [
       if (!campaign.hasCharacter) return { name: 'character-new' }
     },
   },
+  // A party member's sheet, opened from the campaign page. The same page and sections as above,
+  // except the Diary, which has no route here at all. Section names are the ones above with
+  // "party-" in front (PARTY_SHEET_SECTIONS in lib/characterSheet.ts).
+  {
+    path: '/party/:characterId(\\d+)',
+    component: () => import('@/views/character/CharacterView.vue'),
+    props: (route) => ({ characterId: Number(route.params.characterId) }),
+    children: [
+      { path: '', name: 'party-characters', component: () => import('@/views/character/sheet/SheetInformation.vue') },
+      { path: 'abilities', name: 'party-character-abilities', component: () => import('@/views/character/sheet/SheetAbilities.vue') },
+      { path: 'equipment', name: 'party-character-equipment', component: () => import('@/views/character/sheet/SheetComingSoon.vue') },
+      { path: 'features', name: 'party-character-features', component: () => import('@/views/character/sheet/SheetFeatures.vue') },
+      { path: 'tools', name: 'party-character-tools', component: () => import('@/views/character/sheet/SheetComingSoon.vue') },
+    ],
+    // Your own character opens as your own sheet, Diary included.
+    beforeEnter: (to) => {
+      if (Number(to.params.characterId) === useCampaignStore().current?.my_character_id) return { name: 'characters' }
+    },
+  },
   {
     path: '/characters/new',
     name: 'character-new',
@@ -74,7 +93,7 @@ const appRoutes: RouteRecordRaw[] = [
 
   // Was `component: () => {}`, which renders nothing. Lazy-loads the real page.
   { path: '/about', name: 'about', component: () => import('../views/About.vue') },
-].map((route) => ({ ...route, meta: { requiresAuth: true, requiresVerified: true } }))
+] as RouteRecordRaw[]).map((route) => ({ ...route, meta: { requiresAuth: true, requiresVerified: true } }))
 
 const authRoutes: RouteRecordRaw[] = [
   {

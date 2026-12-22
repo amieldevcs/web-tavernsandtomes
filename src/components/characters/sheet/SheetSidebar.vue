@@ -2,13 +2,17 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import GlyphButton from '@/components/common/GlyphButton.vue'
-import { SHEET_SECTIONS, classNames } from '@/lib/characterSheet'
+import { PARTY_SHEET_SECTIONS, SHEET_SECTIONS, classNames } from '@/lib/characterSheet'
 import { classBanner } from '@/lib/classBanners'
 import type { CharacterSheet } from '@/types/character'
 
 // The sheet's side panel: who this is, and one button per section. Each button is a link to a
 // child route, so sections can be bookmarked and the browser's back button works.
-const props = defineProps<{ character: CharacterSheet }>()
+const props = defineProps<{
+    character: CharacterSheet
+    // Someone else's character, opened from the campaign page: no Diary, and a way back.
+    party?: boolean
+}>()
 
 const route = useRoute()
 // The sheet only has the class's name; its slug is that name in lower case with dashes.
@@ -31,7 +35,7 @@ const banner = computed(() => classBanner(props.character.character_class.name.t
 
         <nav aria-label="Character sheet sections" class="relative p-4">
             <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-1">
-                <li v-for="s in SHEET_SECTIONS" :key="s.route">
+                <li v-for="s in party ? PARTY_SHEET_SECTIONS : SHEET_SECTIONS" :key="s.route">
                     <GlyphButton
                         :to="{ name: s.route }"
                         :label="s.label"
@@ -45,6 +49,14 @@ const banner = computed(() => classBanner(props.character.character_class.name.t
                 </li>
             </ul>
         </nav>
+
+        <div v-if="party" class="relative mx-4 mb-4 border-t border-gold/30 pt-4">
+            <GlyphButton
+                :to="{ name: 'campaign' }" label="Back to the Party" icon="double-team"
+                intent="secondary" size="sm" class="section-button"
+            />
+        </div>
+
         <!-- Last, so the thin gold line is drawn over the banner too. -->
         <div aria-hidden="true" class="pointer-events-none absolute inset-1.5 rounded border border-gold/30"></div>
     </aside>

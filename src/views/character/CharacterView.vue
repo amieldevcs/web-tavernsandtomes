@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterView, useRouter } from 'vue-router'
 import GlyphButton from '@/components/common/GlyphButton.vue'
 import SheetSidebar from '@/components/characters/sheet/SheetSidebar.vue'
@@ -9,9 +9,11 @@ import { parseApiError } from '@/lib/error'
 import { useCampaignStore } from '@/stores/campaign'
 import type { CharacterSheet } from '@/types/character'
 
-// The current user's character sheet: 3/4 sheet, 1/4 side panel. This page loads the character
+// A character sheet: 3/4 sheet, 1/4 side panel. The current user's own at /characters, or a party
+// member's at /party/:characterId (without the Diary). This page loads the character
 // once and hands it to the open section (a child route, see the router), so switching section
-// is instant. The router only lets you in here when you have a character.
+// is instant. The router only lets you into /characters when you have a character.
+const props = defineProps<{ characterId?: number }>()
 const campaign = useCampaignStore()
 const router = useRouter()
 
@@ -21,7 +23,7 @@ const error = ref('')
 let request = 0
 
 async function load() {
-    const id = campaign.current?.my_character_id
+    const id = props.characterId ?? campaign.current?.my_character_id
     const current = ++request
     character.value = null
     error.value = ''
@@ -41,17 +43,25 @@ provideSheetEditor((sheet) => {
     character.value = sheet
     // The party list and the session page show class and picture too: re-read them.
     campaign.loadMembers(true)
-})
+}, computed(() => props.characterId === undefined))
 
 // Also runs when the campaign is switched while the sheet is open: show that campaign's
 // character, or go create one. (Not on logout, when there is no campaign at all.)
 watch(
-    () => campaign.current?.my_character_id,
+    () => props.characterId ?? campaign.current?.my_character_id,
     (id) => {
         if (id == null && campaign.hasCampaign) router.replace({ name: 'character-new' })
         else load()
     },
     { immediate: true },
+)
+
+// Campaign switched while looking at a party member: they belong to the old party.
+watch(
+    () => campaign.current?.campaign_id,
+    () => {
+        if (props.characterId !== undefined && campaign.hasCampaign) router.replace({ name: 'campaign' })
+    },
 )
 </script>
 
@@ -66,7 +76,7 @@ watch(
 
         <!-- Beside the sheet from 1280px (xl): narrower, the glyph buttons' labels don't fit in a
              quarter. Below that it goes on top, so the buttons aren't under the whole sheet. -->
-        <SheetSidebar :character="character" class="order-first xl:sticky xl:top-24 xl:order-none" />
+        <SheetSidebar :character="character" :party="characterId !== undefined" class="order-first xl:sticky xl:top-24 xl:order-none" />
     </div>
 
     <div v-else class="sheet-frame parchment-sheet grid min-h-80 place-items-center text-center">

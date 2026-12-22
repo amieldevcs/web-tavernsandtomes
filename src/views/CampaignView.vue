@@ -14,9 +14,8 @@ import IconShield  from '~icons/material-symbols/Shield'
 
 import campaignImage from "@/assets/icons/lamp-gold.png";
 import CharacterSnapshot from '@/components/characters/CharacterSnapshot.vue';
-import QuickAction from '@/components/elements/QuickAction.vue';
-import SessionSummary from '@/components/session/LastSessionSummary.vue';
-import PartyMembers from '@/components/campaign/PartyMembers.vue';
+import ActionsPanel from '@/components/campaign/ActionsPanel.vue';
+import PartyPanel from '@/components/campaign/PartyPanel.vue';
 import StartCampaignPanel from '@/components/campaign/StartCampaignPanel.vue';
 import CreateCharacterPanel from '@/components/characters/CreateCharacterPanel.vue';
 import IconSwords from '~icons/material-symbols/Swords'
@@ -63,12 +62,7 @@ const titleSettings = computed<PanelTitleSettings>(() => ({
 
     <div class="mb-5">
         <PanelTitle :img-src="campaignImage" :title="campaign.current?.campaign_name ?? ''" subTitle="Adventures & Saga" :settings="titleSettings" />
-        <!-- 
-        TODO: 
-        - Party Members overview + number of characters
-        - Current Number of sessions overview
-        
-        -->
+        <!-- TODO: Current Number of sessions overview -->
     </div>
 
     <div v-if="showStart && campaign.current && !campaign.current.is_started" class="mb-5">
@@ -80,25 +74,10 @@ const titleSettings = computed<PanelTitleSettings>(() => ({
         <CreateCharacterPanel />
     </div>
 
-    <div class="flex flex-row gap-5">
-        <div class="basis-3/4">
-            <SessionSummary />
-        </div>
-        <!-- end basis -->
-
-        <div class="basis-1/4 flex flex-col gap-5">
-            <Panel v-if="campaign.hasCampaign">
-                <h3 class="font-tavern text-xl font-bold text-almond mb-2">
-                    Party <span class="text-sm text-stone">({{ campaign.memberCount }})</span>
-                </h3>
-                <PartyMembers variant="rows" />
-            </Panel>
-            <QuickAction />
-        </div>
-        <!-- end basis -->
+    <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-4">
+        <PartyPanel v-if="campaign.hasCampaign" class="min-w-0 xl:col-span-3" />
+        <ActionsPanel class="xl:sticky xl:top-24" />
     </div>
-    
-
 
 </template>
 

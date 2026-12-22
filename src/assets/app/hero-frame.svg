@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240">
+  <!--
+    Gilded frame of the party cards: the character sheet's engraved frame (sheet-frame.svg), made
+    grander. Used as a 9-slice CSS border-image (slice 90): the 90x90 corners keep their shape,
+    the straight bands stretch. One corner is drawn and mirrored to the other three.
+  -->
+  <defs>
+    <linearGradient id="gilt" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFEAA6" />
+      <stop offset=".45" stop-color="#CA9011" />
+      <stop offset="1" stop-color="#A57202" />
+    </linearGradient>
+    <g id="corner" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#1E1712" d="M0 0 H90 V18 H0 Z M0 0 V90 H18 V0 Z" />
+      <!-- Corner plate -->
+      <path fill="#3E2719" stroke="url(#gilt)" stroke-width="2.2" d="M2 2 H78 C74 12 66 17 55 19 C52 36 36 52 19 55 C17 66 12 74 2 78 Z" />
+      <path fill="none" stroke="#CA9011" stroke-width=".9" d="M7 7 H66 C62 12 57 14 50 15 C47 32 32 47 15 50 C14 57 12 62 7 66 Z" />
+      <!-- Scrolls, the same curl as the sheet's frame -->
+      <g fill="none" stroke="url(#gilt)" stroke-width="1.8">
+        <path d="M27 27 C36 30 44 26 44 19 C44 13 36 12 35 17 C34 20 37 22 39 20" />
+        <path d="M27 27 C30 36 26 44 19 44 C13 44 12 36 17 35 C20 34 22 37 20 39" />
+        <path d="M50 10 C55 8 60 9 63 10 M10 50 C8 55 9 60 10 63" />
+      </g>
+      <!-- Leaves reaching out along both edges and into the picture -->
+      <path fill="url(#gilt)" d="M55 19 C64 17 74 19 84 25 C73 29 62 27 55 19 Z M19 55 C17 64 19 74 25 84 C29 73 27 62 19 55 Z M35 35 C44 36 50 42 51 51 C42 50 36 44 35 35 Z" />
+      <!-- Ruby -->
+      <path fill="#6B1F24" stroke="url(#gilt)" stroke-width="2" d="M21 10 L32 21 L21 32 L10 21 Z" />
+      <path fill="#F14534" opacity=".55" d="M21 14 L28 21 L21 21 Z" />
+    </g>
+    <g id="bands">
+      <path fill="#1E1712" d="M90 0 H150 V18 H90 Z" />
+      <path stroke="#CA9011" stroke-width="2.2" d="M90 2 H150" />
+      <path stroke="#A57202" stroke-width=".9" d="M90 7 H150" />
+      <path stroke="#CA9011" stroke-width="1.6" d="M90 17 H150" />
+    </g>
+    <!-- The edge lines run on under the corner's leaves -->
+    <g id="run" fill="none">
+      <path stroke="#CA9011" stroke-width="2.2" d="M76 2 H90 M2 76 V90" />
+      <path stroke="#A57202" stroke-width=".9" d="M70 7 H90 M7 70 V90" />
+      <path stroke="#CA9011" stroke-width="1.6" d="M64 17 H90 M17 64 V90" />
+    </g>
+    <g id="full"><use href="#corner" /><use href="#run" /></g>
+  </defs>
+  <use href="#full" />
+  <use href="#full" transform="translate(240 0) scale(-1 1)" />
+  <use href="#full" transform="translate(0 240) scale(1 -1)" />
+  <use href="#full" transform="translate(240 240) scale(-1 -1)" />
+  <use href="#bands" />
+  <use href="#bands" transform="translate(0 240) scale(1 -1)" />
+  <use href="#bands" transform="translate(0 240) rotate(-90)" />
+  <use href="#bands" transform="translate(240 0) rotate(90)" />
+</svg>
