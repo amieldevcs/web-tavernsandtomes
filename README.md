@@ -10,7 +10,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
-**Current version: v0.4.0** (see [CHANGELOG.md](CHANGELOG.md)).
+**Current version: v0.5.0** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## ✨ What it does today
 
@@ -18,6 +18,13 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 - Create a campaign, invite players and start it. Starting crowns a Dungeon Master and opens Session 1.
 - Switch between campaigns from the top bar. Your current campaign is remembered on the server.
 - See the party at a glance: compact chips on the Adventurer's Hall, framed character cards on the Campaign page.
+
+### 🧝 Characters
+- Create your character with a step form, one per campaign.
+- A character sheet with **Information, Abilities, Features and Diary** pages. Edit your race, class, level, ability scores, skills, pictures and more, right on the sheet.
+- **Multiclassing**, with a level and subclass for each class, and a maximum hit points box.
+- A private **diary** with coloured ribbons.
+- Open your party members' sheets, read-only.
 
 ### 📜 Game sessions
 - **Every session of the campaign**, newest first, with its number, title, date, party gold, an **In Progress / Done** status and a summary block. The summary is ready for an AI recap later.
@@ -33,6 +40,7 @@ One toolbar, four buttons, one sentence each:
 | 🎲 **Skill Check** | Who · what for (Perception, Stealth…) · the dice roll · **Pass / Fail** |
 | ✏️ **Notes** | *What happened?* The story beats between the dice |
 
+- The **Character** lists show your real party: character names, or the account name for players who haven't made one yet.
 - Every quick log has a one-line **Notes** box.
 - A **Current Entry** preview shows exactly how the line will look before you hit **+ Add Entry**.
 - ☕ **Short Rest** and 🏕️ **Long Rest** add a party rest to the log with a single click. They're disabled mid-fight, because nobody naps during a goblin ambush.
@@ -48,6 +56,7 @@ Combat state is *read from the log itself*, so a page refresh never loses the fi
 
 ### 🪶 The session log
 - A timeline of every entry, **newest on top**, each with a coloured icon marker that matches its badge.
+- Each line shows the character's **profile picture**.
 - Dice rolls get their own line, e.g. *🎲 Perception Roll: 15 (+2 = 17): **PASSED***. A natural 1 turns red, and a natural 20 glows gold. ✨
 - Rests and Roll Initiative entries have a light tint so the milestones stand out as you scroll.
 - The log grows up to 600px, then scrolls, so the page doesn't keep getting longer.
@@ -76,7 +85,7 @@ UI improvements: the quick logger now stays fixed to the bottom of the screen wh
 
 ### Next up on the session page
 - [ ] **Loots panel**: wire it to the real log (party gold and items gained are already calculated from log lines).
-- [ ] **Characters Present panel**: pick who's at the table this session.
+- [ ] **Characters Present panel**: save who's at the table. It already lists each character's name and class, but the ticks aren't stored yet.
 - [ ] Rest details: hit dice spent, HP and spell slots regained, and who rested.
 - [ ] **Next Round** control in combat, and initiative turn tracking.
 - [ ] Initiative modifiers (DEX) pulled from character sheets.
@@ -86,7 +95,7 @@ UI improvements: the quick logger now stays fixed to the bottom of the screen wh
 
 ### Bigger quests
 - [ ] **Milestones**: a button on the character sheet that adds a story milestone to the biography.
-- [ ] **Character sheets**: view and edit a character after creating it (the session page already uses each player's character name, class and picture).
+- [ ] **Character sheets**: the Equipment and Tools pages.
 - [ ] **Finish the invites flow**: an `/invitations/:token` landing page with login/register prefill, a notification bell, and auto-verifying the email of players who sign up through an invite.
 - [ ] **Guild registration**
 - [ ] **Class saving throws**: tick the saving throws a class is proficient in automatically.
