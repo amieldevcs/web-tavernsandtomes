@@ -247,14 +247,12 @@ watch(() => store.events, (events) => {
     </div>
 
     <!-- session logger toolbar (quick logs), for writers only.
-         Sticky, not fixed: it sits 30px under the panels and only pins itself to the bottom
-         of the screen once the page is taller than the screen. It must be a direct child of
-         <main> (no wrapper div) or sticky has no room to move. The negative margins cancel
-         main's padding so it reaches from the sidebar to the right edge and the bottom. -->
+         Always fixed to the bottom of the screen; the component reserves its own space here,
+         30px under the panels. -mb-8 cancels main's bottom padding, which the bar would hide. -->
     <SessionToolbar
         v-if="canWrite"
         :editing="editing"
-        class="mt-[30px] -mx-4 -mb-8 md:-mx-8"
+        class="mt-[30px] -mb-8"
         @done-editing="editing = null"
     />
 
