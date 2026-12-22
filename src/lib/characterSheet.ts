@@ -20,12 +20,13 @@ export const PARTY_SHEET_SECTIONS = SHEET_SECTIONS
   .filter((s) => s.route !== 'character-diary')
   .map((s) => ({ ...s, route: `party-${s.route}` }))
 
-// The API stores plain lists; expert = in the expertise list, proficient = only in the other.
+// A saving throw is proficient or not: 5e has no expertise in saves. saving_throw_expertise
+// (still in the API) is ignored, so a save stored as expert counts as proficient.
 export function saveLevel(c: CharacterSheet, key: AbilityKey): ProficiencyLevel {
-  if (c.saving_throw_expertise.includes(key)) return 'expert'
   return c.saving_throw_proficiencies.includes(key) ? 'proficient' : 'none'
 }
 
+// The API stores plain lists; expert = in the expertise list, proficient = only in the other.
 export function skillLevel(c: CharacterSheet, key: SkillKey): ProficiencyLevel {
   if (c.skill_expertise.includes(key)) return 'expert'
   return c.skill_proficiencies.includes(key) ? 'proficient' : 'none'

@@ -70,7 +70,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-UI improvements: the quick logger now stays fixed to the bottom of the screen while you scroll the session page.
+UI improvements: the quick logger now stays fixed to the bottom of the screen while you scroll the session page, and saving throws are only proficient or not, on the character sheet and in its forms, because 5e has no expertise in saves.
 
 ## 🗺️ Roadmap / To-do
 
@@ -89,6 +89,7 @@ UI improvements: the quick logger now stays fixed to the bottom of the screen wh
 - [ ] **Character sheets**: view and edit a character after creating it (the session page already uses each player's character name, class and picture).
 - [ ] **Finish the invites flow**: an `/invitations/:token` landing page with login/register prefill, a notification bell, and auto-verifying the email of players who sign up through an invite.
 - [ ] **Guild registration**
+- [ ] **Class saving throws**: tick the saving throws a class is proficient in automatically.
 - [ ] **Hit points**: record damage and healing, so the party cards show who is hurt.
 - [ ] **Remove a member** from a campaign
 - [ ] **Spells** page

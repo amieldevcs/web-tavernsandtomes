@@ -45,17 +45,15 @@ const scoreOf = computed(() => {
 // The API stores plain lists (saving_throw_proficiencies, skill_proficiencies,
 // skill_expertise). The dropdowns speak in levels, so these translate both ways.
 // Expert = in BOTH lists (proficiencies + expertise), which is what the API expects.
+// Saving throws are only proficient or not: 5e has no expertise in saves.
 
 function saveLevel(key: AbilityKey): ProficiencyLevel {
-    if (form.value.saving_throw_expertise.includes(key)) return 'expert'
     return form.value.saving_throw_proficiencies.includes(key) ? 'proficient' : 'none'
 }
 
 function setSaveLevel(key: AbilityKey, level: ProficiencyLevel) {
     const proficient = form.value.saving_throw_proficiencies.filter((k) => k !== key)
-    const expert = form.value.saving_throw_expertise.filter((k) => k !== key)
     form.value.saving_throw_proficiencies = level === 'none' ? proficient : [...proficient, key]
-    form.value.saving_throw_expertise = level === 'expert' ? [...expert, key] : expert
 }
 
 function skillLevel(key: SkillKey): ProficiencyLevel {
@@ -157,7 +155,7 @@ function onFirstSaveShiftTab(e: KeyboardEvent) {
     <div class="flex flex-wrap items-end gap-3">
         <div>
             <span id="proficiency_bonus_label" class="block font-tavern text-lg font-bold text-almond">Proficiency Bonus</span>
-            <p class="text-xs text-almond">Set by level (+2 at level 1, up to +6 at 17). Proficient adds it once, Expert twice.</p>
+            <p class="text-xs text-almond">Set by level (+2 at level 1, up to +6 at 17). Proficient adds it once, Expert (skills only) twice.</p>
         </div>
         <output
             id="proficiency_bonus"
@@ -223,7 +221,6 @@ function onFirstSaveShiftTab(e: KeyboardEvent) {
                         >
                             <option value="none">—</option>
                             <option value="proficient">Proficient</option>
-                            <option value="expert">Expert</option>
                         </select>
                     </div>
                 </li>
@@ -253,9 +250,6 @@ function onFirstSaveShiftTab(e: KeyboardEvent) {
 
     <p v-if="listError('saving_throw_proficiencies')" class="text-sm text-red" role="alert">
         {{ listError('saving_throw_proficiencies') }}
-    </p>
-    <p v-if="listError('saving_throw_expertise')" class="text-sm text-red" role="alert">
-        {{ listError('saving_throw_expertise') }}
     </p>
     <p v-if="listError('skill_proficiencies')" class="text-sm text-red" role="alert">
         {{ listError('skill_proficiencies') }}
