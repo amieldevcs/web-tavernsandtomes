@@ -1,0 +1,55 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import GlyphButton from '@/components/common/GlyphButton.vue'
+import SheetHeading from '@/components/characters/sheet/SheetHeading.vue'
+import SheetPanel from '@/components/characters/sheet/SheetPanel.vue'
+import ToolsForm from '@/components/characters/sheet/ToolsForm.vue'
+import { useSheetEditable } from '@/composables/useSheetEditor'
+import { formatModifier } from '@/lib/abilities'
+import { classNames, knownTools, openToolChoices } from '@/lib/characterSheet'
+import type { CharacterSheet } from '@/types/character'
+
+// Section 5: the tools the race and the classes give. Some are fixed, some the player chooses.
+const props = defineProps<{ character: CharacterSheet }>()
+
+const editable = useSheetEditable()
+const editing = ref(false)
+
+const tools = computed(() => knownTools(props.character.tool_grants))
+const open = computed(() => openToolChoices(props.character.tool_grants))
+const hasChoice = computed(() => props.character.tool_grants.some((g) => g.choose > 0))
+</script>
+
+<template>
+    <SheetHeading title="Tool Proficiencies" eyebrow="The work of skilled hands" />
+
+    <SheetPanel title="Tools" icon="anvil">
+        <ToolsForm v-if="editing" :character="character" @done="editing = false" />
+        <template v-else>
+            <p v-if="!character.tool_grants.length" class="py-4 text-center text-sm text-almond">
+                {{ character.race.name }} and {{ classNames(character) }} don't give any tool proficiencies.
+            </p>
+
+            <div v-if="editable && hasChoice" class="mb-2 flex justify-end">
+                <GlyphButton label="Choose Tools" size="sm" intent="secondary" icon="quill-ink" @click="editing = true" />
+            </div>
+
+            <ul v-if="tools.length" class="grid gap-x-8 md:grid-cols-2">
+                <li v-for="t in tools" :key="t.name" class="flex items-center justify-between gap-4 border-b border-paper-edge py-2.5">
+                    <div class="min-w-0">
+                        <p class="font-tavern text-lg leading-tight text-ink">{{ t.name }}</p>
+                        <p class="text-xs text-almond">{{ t.sources.join(', ') }}</p>
+                    </div>
+                    <p class="font-bold text-ink">{{ formatModifier(character.proficiency_bonus) }}</p>
+                </li>
+            </ul>
+            <p v-if="tools.length" class="mt-3 text-xs text-almond">
+                Add this bonus to an ability check made with the tool. Your DM says which ability.
+            </p>
+
+            <p v-for="o in open" :key="o.source" class="mt-3 text-center text-sm text-maroon">
+                {{ o.source }}: {{ o.count }} {{ o.count === 1 ? 'tool' : 'tools' }} still to choose.
+            </p>
+        </template>
+    </SheetPanel>
+</template>

@@ -5,7 +5,7 @@ import SheetHeading from '@/components/characters/sheet/SheetHeading.vue'
 import { PARTY_SHEET_SECTIONS, SHEET_SECTIONS } from '@/lib/characterSheet'
 import type { CharacterSheet } from '@/types/character'
 
-// Stand-in for the sections that aren't designed yet (equipment, tool proficiencies).
+// Stand-in for the sections that aren't designed yet (equipment).
 // Every section receives the character; declared so Vue doesn't put it on the DOM.
 defineProps<{ character: CharacterSheet }>()
 
