@@ -129,6 +129,14 @@ export interface ToolGrant {
   options: { id: number; name: string }[]
 }
 
+// One thing the character is trained with ("Light armor", "Simple weapons", "Warhammer") and the
+// races and classes that give it.
+export interface EquipmentProficiency {
+  key: string
+  name: string
+  sources: string[]
+}
+
 // CharacterSheetResource (GET /characters/{id}): the character plus what only the sheet needs.
 export interface CharacterSheet extends Character {
   // null when the rules data has no value for this race.
@@ -142,6 +150,8 @@ export interface CharacterSheet extends Character {
   classes: ClassLevel[]
   // Where the tool proficiencies come from: race first, then class by class.
   tool_grants: ToolGrant[]
+  // Worked out by the API from the race, classes and subclasses, so it can't be edited.
+  equipment_proficiencies: { armor: EquipmentProficiency[]; weapons: EquipmentProficiency[] }
   race_traits: RaceTrait[]
   // Features gained so far, class by class, lowest level first.
   class_features: ClassFeature[]

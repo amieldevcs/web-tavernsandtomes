@@ -79,7 +79,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-The character sheet's Tool Proficiencies page: it lists the tools a race and class give and where each one comes from, and players pick the ones they may choose.
+The character sheet's Equipment page: it lists the armor, shields and weapons a character is proficient with and which race or class gives each one. Next are the items the character owns.
 
 ## 🗺️ Roadmap / To-do
 
@@ -96,7 +96,8 @@ The character sheet's Tool Proficiencies page: it lists the tools a race and cla
 ### Bigger quests
 - [ ] **Backgrounds**: pick one in character creation and get its skills, tools and languages.
 - [ ] **Milestones**: a button on the character sheet that adds a story milestone to the biography.
-- [ ] **Character sheets**: the Equipment and Tools pages.
+- [ ] **Character sheets**: the items on the Equipment page.
+- [ ] **Weapon choices**: pick the weapons a Hobgoblin, Kensei or Bladesinger chooses.
 - [ ] **Finish the invites flow**: an `/invitations/:token` landing page with login/register prefill, a notification bell, and auto-verifying the email of players who sign up through an invite.
 - [ ] **Guild registration**
 - [ ] **Class saving throws**: tick the saving throws a class is proficient in automatically.
