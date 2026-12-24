@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import EquipmentProficienciesPanel from '@/components/characters/sheet/EquipmentProficienciesPanel.vue'
 import ItemsPanel from '@/components/characters/sheet/ItemsPanel.vue'
 import SheetHeading from '@/components/characters/sheet/SheetHeading.vue'
 import type { CharacterSheet } from '@/types/character'
 
-// Section 3: what the character owns, and what they can use well.
+// Section 3: what the character has equipped and carries.
 defineProps<{ character: CharacterSheet }>()
 </script>
 
@@ -13,6 +12,5 @@ defineProps<{ character: CharacterSheet }>()
 
     <div class="grid min-w-0 gap-6">
         <ItemsPanel :character="character" />
-        <EquipmentProficienciesPanel :character="character" />
     </div>
 </template>

@@ -69,8 +69,17 @@ describe('ItemsPanel', () => {
     const wrapper = panel([owned])
     expect(wrapper.text()).toContain('AC 16 · Strength 13 · Stealth disadvantage')
     expect(wrapper.text()).toContain('Not proficient')
-    await wrapper.get('button[aria-pressed]').trigger('click')
+    await wrapper.get('button[aria-label="Equip Chain Mail"]').trigger('click')
     expect(api.patch).toHaveBeenCalledWith('/characters/5/items/9', { is_equipped: true })
+  })
+
+  it('keeps equipped items out of the inventory', () => {
+    const [worn, inventory] = panel([{ ...owned, is_equipped: true }, { ...owned, id: 10, name: 'Maul', kind: 'weapon', armor: null }])
+      .findAll('section.sheet-panel').map((s) => s.text())
+    expect(worn).toContain('Chain Mail')
+    expect(worn).not.toContain('Maul')
+    expect(inventory).toContain('Maul')
+    expect(inventory).not.toContain('Chain Mail')
   })
 
   it('offers starting items only to the player of a character with nothing', () => {

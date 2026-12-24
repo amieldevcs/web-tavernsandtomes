@@ -10,7 +10,7 @@ export const SHEET_SECTIONS = [
   { route: 'character-abilities', label: 'Abilities & Skills', icon: 'muscle-up' },
   { route: 'character-equipment', label: 'Equipment & Inventory', icon: 'shield' },
   { route: 'character-features', label: 'Traits & Features', icon: 'dragon' },
-  { route: 'character-tools', label: 'Tool Proficiencies', icon: 'anvil' },
+  { route: 'character-tools', label: 'Proficiencies', icon: 'anvil' },
   { route: 'character-diary', label: 'Diary', icon: 'quill-ink' },
 ] as const
 

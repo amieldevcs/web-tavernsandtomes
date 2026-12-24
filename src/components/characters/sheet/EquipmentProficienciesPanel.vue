@@ -13,7 +13,7 @@ const groups = computed(() => [
 </script>
 
 <template>
-    <SheetPanel title="Proficiencies" icon="crossed-swords">
+    <SheetPanel title="Armor & Weapons" icon="crossed-swords">
         <div class="grid gap-x-8 gap-y-5 md:grid-cols-2">
             <section v-for="g in groups" :key="g.title" :aria-label="g.title">
                 <h4 class="font-playfair font-bold text-maroon">{{ g.title }}</h4>
