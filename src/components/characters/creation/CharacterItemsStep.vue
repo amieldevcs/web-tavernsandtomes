@@ -1,11 +1,16 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import StartingItemsPicker from '@/components/characters/StartingItemsPicker.vue'
 import type { CharacterForm, StepErrors } from './types'
 
 // Starting items step. Optional: the Equipment page offers the same choices to a character
 // without items.
 const form = defineModel<CharacterForm>({ required: true })
-defineProps<{ errors: StepErrors }>()
+const props = defineProps<{ errors: StepErrors }>()
+
+// The API names the exact spot (starting_equipment.0.packs...), so any key that starts with it.
+const problem = computed(() =>
+    Object.entries(props.errors).find(([key]) => key.startsWith('starting_equipment'))?.[1]?.[0])
 </script>
 
 <template>
@@ -18,6 +23,6 @@ defineProps<{ errors: StepErrors }>()
             v-model="form.starting_equipment"
             :class-id="form.class_id" :race-id="form.race_id" :subclass-id="form.subclass_id"
         />
-        <p v-if="errors.starting_equipment" class="mt-4 text-sm text-red" role="alert">{{ errors.starting_equipment[0] }}</p>
+        <p v-if="problem" class="mt-4 text-sm text-red" role="alert">{{ problem }}</p>
     </template>
 </template>

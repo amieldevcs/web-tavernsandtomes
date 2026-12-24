@@ -3,6 +3,13 @@ import type { StartingChoice, StartingItem } from '@/types/rules'
 
 // The logic behind choosing starting items. Pure functions (see __tests__/startingEquipment.spec.ts).
 
+// One item in a pack the player changed.
+export interface PackLine {
+  id: number
+  name: string
+  quantity: number
+}
+
 // One choice while it's being filled in.
 export interface StartingDraft {
   choice: number
@@ -11,6 +18,8 @@ export interface StartingDraft {
   option: string | null
   // One slot per pick of the chosen option, null = still empty.
   picks: (number | null)[]
+  // Changed packs by slug, with their complete contents. Not in here = the standard pack.
+  packs: Record<string, PackLine[]>
 }
 
 // A draft for every choice. Answers in `old` that still fit are kept, so going back to the step
@@ -28,13 +37,14 @@ export function startingDrafts(choices: StartingChoice[], old: StartingDraft[] =
         const id = before?.option === option.option ? before.picks[i] : null
         return pick.options.some((o) => o.id === id) ? id! : null
       }) ?? [],
+      packs: before && before.option === option?.option ? before.packs : {},
     }
   })
 }
 
 // 'empty' = the player chose nothing yet (what they simply get doesn't count).
 export function startingProgress(drafts: StartingDraft[]): 'empty' | 'partial' | 'complete' {
-  if (!drafts.some((d) => (d.open && d.option !== null) || d.picks.some((id) => id !== null))) return 'empty'
+  if (!drafts.some((d) => (d.open && d.option !== null) || d.picks.some((id) => id !== null) || Object.keys(d.packs).length > 0)) return 'empty'
   return isComplete(drafts) ? 'complete' : 'partial'
 }
 
@@ -45,7 +55,14 @@ export function isComplete(drafts: StartingDraft[]): boolean {
 // What the API gets: everything, or nothing while it isn't finished.
 export function startingAnswers(drafts: StartingDraft[]): StartingAnswer[] {
   if (startingProgress(drafts) !== 'complete') return []
-  return drafts.map((d) => ({ choice: d.choice, option: d.option!, picks: d.picks.map((id) => id!) }))
+  return drafts.map((d) => ({
+    choice: d.choice,
+    option: d.option!,
+    picks: d.picks.map((id) => id!),
+    packs: Object.entries(d.packs).map(([slug, lines]) => ({
+      slug, items: lines.map(({ id, quantity }) => ({ id, quantity })),
+    })),
+  }))
 }
 
 // "20 × Arrow"

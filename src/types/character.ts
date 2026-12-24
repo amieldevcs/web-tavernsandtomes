@@ -40,6 +40,8 @@ export interface StartingAnswer {
   choice: number
   option: string
   picks: number[]
+  // Only the packs whose contents the player changed.
+  packs: { slug: string; items: { id: number; quantity: number }[] }[]
 }
 
 // The scores and proficiencies: what the Skills step and the sheet's Abilities section edit.

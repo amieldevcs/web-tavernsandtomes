@@ -26,15 +26,25 @@ describe('starting equipment', () => {
     expect(startingAnswers(drafts)).toEqual([])
     drafts[0].picks[1] = 7
     expect(startingAnswers(drafts)).toEqual([
-      { choice: 1, option: 'b', picks: [7, 7] },
-      { choice: 2, option: 'a', picks: [] },
+      { choice: 1, option: 'b', picks: [7, 7], packs: [] },
+      { choice: 2, option: 'a', picks: [], packs: [] },
     ])
   })
 
   it('keeps earlier answers that still fit', () => {
-    const old = (o: string, picks: (number | null)[]) => [{ choice: 1, open: true, option: o, picks }]
+    const old = (o: string, picks: (number | null)[]) => [{ choice: 1, open: true, option: o, picks, packs: {} }]
     expect(startingDrafts(choices, old('b', [7, 99]))[0]).toMatchObject({ option: 'b', picks: [7, null] })
     expect(startingDrafts(choices, old('c', []))[0]!.option).toBeNull() // not allowed anymore
+  })
+
+  it('sends only changed packs, and keeps them with their option', () => {
+    const rope = [{ id: 3, name: 'Rope', quantity: 2 }]
+    const drafts = startingDrafts(choices)
+    drafts[1] = { ...drafts[1]!, packs: { 'explorers-pack': rope } }
+    expect(startingProgress(drafts)).toBe('partial') // not lost silently
+    drafts[0] = { ...drafts[0]!, option: 'a' }
+    expect(startingAnswers(drafts)[1]!.packs).toEqual([{ slug: 'explorers-pack', items: [{ id: 3, quantity: 2 }] }])
+    expect(startingDrafts(choices, drafts)[1]!.packs).toEqual({ 'explorers-pack': rope })
   })
 
   it('notices an empty catalog', () => {

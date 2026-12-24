@@ -79,7 +79,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-The character sheet's Proficiencies and Equipment pages. Proficiencies lists the armor, shields, weapons and tools a character is trained with. Equipment shows what they have equipped and their inventory: players pick their class's starting items while creating a character (or later on this page) and equip armor, which sets the Armor Class.
+The character sheet's Proficiencies and Equipment pages. Proficiencies lists the armor, shields, weapons and tools a character is trained with. Equipment shows what they have equipped and their inventory: players pick their class's starting items while creating a character (or later on this page), can change what's inside a pack, and equip armor, which sets the Armor Class.
 
 ## 🗺️ Roadmap / To-do
 

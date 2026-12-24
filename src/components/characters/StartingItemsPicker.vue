@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import SearchSelect from '@/components/common/SearchSelect.vue'
+import PackEditor from './PackEditor.vue'
 import { fetchStartingEquipment } from '@/api/rules'
-import { catalogReady, itemLabel, startingDrafts, startingProgress, type StartingDraft } from '@/lib/startingEquipment'
-import type { StartingChoice, StartingOption } from '@/types/rules'
+import { catalogReady, itemLabel, startingDrafts, startingProgress, type PackLine, type StartingDraft } from '@/lib/startingEquipment'
+import type { StartingChoice, StartingEquipment, StartingOption } from '@/types/rules'
 
 // Choosing the starting items of a class. Used by character creation and by the Equipment page of
 // a character that has none yet. The v-model has one draft per choice.
@@ -11,6 +12,7 @@ const drafts = defineModel<StartingDraft[]>({ required: true })
 const props = defineProps<{ classId: number; raceId: number | null; subclassId: number | null }>()
 
 const choices = ref<StartingChoice[]>([])
+const packItems = ref<StartingEquipment['packItems']>([])
 const state = ref<'loading' | 'error' | 'ready'>('loading')
 
 let request = 0
@@ -18,9 +20,10 @@ async function load() {
     const mine = ++request
     state.value = 'loading'
     try {
-        const loaded = await fetchStartingEquipment(props.classId, props.raceId, props.subclassId)
+        const { choices: loaded, packItems: items } = await fetchStartingEquipment(props.classId, props.raceId, props.subclassId)
         if (mine !== request) return // a newer class was asked for meanwhile
         choices.value = loaded
+        packItems.value = items
         drafts.value = catalogReady(loaded) ? startingDrafts(loaded, drafts.value) : []
         state.value = 'ready'
     } catch {
@@ -40,12 +43,23 @@ function draft(choice: number): StartingDraft | undefined {
 
 function choose(choice: number, option: StartingOption) {
     drafts.value = drafts.value.map((d) =>
-        d.choice === choice ? { ...d, option: option.option, picks: option.picks.map(() => null) } : d)
+        d.choice === choice ? { ...d, option: option.option, picks: option.picks.map(() => null), packs: {} } : d)
 }
 
 function pick(choice: number, slot: number, id: number | null) {
     drafts.value = drafts.value.map((d) =>
         d.choice === choice ? { ...d, picks: d.picks.map((old, i) => (i === slot ? id : old)) } : d)
+}
+
+// null = back to the standard contents.
+function changePack(choice: number, slug: string, contents: PackLine[] | null) {
+    drafts.value = drafts.value.map((d) => {
+        if (d.choice !== choice) return d
+        const packs = { ...d.packs }
+        if (contents) packs[slug] = contents
+        else delete packs[slug]
+        return { ...d, packs }
+    })
 }
 
 // Everything in an option as short lines: "Shield", "20 × Arrow", "Any martial weapon", "15 gold".
@@ -100,10 +114,20 @@ function lines(o: StartingOption): string[] {
                             @update:model-value="pick(c.choice, i, $event)"
                         />
                     </div>
-                    <details v-for="p in o.packs" :key="p.name" class="px-3 pb-3 text-xs text-almond">
-                        <summary class="cursor-pointer">What's in the {{ p.name }}</summary>
-                        {{ p.items.map(itemLabel).join(', ') }}
-                    </details>
+                    <template v-if="draft(c.choice)?.option === o.option">
+                        <PackEditor
+                            v-for="p in o.packs" :id="`starting-${c.choice}-${o.option}-${p.slug}`" :key="p.slug" class="px-3 pb-3"
+                            :pack="p" :options="packItems" :model-value="draft(c.choice)?.packs[p.slug] ?? null"
+                            @update:model-value="changePack(c.choice, p.slug, $event)"
+                        />
+                    </template>
+                    <!-- Not chosen: only show what's inside -->
+                    <template v-else>
+                        <details v-for="p in o.packs" :key="p.slug" class="px-3 pb-3 text-xs text-almond">
+                            <summary class="cursor-pointer">What's in the {{ p.name }}</summary>
+                            {{ p.items.map(itemLabel).join(', ') }}
+                        </details>
+                    </template>
                 </div>
             </div>
         </fieldset>
@@ -122,10 +146,11 @@ function lines(o: StartingOption): string[] {
                             @update:model-value="pick(c.choice, i, $event)"
                         />
                     </div>
-                    <details v-for="p in o.packs" :key="p.name" class="text-xs text-almond">
-                        <summary class="cursor-pointer">What's in the {{ p.name }}</summary>
-                        {{ p.items.map(itemLabel).join(', ') }}
-                    </details>
+                    <PackEditor
+                        v-for="p in o.packs" :id="`starting-${c.choice}-${o.option}-${p.slug}`" :key="p.slug" class="mt-2"
+                        :pack="p" :options="packItems" :model-value="draft(c.choice)?.packs[p.slug] ?? null"
+                        @update:model-value="changePack(c.choice, p.slug, $event)"
+                    />
                 </template>
             </template>
         </section>

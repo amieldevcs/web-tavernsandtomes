@@ -1,5 +1,5 @@
 import api from '@/api/client'
-import type { RuleClass, RuleRace, Ruleset, StartingChoice } from '@/types/rules'
+import type { RuleClass, RuleRace, Ruleset, StartingChoice, StartingEquipment } from '@/types/rules'
 
 // Pickable races of one ruleset, sorted by name.
 export async function fetchRaces(ruleset: Ruleset): Promise<RuleRace[]> {
@@ -18,9 +18,9 @@ export async function fetchStartingEquipment(
   classId: number,
   raceId: number | null,
   subclassId: number | null,
-): Promise<StartingChoice[]> {
-  const { data } = await api.get<{ data: StartingChoice[] }>('/rules/starting-equipment', {
+): Promise<StartingEquipment> {
+  const { data } = await api.get<{ data: StartingChoice[]; pack_items: StartingEquipment['packItems'] }>('/rules/starting-equipment', {
     params: { class_id: classId, race_id: raceId, subclass_id: subclassId }, // axios leaves null out
   })
-  return data.data
+  return { choices: data.data, packItems: data.pack_items }
 }
