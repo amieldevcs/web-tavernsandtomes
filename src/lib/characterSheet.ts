@@ -45,10 +45,21 @@ export function hitDice(c: CharacterSheet): string {
   return [...pools].map(([die, count]) => `${count}d${die}`).join(' + ')
 }
 
-// AC without armor: 10 + DEX. Armor, shields and class rules (a Monk's Unarmored Defense)
-// come with the equipment section.
-export function unarmoredArmorClass(c: CharacterSheet): number {
-  return 10 + abilityModifier(c.abilities.dex)
+// AC from what is equipped: the armor's number plus DEX (as much as the armor allows), or
+// 10 + DEX without armor. A shield adds its own. Class rules (a Monk's Unarmored Defense) and
+// magic items aren't counted yet.
+export function armorClass(c: CharacterSheet): { value: number; note: string } {
+  const worn = c.items.filter((i) => i.is_equipped && i.armor)
+  const armor = worn.find((i) => i.category !== 'shield')
+  const shield = worn.find((i) => i.category === 'shield')
+  const dex = abilityModifier(c.abilities.dex)
+  // Heavy armor ignores DEX completely, so a negative modifier doesn't count either.
+  const max = armor?.armor?.max_dex_bonus ?? null
+  const fromDex = max === 0 ? 0 : max === null ? dex : Math.min(dex, max)
+  return {
+    value: (armor?.armor?.base_ac ?? 10) + fromDex + (shield?.armor?.base_ac ?? 0),
+    note: [armor?.name ?? 'Unarmored', shield?.name].filter(Boolean).join(' + '),
+  }
 }
 
 // 10 + the Perception bonus.

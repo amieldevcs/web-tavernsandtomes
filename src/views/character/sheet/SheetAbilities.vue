@@ -8,12 +8,12 @@ import SheetHeading from '@/components/characters/sheet/SheetHeading.vue'
 import SheetPanel from '@/components/characters/sheet/SheetPanel.vue'
 import { useSheetEditable } from '@/composables/useSheetEditor'
 import { ABILITIES, abilityModifier, formatModifier } from '@/lib/abilities'
-import { classNames, hitDice, passivePerception, unarmoredArmorClass } from '@/lib/characterSheet'
+import { armorClass, classNames, hitDice, passivePerception } from '@/lib/characterSheet'
 import type { CharacterSheet } from '@/types/character'
 
 // Section 2: abilities in one column, combat numbers in the other. Scores, saving throws and skills
 // can be edited. The vitals can't: proficiency follows the level, passive perception the skill, and
-// armor class will come from the equipped items.
+// armor class the equipped items.
 const props = defineProps<{ character: CharacterSheet }>()
 
 const editable = useSheetEditable()
@@ -22,7 +22,7 @@ const editing = ref(false)
 const stats = computed(() => {
     const c = props.character
     return [
-        { label: 'Armor Class', value: String(unarmoredArmorClass(c)), note: 'Unarmored' },
+        { label: 'Armor Class', value: String(armorClass(c).value), note: armorClass(c).note },
         { label: 'Speed', value: c.speed === null ? '—' : String(c.speed), note: 'Feet' },
         { label: 'Hit Die', value: [...new Set(c.classes.map((k) => `d${k.hit_die}`))].join('/'), note: classNames(c) },
         { label: 'Proficiency', value: formatModifier(c.proficiency_bonus), note: 'Bonus' },

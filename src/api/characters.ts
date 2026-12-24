@@ -6,6 +6,7 @@ import type {
   CharacterPayload,
   CharacterSheet,
   CharacterUpdate,
+  StartingAnswer,
 } from '@/types/character'
 
 // Creates the logged-in user's character in a campaign (one per campaign; a second
@@ -14,6 +15,7 @@ import type {
 // Sent as multipart/form-data because it can carry the two images. In form-data:
 // - lists are repeated keys with [] (skill_proficiencies[]=stealth&skill_proficiencies[]=...),
 //   and an empty list is simply left out (the API reads "missing" as []),
+// - lists of objects name every field (starting_equipment[0][option]=a),
 // - null values are left out too (the API reads "missing" as null),
 // - numbers become strings (the API's "integer" rule accepts numeric strings).
 // We don't set Content-Type ourselves: the browser adds it with the multipart boundary.
@@ -30,12 +32,17 @@ export async function createCharacter(
 
 function toFormData(payload: object): FormData {
   const body = new FormData()
-  for (const [key, value] of Object.entries(payload)) {
-    if (value === null || value === undefined) continue
+  const add = (key: string, value: unknown) => {
+    if (value === null || value === undefined) return
     if (value instanceof File) body.append(key, value)
-    else if (Array.isArray(value)) value.forEach((item) => body.append(`${key}[]`, String(item)))
-    else body.append(key, String(value))
+    else if (Array.isArray(value)) {
+      // Objects need their position, or PHP can't tell which fields belong together.
+      value.forEach((item, i) => add(item !== null && typeof item === 'object' ? `${key}[${i}]` : `${key}[]`, item))
+    } else if (typeof value === 'object') {
+      for (const [field, inner] of Object.entries(value)) add(`${key}[${field}]`, inner)
+    } else body.append(key, String(value))
   }
+  for (const [key, value] of Object.entries(payload)) add(key, value)
   return body
 }
 
@@ -58,6 +65,18 @@ export async function updatePictures(
   pictures: Pick<CharacterPayload, 'character_image' | 'profile_picture'>,
 ): Promise<CharacterSheet> {
   const { data } = await api.post<{ data: CharacterSheet }>(`/characters/${characterId}/pictures`, toFormData(pictures))
+  return data.data
+}
+
+// Gives a character without items its starting items. Works once.
+export async function chooseStartingEquipment(characterId: number, answers: StartingAnswer[]): Promise<CharacterSheet> {
+  const { data } = await api.post<{ data: CharacterSheet }>(
+    `/characters/${characterId}/starting-equipment`, { starting_equipment: answers })
+  return data.data
+}
+
+export async function equipItem(characterId: number, itemId: number, is_equipped: boolean): Promise<CharacterSheet> {
+  const { data } = await api.patch<{ data: CharacterSheet }>(`/characters/${characterId}/items/${itemId}`, { is_equipped })
   return data.data
 }
 

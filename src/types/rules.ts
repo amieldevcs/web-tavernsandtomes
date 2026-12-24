@@ -24,6 +24,30 @@ export interface RuleSubclass {
   source: string | null
 }
 
+// Starting items of a class (GET /rules/starting-equipment): take one option of every choice.
+export interface StartingItem {
+  id: number | null // null = not in the item catalog yet
+  slug: string
+  name: string
+  quantity: number
+}
+
+export interface StartingOption {
+  option: string // 'a', 'b'...
+  // false = "if proficient", and this race and class aren't.
+  allowed: boolean
+  gold: number
+  items: StartingItem[]
+  packs: { name: string; items: StartingItem[] }[]
+  // Open spots the player fills from a list ("Any martial weapon").
+  picks: { label: string; options: { id: number; name: string }[] }[]
+}
+
+export interface StartingChoice {
+  choice: number
+  options: StartingOption[]
+}
+
 export type CasterType = 'full' | 'half' | 'artificer' | 'third' | 'pact' | 'none'
 
 // One feature a class gains at a level. The classes list only carries level 1 features.

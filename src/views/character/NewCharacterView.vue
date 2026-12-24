@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import Panel from '@/components/elements/Panel.vue'
 import PanelTitle from '@/components/elements/PanelTitle.vue'
@@ -15,10 +15,12 @@ import CharacterBasicsStep from '@/components/characters/creation/CharacterBasic
 import CharacterClassStep from '@/components/characters/creation/CharacterClassStep.vue'
 import CharacterSkillsStep from '@/components/characters/creation/CharacterSkillsStep.vue'
 import CharacterImagesStep from '@/components/characters/creation/CharacterImagesStep.vue'
+import CharacterItemsStep from '@/components/characters/creation/CharacterItemsStep.vue'
 import type { CharacterForm } from '@/components/characters/creation/types'
 import { createCharacter } from '@/api/characters'
 import { ABILITIES, SCORE_MAX, SCORE_MIN, STARTING_LEVEL, proficiencyBonusForLevel } from '@/lib/abilities'
 import { parseApiError, type FieldErrors } from '@/lib/error'
+import { startingAnswers, startingProgress } from '@/lib/startingEquipment'
 import { useCampaignStore } from '@/stores/campaign'
 import characterImage from '@/assets/icons/d20-gold.png'
 
@@ -49,10 +51,14 @@ const form = reactive<CharacterForm>({
     skill_proficiencies: [],
     skill_expertise: [],
     saving_throw_expertise: [],
+    starting_equipment: [],
     // Profile step: the picked files (uploaded together with everything else on Create).
     character_image: null,
     profile_picture: null,
 })
+
+// Another class has other items, and race and subclass decide what's allowed: start over.
+watch(() => [form.race_id, form.class_id, form.subclass_id], () => { form.starting_equipment = [] })
 
 // Steps as data. `fields` says which form fields live on a step, so an error from the API
 // (keyed by field) can send the user back to the step where that field is.
@@ -64,7 +70,7 @@ const steps = [
     { key: 'class', title: 'Class', icon: 'crossed-swords', fields: ['class_id', 'subclass_id'] },
     { key: 'profile', title: 'Profile', icon: IconImage, fields: ['character_image', 'profile_picture'] },
     { key: 'skills', title: 'Skills/Abilities', icon: 'muscle-up', fields: [...ABILITIES.map((a) => a.column), 'saving_throw_proficiencies', 'saving_throw_expertise', 'skill_proficiencies', 'skill_expertise'] },
-    { key: 'items', title: 'Starting Items', icon: 'ammo-bag', fields: [] },
+    { key: 'items', title: 'Starting Items', icon: 'ammo-bag', fields: ['starting_equipment'] },
     { key: 'spells', title: 'Spells', icon: 'fairy-wand', fields: [] },
 ] as const
 
@@ -97,6 +103,10 @@ function validateStep(index: number): FieldErrors {
             const v = form[a.column]
             if (!Number.isInteger(v) || v < SCORE_MIN || v > SCORE_MAX) found[a.column] = [`${SCORE_MIN} to ${SCORE_MAX}.`]
         }
+    }
+    // Skipping the step is fine (the sheet offers it again), half an answer isn't.
+    if (key === 'items' && startingProgress(form.starting_equipment) === 'partial') {
+        found.starting_equipment = ['Finish choosing your items, or clear them to choose later.']
     }
     return found
 }
@@ -151,6 +161,7 @@ async function submit() {
             character_name: form.character_name.trim(),
             race_id: form.race_id,
             class_id: form.class_id,
+            starting_equipment: startingAnswers(form.starting_equipment),
             character_biography: form.character_biography.trim() || null,
         })
         // Re-read the campaign so my_character_id is set: the "create your character" panels
@@ -256,10 +267,7 @@ const STEP_LOOK = {
                     <CharacterSkillsStep v-else-if="currentKey === 'skills'" v-model="form" :errors="errors"
                         :proficiency-bonus="proficiencyBonusForLevel(STARTING_LEVEL)" />
 
-                    <!-- TODO: Starting Items -->
-                    <p v-else-if="currentKey === 'items'" class="text-sm text-stone">
-                        Starting items will be added here later. You can skip this step for now.
-                    </p>
+                    <CharacterItemsStep v-else-if="currentKey === 'items'" v-model="form" :errors="errors" />
 
                     <!-- TODO: Spells -->
                     <p v-else-if="currentKey === 'spells'" class="text-sm text-stone">

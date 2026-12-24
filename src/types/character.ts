@@ -28,9 +28,18 @@ export interface CharacterPayload {
   skill_proficiencies: SkillKey[]
   // Skills with expertise (double proficiency). Each one is also in skill_proficiencies.
   skill_expertise: SkillKey[]
+  // Answers for the starting items; empty = choose later on the sheet.
+  starting_equipment: StartingAnswer[]
   // Step 5. Optional; sent as files in a multipart request (see api/characters.ts).
   character_image: File | null
   profile_picture: File | null
+}
+
+// The chosen option of one starting item choice, with an item id for each open pick.
+export interface StartingAnswer {
+  choice: number
+  option: string
+  picks: number[]
 }
 
 // The scores and proficiencies: what the Skills step and the sheet's Abilities section edit.
@@ -137,6 +146,22 @@ export interface EquipmentProficiency {
   sources: string[]
 }
 
+// Something the character owns.
+export interface CharacterItem {
+  id: number
+  name: string
+  kind: 'weapon' | 'armor' | 'accessory' | 'other'
+  category: string // 'light-armor', 'shield', 'gear'...
+  description: string | null
+  quantity: number
+  is_equipped: boolean
+  // null = proficiency doesn't apply (rope).
+  is_proficient: boolean | null
+  // max_dex_bonus null = all of DEX counts. A shield's base_ac is added instead of set.
+  armor: { base_ac: number; max_dex_bonus: number | null; strength_required: number | null; stealth_disadvantage: boolean } | null
+  weapon: { damage_dice: string | null; two_handed_damage_dice: string | null; damage_type: string | null; properties: string[] } | null
+}
+
 // CharacterSheetResource (GET /characters/{id}): the character plus what only the sheet needs.
 export interface CharacterSheet extends Character {
   // null when the rules data has no value for this race.
@@ -152,6 +177,8 @@ export interface CharacterSheet extends Character {
   tool_grants: ToolGrant[]
   // Worked out by the API from the race, classes and subclasses, so it can't be edited.
   equipment_proficiencies: { armor: EquipmentProficiency[]; weapons: EquipmentProficiency[] }
+  gold: number
+  items: CharacterItem[]
   race_traits: RaceTrait[]
   // Features gained so far, class by class, lowest level first.
   class_features: ClassFeature[]
