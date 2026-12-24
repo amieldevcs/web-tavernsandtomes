@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import IconCheck from '~icons/material-symbols/Check'
+import IconEdit from '~icons/material-symbols/Edit'
 import SearchSelect from '@/components/common/SearchSelect.vue'
 import { itemLabel, type PackLine } from '@/lib/startingEquipment'
 import type { StartingPack } from '@/types/rules'
@@ -53,13 +55,20 @@ function add(id: number | null) {
 
 <template>
     <div class="text-xs text-almond">
-        <p>
-            <span class="font-bold">{{ pack.name }}{{ changed ? ' (changed)' : '' }}:</span>
-            {{ lines.length ? lines.map(itemLabel).join(', ') : 'empty' }}
-        </p>
-        <button v-if="!disabled" type="button" class="mt-1 underline hover:text-leather" :aria-expanded="editing" @click="toggle">
-            {{ editing ? 'Done' : 'Edit pack' }}<span class="sr-only">: {{ pack.name }}</span>
-        </button>
+        <div class="flex items-center justify-between gap-3">
+            <p class="min-w-0 font-tavern text-base font-bold text-leather">{{ pack.name }}{{ changed ? ' (changed)' : '' }}</p>
+            <!-- One button in one place: pencil to edit, check mark to save -->
+            <button
+                v-if="!disabled" type="button" :aria-expanded="editing" :title="editing ? 'Save pack' : 'Edit pack'"
+                :aria-label="`${editing ? 'Save' : 'Edit'} ${pack.name}`"
+                class="grid size-10 shrink-0 place-items-center rounded-md border-2 border-gold shadow transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                :class="editing ? 'bg-gold text-ink hover:bg-yellow' : 'bg-leather text-cream hover:bg-cedar'"
+                @click="toggle"
+            >
+                <component :is="editing ? IconCheck : IconEdit" class="size-6" aria-hidden="true" />
+            </button>
+        </div>
+        <p v-if="!editing" class="mt-1">{{ lines.length ? lines.map(itemLabel).join(', ') : 'Empty' }}</p>
 
         <div v-if="editing" class="mt-2 grid gap-2">
             <p>Agree on changes with your DM.</p>
