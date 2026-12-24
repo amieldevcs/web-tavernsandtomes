@@ -114,20 +114,14 @@ function lines(o: StartingOption): string[] {
                             @update:model-value="pick(c.choice, i, $event)"
                         />
                     </div>
-                    <template v-if="draft(c.choice)?.option === o.option">
-                        <PackEditor
-                            v-for="p in o.packs" :id="`starting-${c.choice}-${o.option}-${p.slug}`" :key="p.slug" class="px-3 pb-3"
-                            :pack="p" :options="packItems" :model-value="draft(c.choice)?.packs[p.slug] ?? null"
-                            @update:model-value="changePack(c.choice, p.slug, $event)"
-                        />
-                    </template>
-                    <!-- Not chosen: only show what's inside -->
-                    <template v-else>
-                        <details v-for="p in o.packs" :key="p.slug" class="px-3 pb-3 text-xs text-almond">
-                            <summary class="cursor-pointer">What's in the {{ p.name }}</summary>
-                            {{ p.items.map(itemLabel).join(', ') }}
-                        </details>
-                    </template>
+                    <!-- Editing the pack of another option also chooses that option -->
+                    <PackEditor
+                        v-for="p in o.packs" :id="`starting-${c.choice}-${o.option}-${p.slug}`" :key="p.slug" class="px-3 pb-3"
+                        :pack="p" :options="packItems" :active="draft(c.choice)?.option === o.option" :disabled="!o.allowed"
+                        :model-value="draft(c.choice)?.option === o.option ? draft(c.choice)?.packs[p.slug] ?? null : null"
+                        @edit="draft(c.choice)?.option !== o.option && choose(c.choice, o)"
+                        @update:model-value="changePack(c.choice, p.slug, $event)"
+                    />
                 </div>
             </div>
         </fieldset>
@@ -148,7 +142,7 @@ function lines(o: StartingOption): string[] {
                     </div>
                     <PackEditor
                         v-for="p in o.packs" :id="`starting-${c.choice}-${o.option}-${p.slug}`" :key="p.slug" class="mt-2"
-                        :pack="p" :options="packItems" :model-value="draft(c.choice)?.packs[p.slug] ?? null"
+                        :pack="p" :options="packItems" active :model-value="draft(c.choice)?.packs[p.slug] ?? null"
                         @update:model-value="changePack(c.choice, p.slug, $event)"
                     />
                 </template>

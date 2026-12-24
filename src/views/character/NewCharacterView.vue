@@ -244,15 +244,17 @@ const STEP_LOOK = {
 
         <Separator />
 
-        <form class="mt-4 overflow-x-clip" novalidate @submit.prevent="onEnter">
+        <form class="mt-4" novalidate @submit.prevent="onEnter">
             <!-- Each step slides in (from the right going forward, from the left going back)
-                 while the previous one fades out the other way. -->
+                 while the previous one fades out the other way. The slide is shorter than the
+                 panel's padding, so nothing has to be clipped (that would also cut off dropdowns
+                 and the buttons' glow). -->
             <Transition
                 mode="out-in"
                 enter-active-class="transition duration-250 ease-out motion-reduce:transition-none"
                 leave-active-class="transition duration-150 ease-in motion-reduce:transition-none"
-                :enter-from-class="direction === 'forward' ? 'translate-x-10 opacity-0' : '-translate-x-10 opacity-0'"
-                :leave-to-class="direction === 'forward' ? '-translate-x-10 opacity-0' : 'translate-x-10 opacity-0'"
+                :enter-from-class="direction === 'forward' ? 'translate-x-4 opacity-0' : '-translate-x-4 opacity-0'"
+                :leave-to-class="direction === 'forward' ? '-translate-x-4 opacity-0' : 'translate-x-4 opacity-0'"
             >
                 <div :key="current">
                     <h3 class="mb-4 font-tavern text-2xl font-bold text-almond">
@@ -279,7 +281,8 @@ const STEP_LOOK = {
 
             <p v-if="message" class="mt-5 text-sm text-red" role="alert">{{ message }}</p>
 
-            <div class="mt-6 flex items-center gap-3">
+            <!-- Padding keeps the hover glow inside the panel -->
+            <div class="mt-6 flex items-center gap-3 px-3 pb-3">
                 <GlyphButton v-if="current > 0" type="button" label="Back" intent="secondary"
                     iconType="material" :icon="IconArrowBack" @click="goTo(current - 1)" />
                 <RouterLink v-else :to="{ name: 'home' }" class="text-sm text-stone underline">Cancel</RouterLink>

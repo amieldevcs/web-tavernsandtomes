@@ -44,6 +44,26 @@ describe('StartingItemsPicker', () => {
     expect(startingAnswers(drafts.value)).toEqual([{ choice: 1, option: 'a', picks: [], packs: [] }, { choice: 2, option: 'a', picks: [], packs: [] }])
   })
 
+  it('chooses an option when its pack is edited, and closes the other pack', async () => {
+    const pack = (slug: string) => option(slug, { packs: [{ slug, name: slug, items: [item(4, 'Candle')] }] })
+    vi.mocked(api.get).mockResolvedValue({ data: { data: [{ choice: 1, options: [pack('a'), pack('b')] }], pack_items: [] } })
+    const drafts = ref<StartingDraft[]>([])
+    const picker = mount(defineComponent(() => () => h(StartingItemsPicker, {
+      classId: 1, raceId: 2, subclassId: null, modelValue: drafts.value, 'onUpdate:modelValue': (d: StartingDraft[]) => { drafts.value = d },
+    })))
+    await flushPromises()
+
+    const editors = () => picker.findAll('button[aria-expanded]')
+    const expanded = () => editors().map((b) => b.attributes('aria-expanded'))
+    expect(editors()).toHaveLength(2) // every pack, chosen or not
+    await editors()[0]!.trigger('click')
+    expect([drafts.value[0]!.option, ...expanded()]).toEqual(['a', 'true', 'false'])
+    await picker.get('input[type=number]').setValue('5')
+    await editors()[1]!.trigger('click')
+    expect([drafts.value[0]!.option, ...expanded()]).toEqual(['b', 'false', 'true'])
+    expect(drafts.value[0]!.packs).toEqual({})
+  })
+
   it('offers a retry when loading fails', async () => {
     vi.mocked(api.get).mockRejectedValueOnce(new Error('offline')).mockResolvedValue({ data: { data: choices, pack_items: [{ id: 4, name: 'Candle' }, { id: 5, name: 'Rope' }] } })
     const picker = mount(StartingItemsPicker, { props: { classId: 1, raceId: null, subclassId: null, modelValue: [] } })
@@ -59,7 +79,7 @@ describe('PackEditor', () => {
   function editor() {
     const lines = ref<PackLine[] | null>(null)
     const wrapper = mount(defineComponent(() => () => h(PackEditor, {
-      id: 'x', pack: standard, options: [{ id: 4, name: 'Candle' }, { id: 5, name: 'Rope' }, { id: 6, name: 'Bell' }],
+      id: 'x', active: true, pack: standard, options: [{ id: 4, name: 'Candle' }, { id: 5, name: 'Rope' }, { id: 6, name: 'Bell' }],
       modelValue: lines.value, 'onUpdate:modelValue': (l: PackLine[] | null) => { lines.value = l },
     })))
     return { lines, wrapper }

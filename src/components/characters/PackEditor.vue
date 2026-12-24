@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import SearchSelect from '@/components/common/SearchSelect.vue'
 import { itemLabel, type PackLine } from '@/lib/startingEquipment'
 import type { StartingPack } from '@/types/rules'
@@ -7,11 +7,28 @@ import type { StartingPack } from '@/types/rules'
 // What's inside a pack, with a way to change it: what a pack holds is up to the DM.
 // The v-model is the player's version, null = the standard contents.
 const changed = defineModel<PackLine[] | null>({ required: true })
-const props = defineProps<{ pack: StartingPack; options: { id: number; name: string }[]; id: string }>()
+const props = defineProps<{
+    pack: StartingPack
+    options: { id: number; name: string }[]
+    id: string
+    // Whether the option this pack belongs to is the chosen one. The button shows either way;
+    // 'edit' asks the parent to choose it.
+    active?: boolean
+    disabled?: boolean
+}>()
+const emit = defineEmits<{ edit: [] }>()
 
 const MAX = 999 // same as the API
 
-const editing = ref(false)
+const open = ref(false)
+// Choosing another option closes the editor.
+const editing = computed(() => open.value && props.active)
+watch(() => props.active, (active) => { if (!active) open.value = false })
+
+function toggle() {
+    open.value = !open.value
+    if (open.value) emit('edit')
+}
 const lines = computed<PackLine[]>(() =>
     changed.value ?? props.pack.items.map((i) => ({ id: i.id!, name: i.name, quantity: i.quantity })))
 const addable = computed(() => props.options
@@ -40,7 +57,7 @@ function add(id: number | null) {
             <span class="font-bold">{{ pack.name }}{{ changed ? ' (changed)' : '' }}:</span>
             {{ lines.length ? lines.map(itemLabel).join(', ') : 'empty' }}
         </p>
-        <button type="button" class="mt-1 underline hover:text-leather" :aria-expanded="editing" @click="editing = !editing">
+        <button v-if="!disabled" type="button" class="mt-1 underline hover:text-leather" :aria-expanded="editing" @click="toggle">
             {{ editing ? 'Done' : 'Edit pack' }}<span class="sr-only">: {{ pack.name }}</span>
         </button>
 
