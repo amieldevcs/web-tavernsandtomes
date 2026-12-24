@@ -178,7 +178,7 @@ function onFirstSaveShiftTab(e: KeyboardEvent) {
             <!-- Score card: the gold frame is drawn on top of it by .ability-frame::after -->
             <div class="mx-auto w-28 shrink-0 @min-[350px]:mx-0">
             <div class="ability-frame flex aspect-square flex-col items-center justify-center p-3">
-                <span :id="`ability-${a.key}`" class="font-tavern text-sm font-bold uppercase tracking-wider" :style="{ color: a.color }" :title="a.label">
+                <span :id="`ability-${a.key}`" class="font-tavern text-sm font-bold uppercase tracking-wider -me-[0.05em]" :style="{ color: a.color }" :title="a.label">
                     {{ a.key }}
                 </span>
                 <!-- The score (what you type) is the big number; the modifier is worked out below it. -->
@@ -188,7 +188,7 @@ function onFirstSaveShiftTab(e: KeyboardEvent) {
                     :value="shownScore(a.column)"
                     :placeholder="String(form[a.column])"
                     type="number" :min="scoreMin" :max="scoreMax" step="1" inputmode="numeric"
-                    class="w-16 border-0 border-b bg-transparent p-0 text-center font-tavern text-3xl leading-tight text-ink focus:border-gold focus:outline-none focus:ring-0"
+                    class="score-input w-16 border-0 border-b bg-transparent p-0 text-center font-tavern text-3xl leading-tight text-ink focus:border-gold focus:outline-none focus:ring-0"
                     :class="errors[a.column] ? 'border-red' : 'border-stone/50'"
                     @keydown.tab="onScoreTab(index, $event)"
                     @focus="onScoreFocus(a.column)"
@@ -280,5 +280,17 @@ function onFirstSaveShiftTab(e: KeyboardEvent) {
     inset: 0;
     background: url('../../../assets/app/ability-frame.svg') center / 100% 100% no-repeat;
     pointer-events: none;
+}
+
+/* The browser keeps room for up/down arrows on the right of a number input, which pushes the
+   centered score to the left. Without them it's really centered; the arrow keys still work. */
+.score-input {
+    appearance: textfield;
+}
+
+.score-input::-webkit-inner-spin-button,
+.score-input::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
 }
 </style>

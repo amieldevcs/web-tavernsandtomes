@@ -162,7 +162,7 @@ watch(() => store.events, (events) => {
             <PanelTitle :img-src="sessionImage" :title="title" :subTitle="`session ${sessionNumber} · ${statusLabel}`" :settings="titleSettings" class="mb-3"/>
 
             <!-- Grows with its entries up to 600px, then scrolls inside instead of stretching the page. -->
-            <Panel class="min-h-[28rem] max-h-[600px] flex-1 !overflow-y-auto">
+            <Panel class="min-h-[28rem] max-h-[600px] flex-1 overflow-x-hidden overflow-y-auto">
                 <div class="panel-title border-b-1 border-gold pb-5 mb-5 flex justify-between items-center">
                     <h2 class="text-[45px] font-quarrel leading-0 flex items-center">
                         <RpgIcon name="scroll-unfurled" class="text-light me-2"/>

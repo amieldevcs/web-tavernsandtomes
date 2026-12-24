@@ -79,7 +79,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-The character sheet's Tool Proficiencies page: it lists the tools a race and class give and where each one comes from, and players pick the ones they may choose.
+The character sheet's Proficiencies and Equipment pages. Proficiencies lists the armor, shields, weapons and tools a character is trained with. Equipment shows what they have equipped and their inventory: players pick their class's starting items while creating a character (or later on this page), can change what's inside a pack, and equip armor, which sets the Armor Class.
 
 ## 🗺️ Roadmap / To-do
 
@@ -96,7 +96,9 @@ The character sheet's Tool Proficiencies page: it lists the tools a race and cla
 ### Bigger quests
 - [ ] **Backgrounds**: pick one in character creation and get its skills, tools and languages.
 - [ ] **Milestones**: a button on the character sheet that adds a story milestone to the biography.
-- [ ] **Character sheets**: the Equipment and Tools pages.
+- [ ] **Inventory**: add, remove and count items on the Equipment page, and spend gold.
+- [ ] **Class armor rules**: count a Monk's and Barbarian's Unarmored Defense in the Armor Class.
+- [ ] **Weapon choices**: pick the weapons a Hobgoblin, Kensei or Bladesinger chooses.
 - [ ] **Finish the invites flow**: an `/invitations/:token` landing page with login/register prefill, a notification bell, and auto-verifying the email of players who sign up through an invite.
 - [ ] **Guild registration**
 - [ ] **Class saving throws**: tick the saving throws a class is proficient in automatically.

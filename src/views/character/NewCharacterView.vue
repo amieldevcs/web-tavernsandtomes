@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import Panel from '@/components/elements/Panel.vue'
 import PanelTitle from '@/components/elements/PanelTitle.vue'
@@ -15,10 +15,12 @@ import CharacterBasicsStep from '@/components/characters/creation/CharacterBasic
 import CharacterClassStep from '@/components/characters/creation/CharacterClassStep.vue'
 import CharacterSkillsStep from '@/components/characters/creation/CharacterSkillsStep.vue'
 import CharacterImagesStep from '@/components/characters/creation/CharacterImagesStep.vue'
+import CharacterItemsStep from '@/components/characters/creation/CharacterItemsStep.vue'
 import type { CharacterForm } from '@/components/characters/creation/types'
 import { createCharacter } from '@/api/characters'
 import { ABILITIES, SCORE_MAX, SCORE_MIN, STARTING_LEVEL, proficiencyBonusForLevel } from '@/lib/abilities'
 import { parseApiError, type FieldErrors } from '@/lib/error'
+import { startingAnswers, startingProgress } from '@/lib/startingEquipment'
 import { useCampaignStore } from '@/stores/campaign'
 import characterImage from '@/assets/icons/d20-gold.png'
 
@@ -49,10 +51,14 @@ const form = reactive<CharacterForm>({
     skill_proficiencies: [],
     skill_expertise: [],
     saving_throw_expertise: [],
+    starting_equipment: [],
     // Profile step: the picked files (uploaded together with everything else on Create).
     character_image: null,
     profile_picture: null,
 })
+
+// Another class has other items, and race and subclass decide what's allowed: start over.
+watch(() => [form.race_id, form.class_id, form.subclass_id], () => { form.starting_equipment = [] })
 
 // Steps as data. `fields` says which form fields live on a step, so an error from the API
 // (keyed by field) can send the user back to the step where that field is.
@@ -64,7 +70,7 @@ const steps = [
     { key: 'class', title: 'Class', icon: 'crossed-swords', fields: ['class_id', 'subclass_id'] },
     { key: 'profile', title: 'Profile', icon: IconImage, fields: ['character_image', 'profile_picture'] },
     { key: 'skills', title: 'Skills/Abilities', icon: 'muscle-up', fields: [...ABILITIES.map((a) => a.column), 'saving_throw_proficiencies', 'saving_throw_expertise', 'skill_proficiencies', 'skill_expertise'] },
-    { key: 'items', title: 'Starting Items', icon: 'ammo-bag', fields: [] },
+    { key: 'items', title: 'Starting Items', icon: 'ammo-bag', fields: ['starting_equipment'] },
     { key: 'spells', title: 'Spells', icon: 'fairy-wand', fields: [] },
 ] as const
 
@@ -97,6 +103,10 @@ function validateStep(index: number): FieldErrors {
             const v = form[a.column]
             if (!Number.isInteger(v) || v < SCORE_MIN || v > SCORE_MAX) found[a.column] = [`${SCORE_MIN} to ${SCORE_MAX}.`]
         }
+    }
+    // Skipping the step is fine (the sheet offers it again), half an answer isn't.
+    if (key === 'items' && startingProgress(form.starting_equipment) === 'partial') {
+        found.starting_equipment = ['Finish choosing your items, or clear them to choose later.']
     }
     return found
 }
@@ -151,6 +161,7 @@ async function submit() {
             character_name: form.character_name.trim(),
             race_id: form.race_id,
             class_id: form.class_id,
+            starting_equipment: startingAnswers(form.starting_equipment),
             character_biography: form.character_biography.trim() || null,
         })
         // Re-read the campaign so my_character_id is set: the "create your character" panels
@@ -233,15 +244,17 @@ const STEP_LOOK = {
 
         <Separator />
 
-        <form class="mt-4 overflow-x-clip" novalidate @submit.prevent="onEnter">
+        <form class="mt-4" novalidate @submit.prevent="onEnter">
             <!-- Each step slides in (from the right going forward, from the left going back)
-                 while the previous one fades out the other way. -->
+                 while the previous one fades out the other way. The slide is shorter than the
+                 panel's padding, so nothing has to be clipped (that would also cut off dropdowns
+                 and the buttons' glow). -->
             <Transition
                 mode="out-in"
                 enter-active-class="transition duration-250 ease-out motion-reduce:transition-none"
                 leave-active-class="transition duration-150 ease-in motion-reduce:transition-none"
-                :enter-from-class="direction === 'forward' ? 'translate-x-10 opacity-0' : '-translate-x-10 opacity-0'"
-                :leave-to-class="direction === 'forward' ? '-translate-x-10 opacity-0' : 'translate-x-10 opacity-0'"
+                :enter-from-class="direction === 'forward' ? 'translate-x-4 opacity-0' : '-translate-x-4 opacity-0'"
+                :leave-to-class="direction === 'forward' ? '-translate-x-4 opacity-0' : 'translate-x-4 opacity-0'"
             >
                 <div :key="current">
                     <h3 class="mb-4 font-tavern text-2xl font-bold text-almond">
@@ -256,10 +269,7 @@ const STEP_LOOK = {
                     <CharacterSkillsStep v-else-if="currentKey === 'skills'" v-model="form" :errors="errors"
                         :proficiency-bonus="proficiencyBonusForLevel(STARTING_LEVEL)" />
 
-                    <!-- TODO: Starting Items -->
-                    <p v-else-if="currentKey === 'items'" class="text-sm text-stone">
-                        Starting items will be added here later. You can skip this step for now.
-                    </p>
+                    <CharacterItemsStep v-else-if="currentKey === 'items'" v-model="form" :errors="errors" />
 
                     <!-- TODO: Spells -->
                     <p v-else-if="currentKey === 'spells'" class="text-sm text-stone">
@@ -271,7 +281,8 @@ const STEP_LOOK = {
 
             <p v-if="message" class="mt-5 text-sm text-red" role="alert">{{ message }}</p>
 
-            <div class="mt-6 flex items-center gap-3">
+            <!-- Padding keeps the hover glow inside the panel -->
+            <div class="mt-6 flex items-center gap-3 px-3 pb-3">
                 <GlyphButton v-if="current > 0" type="button" label="Back" intent="secondary"
                     iconType="material" :icon="IconArrowBack" @click="goTo(current - 1)" />
                 <RouterLink v-else :to="{ name: 'home' }" class="text-sm text-stone underline">Cancel</RouterLink>
