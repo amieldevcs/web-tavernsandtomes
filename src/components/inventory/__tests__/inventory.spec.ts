@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import api from '@/api/client'
 import ItemRow from '../ItemRow.vue'
+import AddItemDialog from '@/components/inventory/AddItemDialog.vue'
 import CharacterGear from '@/components/inventory/CharacterGear.vue'
 import ItemPicker from '@/components/inventory/ItemPicker.vue'
 import MoneyInput from '@/components/inventory/MoneyInput.vue'
@@ -55,17 +56,16 @@ describe('CharacterGear', () => {
     const weapon = { kind: 'weapon', slots: ['right_hand', 'left_hand', 'utility'] } as const
     const sword = ownedItem({ ...weapon, slots: [...weapon.slots], id: 1, item_id: 10, name: 'Longsword', slot: 'right_hand', is_equipped: true })
     const dagger = ownedItem({ ...weapon, slots: [...weapon.slots], id: 2, item_id: 11, name: 'Dagger', slot: 'utility', is_equipped: true })
-    const swap = async (bag: CharacterItem[], isMine = true) => {
+    const swap = async (isMine = true) => {
       vi.mocked(api.put).mockClear()
-      const button = gear([sword, dagger, ownedItem({ id: 3, slot: 'utility', is_equipped: true }), ...bag], isMine).findAll('.utility .swap')
+      const button = gear([sword, dagger, ownedItem({ id: 3, slot: 'utility', is_equipped: true })], isMine).findAll('.utility .swap')
       for (const b of button) await b.trigger('click')
       await flushPromises()
       return vi.mocked(api.put).mock.calls
     }
-    expect(await swap([])).toEqual([['/inventory/2/slot', { slot: 'right_hand' }], ['/inventory/1/slot', { slot: 'utility' }]])
-    // The old sword joins its stack in the bag, so one of that stack is taken.
-    expect((await swap([{ ...sword, id: 9, slot: null, is_equipped: false }]))[1]![0]).toBe('/inventory/9/slot')
-    expect(await swap([], false)).toEqual([])
+    // One request: the API moves the old sword to the place that came free.
+    expect(await swap()).toEqual([['/inventory/2/slot', { slot: 'right_hand' }]])
+    expect(await swap(false)).toEqual([])
   })
 
   it('filters the bag, not what is worn', async () => {
@@ -95,6 +95,51 @@ describe('CharacterGear', () => {
     await flushPromises()
     expect(api.put).toHaveBeenCalledWith('/inventory/7/slot', { slot: 'ring' })
     expect(wrapper.emitted('changed')).toHaveLength(1)
+  })
+})
+
+describe('AddItemDialog', () => {
+  it('asks what a new item is, and makes it once even when adding it fails', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: { data: [catalog(1, 'Rope')], damage_types: [] } })
+    let refuse = true
+    vi.mocked(api.post).mockImplementation(async (url) => {
+      if (String(url).endsWith('/compendium')) return { data: { data: { id: 77 } } }
+      if (refuse) throw new Error('offline')
+      return { data: { data: { name: 'Stompers' } } }
+    })
+    const patch = vi.fn<(url: string, body: unknown) => Promise<unknown>>(async () => ({ data: { data: { id: 77 } } }))
+    Object.assign(api, { patch })
+
+    const wrapper = mount(AddItemDialog, { props: { open: false, owner: 5 } })
+    await wrapper.setProps({ open: true })
+    await flushPromises()
+    expect(wrapper.find('#add-slot').exists()).toBe(false)
+    await wrapper.get('#add-item').trigger('focus')
+    await wrapper.get('#add-item').setValue('Stompers')
+    await wrapper.get('#add-item').trigger('blur')
+    await wrapper.get('#add-slot').setValue('boots')
+    const addBonus = wrapper.findAll('button').find((b) => b.text() === 'Add a bonus')!
+    await addBonus.trigger('click')
+    await addBonus.trigger('click')
+    await wrapper.get('[aria-label="Bonus 2: what it changes"]').setValue('dex')
+    await wrapper.get('[aria-label="Bonus 2: number"]').setValue('')
+    await wrapper.get('form').trigger('submit')
+    expect(wrapper.get('[role="alert"]').text()).toContain('Give every bonus a number')
+
+    await wrapper.get('[aria-label="Bonus 2: number"]').setValue('2')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(vi.mocked(api.post).mock.calls[0]).toEqual(['/campaigns/c1/compendium', expect.objectContaining({
+      item_name: 'Stompers', category: 'gear', equip_slot: 'boots',
+      bonuses: [{ target: 'ac', type: 'add', value: 1 }, { target: 'dex', type: 'add', value: 2 }],
+    })])
+
+    refuse = false
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(patch).toHaveBeenCalledWith('/campaigns/c1/compendium/77', expect.anything())
+    expect(vi.mocked(api.post).mock.lastCall).toEqual(['/campaigns/c1/inventory', expect.objectContaining({ item_id: 77, character_id: 5 })])
+    expect(wrapper.emitted('added')).toHaveLength(1)
   })
 })
 

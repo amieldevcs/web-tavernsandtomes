@@ -112,16 +112,27 @@ export function itemIcon(item: Pick<ItemDetails, 'name' | 'category'>): string {
 
 const signed = (n: number) => (n < 0 ? `−${-n}` : `+${n}`)
 
-const BONUS_LABELS: Record<string, string> = {
+export const BONUS_LABELS: Record<string, string> = {
   ac: 'AC', base_ac: 'base AC', saving_throws: 'saving throws', ability_checks: 'ability checks', proficiency_bonus: 'proficiency bonus',
   max_hp_per_level: 'max HP per level', speed: 'speed', spell_attack: 'spell attack', attack: 'attack', damage: 'damage',
   strength_required: 'Strength needed', stealth_disadvantage: 'stealth disadvantage',
   ...Object.fromEntries(ABILITIES.map((a) => [a.key, a.label])), ...Object.fromEntries(SKILLS.map((s) => [s.key, s.label])),
 }
 
+// The choices for a homebrew item (App\Enums\ItemBonusTarget).
+export const BONUS_GROUPS = [
+  { label: 'Combat', targets: ['ac', 'base_ac', 'saving_throws', 'attack', 'damage', 'spell_attack'] },
+  { label: 'Abilities', targets: ABILITIES.map((a) => a.key as string) },
+  { label: 'Other', targets: ['ability_checks', 'proficiency_bonus', 'max_hp_per_level', 'speed'] },
+  { label: 'Skills', targets: SKILLS.map((s) => s.key as string) },
+]
+
+// Armor that lost a drawback. There is no number to it.
+export const isRemovedDrawback = (target: string) => target === 'strength_required' || target === 'stealth_disadvantage'
+
 export function bonusText(b: ItemBonus): string {
   const label = BONUS_LABELS[b.target] ?? b.target.replace(/_/g, ' ')
-  if (b.target === 'strength_required' || b.target === 'stealth_disadvantage') return `no ${label}`
+  if (isRemovedDrawback(b.target)) return `no ${label}`
   const text = b.type === 'add' ? `${signed(b.value)} ${label}` : b.type === 'set' ? `${label} ${b.value}` : `${label} at least ${b.value}`
   return b.when?.length ? `${text} (${b.when.map((w) => w.replace(/_/g, ' ')).join(', ')})` : text
 }
@@ -213,13 +224,6 @@ export const SORTS: Record<ItemFilters['sort'], string> = {
   name: 'Name', rarity: 'Rarest first', value: 'Most valuable first', quantity: 'Largest stack first',
 }
 export const SORT_LIST = Object.entries(SORTS) as [ItemFilters['sort'], string][]
-
-// The same thing, so the API keeps them on one stack in the bag (OwnedItem::IDENTITY). An attuned
-// item always stays by itself.
-export function sameStack(a: OwnedItem, b: OwnedItem): boolean {
-  const key = (i: OwnedItem) => JSON.stringify([i.item_id, i.magic_type_id, i.bonus, i.own_value_cp, [...i.own_tags].sort(), i.note])
-  return !a.is_attuned && !b.is_attuned && key(a) === key(b)
-}
 
 export function filterItems(items: OwnedItem[], f: ItemFilters): OwnedItem[] {
   // Every word must be somewhere: "sword rare" finds the rare swords.

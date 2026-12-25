@@ -14,7 +14,9 @@ export interface ItemBonus {
   target: string // 'ac', 'saving_throws', 'str'...
   type: 'add' | 'set' | 'at_least'
   value: number
+  max?: number // 'add' never goes above this
   when?: string[]
+  weapons?: string[] // only counts for these
 }
 
 export interface ArmorStats {
@@ -119,6 +121,7 @@ export interface CompendiumItem extends ItemDetails {
   is_magic_type: boolean
   cost_cp: number | null
   own_tags: string[]
+  equip_slot: Slot | null // where it's worn, chosen by hand; null = automatic
   slots: Slot[]
   origin: 'shared' | 'edited' | 'homebrew'
 }
@@ -134,6 +137,8 @@ export interface CompendiumPayload {
   cost_cp: number | null
   weight: number | null
   tags: string[]
+  equip_slot: Slot | null
+  bonuses: ItemBonus[]
   weapon?: Omit<WeaponStats, 'properties' | 'throw_range_normal' | 'throw_range_long'>
   armor?: ArmorStats
 }

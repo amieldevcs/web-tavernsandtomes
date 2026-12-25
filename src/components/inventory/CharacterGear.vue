@@ -17,7 +17,7 @@ import ItemRow from './ItemRow.vue'
 import MoneyDialog from './MoneyDialog.vue'
 import { setSlot } from '@/api/inventory'
 import {
-  RARITY_LABELS, SLOT_INFO, SORT_LIST, countAttuned, countMagical, emptyFilters, filterItems, isPotion, isTwoHanded, itemClass, sameStack, totalQuantity,
+  RARITY_LABELS, SLOT_INFO, SORT_LIST, countAttuned, countMagical, emptyFilters, filterItems, isPotion, isTwoHanded, itemClass, totalQuantity,
 } from '@/lib/items'
 import { useItemRemoval } from '@/composables/useItemRemoval'
 import { useSessionAccess } from '@/composables/useSessionAccess'
@@ -101,22 +101,18 @@ const money = ref(false)
 const toast = useToastStore()
 const saving = ref(false)
 
-// Takes a weapon from Utility/Offhand in the right hand, and puts the one that was there in the
-// place that came free. That one goes through the bag, where it may join a stack: then one of
-// that stack is taken. What can't go in Utility (a shield) stays in the bag.
+// Takes a weapon from Utility/Offhand in the right hand. The API puts the one that was there in the
+// place that came free, or in the bag when it can't go there (a shield).
 async function swapWeapon(item: OwnedItem) {
   if (saving.value) return
   saving.value = true
-  const old = worn.value.find((i) => i.slot === 'right_hand')
-  const stack = old && bag.value.find((i) => sameStack(i, old))
   try {
     await setSlot(item.id, 'right_hand')
-    if (old?.slots.includes('utility')) await setSlot(stack?.id ?? old.id, 'utility')
     toast.success('Weapon in hand', item.name)
+    emit('changed')
   } catch (e) {
     toast.apiError('Could not swap the weapons', e)
   } finally {
-    emit('changed') // also after an error: the first half may have worked
     saving.value = false
   }
 }

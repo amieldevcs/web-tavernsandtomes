@@ -10,7 +10,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
-**Current version: v0.8.4** (see [CHANGELOG.md](CHANGELOG.md)).
+**Current version: v0.8.5** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## ✨ What it does today
 
