@@ -11,9 +11,16 @@ export function dieFaces(die: Die): number {
   return Number(die.slice(1))
 }
 
+// An item in a log line. The API links the name to a real item and fills in the rest.
 export interface LootItem {
   name: string
   quantity?: number | null
+  item_id?: number | null
+  magic_type_id?: number | null
+  bonus?: number
+  value_cp?: number | null // of one
+  is_magical?: boolean
+  requires_attunement?: boolean
 }
 
 export interface InitiativeEntry {
@@ -29,12 +36,19 @@ export interface EventDetails {
   spell?: { name: string; level?: number | null }
   target?: string | null
   destination?: string | null // Travel: where the party went
-  recipient?: string | null // Loot "crafted": who received it
+  recipient?: string | null // older "crafted" lines: who received it (now to_character)
   damage?: number | null
   status?: string | null
   items_used?: string[]
-  loot?: LootItem[]
-  gold_delta?: number | null
+  loot?: LootItem[] // came in, to to_character
+  items?: LootItem[] // went out, from from_character
+  from_character?: number | null // a character's id; none = the party inventory
+  to_character?: number | null
+  from_name?: string // the names are added by the API
+  to_name?: string
+  gold_delta?: number | null // in gp; 0.1 = a silver piece
+  gold_character?: number | null // whose purse; none = the party's
+  gold_name?: string
   initiative?: InitiativeEntry[]
 }
 

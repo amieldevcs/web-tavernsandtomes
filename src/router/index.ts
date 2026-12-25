@@ -84,6 +84,13 @@ const appRoutes: RouteRecordRaw[] = ([
       if (campaign.hasCharacter) return { name: 'characters' }
     },
   },
+  // One page with three sections; without one it opens the party's items.
+  {
+    path: '/inventory/:tab(characters|ledger)?',
+    name: 'inventory',
+    component: () => import('@/views/inventory/InventoryView.vue'),
+    props: (route) => ({ tab: route.params.tab || 'party' }),
+  },
   { path: '/character-sheets', name: 'character-sheets', component: DashboardHome },
   { path: '/spells', name: 'spells', component: DashboardHome },
   { path: '/campaign/new', name: 'campaign-new', component: NewCampaign },

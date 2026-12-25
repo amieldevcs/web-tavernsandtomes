@@ -29,7 +29,13 @@ const props = withDefaults(defineProps<{
   // Replaces the input's default look (underline on a panel), e.g. to match a boxed form.
   // Border colour for `invalid` is still added on top.
   inputClass?: string
+  // Show at most this many matches (the compendium has 500 items); typing narrows them down.
+  maxShown?: number
+  // Text that isn't in the list can be chosen too: emits `create` with it.
+  creatable?: boolean
 }>(), {
+  maxShown: Infinity,
+  creatable: false,
   inputClass: 'block w-full appearance-none border-0 border-b-2 bg-transparent px-0 py-2 pe-6 focus:border-gold focus:outline-none focus:ring-0',
   placeholder: 'Search…',
   disabled: false,
@@ -37,8 +43,13 @@ const props = withDefaults(defineProps<{
   emptyText: 'No matches',
 })
 
+const emit = defineEmits<{ create: [text: string] }>()
+
 const inputId = props.id ?? useId()
 const listId = `${inputId}-list`
+
+// The value of the "add this text" row; real options have ids.
+const CREATE = -1
 
 const open = ref(false)
 const query = ref('')
@@ -51,8 +62,14 @@ const selected = computed(() => props.options.find((o) => o.value === model.valu
 // chosen label (user just opened the list), show everything instead of only that one option.
 const filtered = computed(() => {
   const q = query.value.trim().toLowerCase()
-  if (!q || q === selected.value?.label.toLowerCase()) return props.options
-  return props.options.filter((o) => o.label.toLowerCase().includes(q))
+  if (!q || q === selected.value?.label.toLowerCase()) return props.options.slice(0, props.maxShown)
+  const found = props.options.filter((o) => o.label.toLowerCase().includes(q))
+  // In a cut-off list the ones that START with it come first: "rope" before "Candelabrum of Rope".
+  if (found.length > props.maxShown) found.sort((a, b) => Number(!a.label.toLowerCase().startsWith(q)) - Number(!b.label.toLowerCase().startsWith(q)))
+  const shown = found.slice(0, props.maxShown)
+  return props.creatable && !found.some((o) => o.label.toLowerCase() === q)
+    ? [...shown, { value: CREATE, label: `Add “${query.value.trim()}”`, hint: 'New item' }]
+    : shown
 })
 
 // The input shows the chosen label whenever the list is closed.
@@ -76,9 +93,25 @@ function close() {
 }
 
 function pick(option: SearchOption) {
+  if (option.value === CREATE && props.creatable) {
+    open.value = false
+    emit('create', query.value.trim())
+    return
+  }
   model.value = option.value
   query.value = option.label
   open.value = false
+}
+
+// Leaving the field. Where new text is allowed, typing a name and moving on is enough; anywhere
+// else unpicked text is thrown away.
+function onBlur() {
+  const text = query.value.trim()
+  if (props.creatable && open.value && text && text !== selected.value?.label) {
+    pick(props.options.find((o) => o.label.toLowerCase() === text.toLowerCase()) ?? { value: CREATE, label: text })
+  } else {
+    close()
+  }
 }
 
 function onInput() {
@@ -135,14 +168,15 @@ const optionId = (i: number) => `${listId}-${i}`
     @focus="openList"
     @click="openList"
     @input="onInput"
-    @blur="close"
+    @blur="onBlur"
     @keydown.down.prevent="move(1)"
     @keydown.up.prevent="move(-1)"
     @keydown.enter="onEnter"
     @keydown.esc="close"
   />
-  <!-- Decorative arrow; the input itself is the control. -->
-  <span class="pointer-events-none absolute end-0 top-1/2 -translate-y-1/2 text-stone" aria-hidden="true">▾</span>
+  <!-- Decorative arrow; the input itself is the control. A boxed input (tome-input) needs it
+       inside its border. -->
+  <span class="pointer-events-none absolute top-1/2 -translate-y-1/2 text-stone" :class="inputClass.includes('tome-input') ? 'end-2.5' : 'end-0'" aria-hidden="true">▾</span>
 
   <ul
     v-show="open"

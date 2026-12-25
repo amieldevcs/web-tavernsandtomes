@@ -404,3 +404,79 @@ html,
     border-color: transparent;
     background-clip: padding-box;
 }
+
+
+/* ---------------------------------------------------------------------------------------
+   Items: one colour per rarity. An element with .item-<rarity> gets --rarity (borders, glow)
+   and --rarity-text (names on dark leather). lib/items.ts > itemClass() picks the class.
+   --------------------------------------------------------------------------------------- */
+.item-common { --rarity: #b9b4aa; --rarity-text: #dedad1; }
+.item-consumable { --rarity: #f0b13c; --rarity-text: #ffd084; }
+.item-uncommon { --rarity: #3fae5a; --rarity-text: #7fdc95; }
+.item-rare { --rarity: #3f8ff0; --rarity-text: #8fc1ff; }
+.item-very_rare { --rarity: #a55cf0; --rarity-text: #d0a6ff; }
+.item-legendary { --rarity: #ff6a26; --rarity-text: #ff9a68; }
+.item-artifact { --rarity: #dc2323; --rarity-text: #ff7d76; }
+/* One of a kind: black, with a silver line so it shows on dark leather. */
+.item-unique { --rarity: #cdd3da; --rarity-text: #eef1f4; --rarity-fill: #000; }
+
+/* Registered as an angle, or it can't be animated (CharacterGear: the ring around attuned items). */
+@property --attuned-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+
+/* A strip of dark leather that glows in the item's colour from the left. */
+.item-leather {
+    background:
+        linear-gradient(90deg, color-mix(in srgb, var(--rarity-fill, var(--rarity)) var(--rarity-strength, 34%), transparent), transparent 75%),
+        linear-gradient(180deg, #2b1c12, #1e140d);
+    border: 1px solid color-mix(in srgb, var(--rarity) 45%, #3e2719);
+    color: var(--color-parchment);
+}
+.item-unique.item-leather { --rarity-strength: 92%; }
+
+/* Fields and small buttons on dark leather (dialogs, inventory pages). */
+.tome-label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    /* On parchment the parent sets --tome-label to a dark colour. */
+    color: var(--tome-label, var(--color-shine));
+}
+.tome-input {
+    width: 100%;
+    border: 1px solid var(--color-gold);
+    border-radius: 0.25rem;
+    /* background-color, not background: the arrow of a <select> is a background image. */
+    background-color: color-mix(in srgb, var(--color-parchment) 94%, transparent);
+    padding: 0.4rem 0.6rem;
+    font-size: 0.875rem;
+    color: var(--color-ink);
+}
+.tome-input::placeholder { color: var(--color-almond); opacity: 1; }
+.tome-input:focus { border-color: var(--color-yellow); outline: 2px solid var(--color-gold); outline-offset: 1px; box-shadow: none; }
+.tome-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 1px solid var(--color-gold);
+    border-radius: 0.25rem;
+    background: var(--color-leather);
+    padding: 0.35rem 0.75rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--color-shine);
+    cursor: pointer;
+    transition: box-shadow 0.2s, background-color 0.2s;
+}
+.tome-button:hover:not(:disabled), .tome-button[aria-pressed='true'] { background: #5a3a22; box-shadow: 0 0 4px var(--color-gold), 0 0 12px #ca901166; }
+.tome-button:focus-visible { outline: 2px solid var(--color-shine); outline-offset: 2px; }
+.tome-button:disabled { opacity: 0.5; cursor: not-allowed; }
+.tome-button.is-danger { border-color: #a8372e; color: #ffb3aa; }
+.tome-button.is-danger:hover:not(:disabled) { background: #5b1a17; box-shadow: 0 0 10px #f1453466; }
+.tome-error { font-size: 0.85rem; color: #ff9d92; }

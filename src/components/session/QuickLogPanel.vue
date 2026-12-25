@@ -1,12 +1,16 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { faCheck, faFeatherPointed, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import ArcaneButton from '@/components/common/ArcaneButton.vue'
 import GlyphButton from '@/components/common/GlyphButton.vue'
 import SessionLog from '@/components/session/SessionLog.vue'
 import SearchSelect, { type SearchOption } from '@/components/common/SearchSelect.vue'
+import ItemPicker from '@/components/inventory/ItemPicker.vue'
+import MoneyInput from '@/components/inventory/MoneyInput.vue'
+import { useInventoryStore } from '@/stores/inventory'
 import { useGameSessionStore } from '@/stores/gameSession'
+import { isUsable } from '@/lib/items'
 import { parseApiError } from '@/lib/error'
 import { useParty } from '@/composables/useParty'
 import {
@@ -20,10 +24,12 @@ import {
   previewEvent,
   validateForm,
   type FieldGroup,
+  type ItemRow,
   type QuickLogForm,
   type QuickLogKind,
   PURPOSE_OPTIONS,
 } from '@/lib/quickLog'
+import type { ItemChoice } from '@/types/inventory'
 import { DICE, dieFaces, type SessionEvent } from '@/types/session'
 import { useToastStore } from '@/stores/toast'
 
@@ -47,7 +53,6 @@ function withCurrent(current: string): string[] {
   return current && !partyNames.value.includes(current) ? [...partyNames.value, current] : partyNames.value
 }
 const characterOptions = computed(() => withCurrent(form.value.character))
-const recipientOptions = computed(() => withCurrent(form.value.recipient))
 
 const form = ref<QuickLogForm>(emptyForm(props.kind))
 const errors = ref<Record<string, string>>({})
@@ -69,7 +74,7 @@ const config = computed(() => QUICK_LOG_KINDS[form.value.kind])
 const groups = computed(() => fieldsFor(form.value.kind, form.value.action))
 const has = (group: FieldGroup) => groups.value.includes(group)
 const goldLabel = computed(() =>
-  actionOption(form.value.kind, form.value.action)?.gold === 'spent' ? 'Gold spent (gp)' : 'Gold gained (gp)',
+  actionOption(form.value.kind, form.value.action)?.gold === 'spent' ? 'Gold spent' : 'Gold gained',
 )
 
 // When editing, the line keeps its own type and round.
@@ -77,10 +82,66 @@ const payloadOptions = computed(() => ({
   combat: props.editing ? props.editing.log_type === 'combat' : props.combat,
   round: props.editing ? props.editing.round : props.round,
 }))
-const preview = computed(() => previewEvent(form.value, payloadOptions.value))
+const preview = computed(() => previewEvent(form.value, payloadOptions.value, (id) => inventory.characters.find((c) => c.id === id)?.name))
+
+// ---- Items ----------------------------------------------------------------------------------
+const inventory = useInventoryStore()
+onMounted(() => inventory.load())
+
+// Each row keeps its own item picker, also when a row above it is removed.
+const rowKeys = new WeakMap<object, number>()
+let nextKey = 0
+function keyOf(row: ItemRow): number {
+  if (!rowKeys.has(row)) rowKeys.set(row, nextKey++)
+  return rowKeys.get(row)!
+}
+
+// "Elowen used…" is nearly always about something Elowen has.
+// And who loots something has it.
+function characterPicked() {
+  const id = inventory.characters.find((c) => c.name === form.value.character)?.id ?? null
+  if (form.value.kind === 'loot') form.value.to = id
+  if (form.value.kind !== 'items') return
+  form.value.from = id
+  ownerChanged()
+}
+function ownerChanged() {
+  form.value.items = [{ item: null, quantity: '1' }]
+}
+
+// What the chosen owner has; for Used only what can be used up, so nobody drinks their sword. The same potion on the belt and in the pouch is one choice. When a
+// line is edited its own items are no longer in the inventory, so they're added.
+interface Stock { item: ItemChoice; quantity: number }
+const same = (a: ItemChoice, b: ItemChoice) =>
+  a.item_id === b.item_id && a.magic_type_id === b.magic_type_id && a.bonus === b.bonus && a.value_cp === b.value_cp
+const stock = computed<Stock[]>(() => {
+  const list: Stock[] = []
+  for (const i of inventory.items.filter((o) => o.character_id === form.value.from && (form.value.action !== 'used' || isUsable(o)))) {
+    const item: ItemChoice = {
+      name: i.name, item_id: i.item_id, magic_type_id: i.magic_type_id, bonus: i.bonus, value_cp: i.own_value_cp,
+      is_magical: i.is_magical, requires_attunement: i.requires_attunement,
+    }
+    const known = list.find((s) => same(s.item, item))
+    if (known) known.quantity += i.quantity
+    else list.push({ item, quantity: i.quantity })
+  }
+  for (const { item } of form.value.items) {
+    if (item && !list.some((s) => same(s.item, item))) list.push({ item, quantity: 0 })
+  }
+  return list.sort((a, b) => a.item.name.localeCompare(b.item.name))
+})
+const stockOptions = computed<SearchOption[]>(() =>
+  stock.value.map((s, i) => ({ value: i, label: s.item.name, hint: s.quantity ? `× ${s.quantity}` : 'In this entry' })))
+const stockIndex = (row: ItemRow) => {
+  const i = stock.value.findIndex((s) => row.item && same(s.item, row.item))
+  return i < 0 ? null : i
+}
+function pickStock(row: ItemRow, index: number | null) {
+  row.item = index === null ? null : (stock.value[index]?.item ?? null)
+}
 
 function addItem() {
-  form.value.items.push({ name: '', quantity: '1' })
+  form.value.items.push({ item: null, quantity: '1' })
 }
 function removeItem(index: number) {
   form.value.items.splice(index, 1)
@@ -159,9 +220,9 @@ const border = (key: string) => (errors.value[key] ? 'border-red' : 'border-gold
     <div ref="fieldsEl" class="grid content-start gap-x-4 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
       <!-- Character: a plain dropdown of the party's characters (useParty) -->
       <div v-if="config.character !== 'none'">
-        <label for="ql-character" :class="labelClass">Character</label>
-        <select id="ql-character" v-model="form.character" :class="[inputClass, border('character')]">
-          <option value="">{{ config.character === 'party' ? 'Whole party' : 'Select a character' }}</option>
+        <label for="ql-character" :class="labelClass">{{ actionOption(form.kind, form.action)?.by ?? 'Character' }}</label>
+        <select id="ql-character" v-model="form.character" :class="[inputClass, border('character')]" @change="characterPicked">
+          <option value="">{{ config.character === 'party' ? 'Party' : 'Select a character' }}</option>
           <option v-for="name in characterOptions" :key="name" :value="name">{{ name }}</option>
         </select>
         <p v-if="errors.character" class="mt-1 text-xs text-red" role="alert">{{ errors.character }}</p>
@@ -268,33 +329,60 @@ const border = (key: string) => (errors.value[key] ? 'border-red' : 'border-gold
       </div>
 
 
-      <!-- Items: name + quantity rows -->
-      <div v-if="has('items')" class="sm:col-span-2">
+      <!-- Whose inventory it comes out of (used, gave, sold) -->
+      <div v-if="has('from')">
+        <label for="ql-from" :class="labelClass">From</label>
+        <select id="ql-from" v-model="form.from" :class="[inputClass, border('from')]" @change="ownerChanged">
+          <option :value="null">Party inventory</option>
+          <option v-for="c in inventory.characters" :key="c.id" :value="c.id">{{ c.name }}</option>
+        </select>
+        <p v-if="errors.from" class="mt-1 text-xs text-red" role="alert">{{ errors.from }}</p>
+      </div>
+
+      <!-- Items: item + quantity rows. New ones come from the compendium (or are typed), the
+           ones that go out from what the owner has. -->
+      <div v-if="has('items') || has('stock')" class="sm:col-span-2">
         <span :class="labelClass">Item(s)</span>
-        <div v-for="(row, index) in form.items" :key="index" class="mb-1 flex gap-2">
-          <input v-model="row.name" type="text" maxlength="100" placeholder="Item name" :aria-label="`Item ${index + 1} name`" :class="[inputClass, border('items')]" />
+        <div v-for="(row, index) in form.items" :key="keyOf(row)" class="mb-1 flex items-start gap-2">
+          <ItemPicker
+            v-if="has('items')" :id="`ql-item-${keyOf(row)}`" v-model="row.item" label="" class="min-w-0 flex-1"
+            :invalid="!!errors.items" :input-class="`${inputClass} border-gold pe-6`"
+          />
+          <SearchSelect
+            v-else :id="`ql-item-${keyOf(row)}`" :model-value="stockIndex(row)" :options="stockOptions" class="min-w-0 flex-1" :aria-label="`Item ${index + 1}`"
+            placeholder="Which item?" :empty-text="form.action === 'used' ? 'Nothing like that to use up' : 'Nothing like that here'" :invalid="!!errors.items" :input-class="`${inputClass} border-gold pe-6`"
+            @update:model-value="pickStock(row, $event)"
+          />
           <input v-model="row.quantity" type="number" min="1" :aria-label="`Item ${index + 1} quantity`" :class="[inputClass, 'border-gold', '!w-20']" />
-          <button type="button" class="px-2 text-cream hover:text-red" :aria-label="`Remove item ${index + 1}`" @click="removeItem(index)">×</button>
+          <button type="button" class="px-2 py-1 text-cream hover:text-red" :aria-label="`Remove item ${index + 1}`" @click="removeItem(index)">×</button>
         </div>
         <button type="button" class="text-xs text-cream underline" @click="addItem">+ another item</button>
         <p v-if="errors.items" class="mt-1 text-xs text-red" role="alert">{{ errors.items }}</p>
       </div>
 
-      <div v-if="has('gold')">
-        <label for="ql-gold" :class="labelClass">{{ goldLabel }}</label>
-        <input id="ql-gold" v-model="form.gold" type="number" min="0" placeholder="0" :class="[inputClass, border('gold')]" />
-        <p v-if="errors.gold" class="mt-1 text-xs text-red" role="alert">{{ errors.gold }}</p>
+      <!-- Who gets the items -->
+      <div v-if="has('to')">
+        <label for="ql-to" :class="labelClass">To</label>
+        <select id="ql-to" v-model="form.to" :class="[inputClass, border('to')]">
+          <option :value="null">Party inventory</option>
+          <option v-for="c in inventory.characters" :key="c.id" :value="c.id">{{ c.name }}</option>
+        </select>
+        <p v-if="errors.to" class="mt-1 text-xs text-red" role="alert">{{ errors.to }}</p>
       </div>
 
-      <!-- Crafted only: who got the item -->
-      <div v-if="has('recipient')">
-        <label for="ql-recipient" :class="labelClass">Received by</label>
-        <select id="ql-recipient" v-model="form.recipient" :class="[inputClass, border('recipient')]">
-          <option value="">Whole party</option>
-          <option v-for="name in recipientOptions" :key="name" :value="name">{{ name }}</option>
-        </select>
-        <p v-if="errors.recipient" class="mt-1 text-xs text-red" role="alert">{{ errors.recipient }}</p>
-      </div>
+      <template v-if="has('gold')">
+        <div>
+          <MoneyInput id="ql-gold" v-model="form.gold" :label="goldLabel" />
+          <p v-if="errors.gold" class="mt-1 text-xs text-red" role="alert">{{ errors.gold }}</p>
+        </div>
+        <div>
+          <label for="ql-purse" :class="labelClass">Purse</label>
+          <select id="ql-purse" v-model="form.goldCharacter" :class="[inputClass, 'border-gold']">
+            <option :value="null">Party gold</option>
+            <option v-for="c in inventory.characters" :key="c.id" :value="c.id">{{ c.name }}</option>
+          </select>
+        </div>
+      </template>
 
       <!-- Notes: on every quick log. A single line, since it's one sentence. -->
       <div class="sm:col-span-2 xl:col-span-3">

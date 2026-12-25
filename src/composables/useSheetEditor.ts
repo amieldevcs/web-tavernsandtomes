@@ -22,6 +22,19 @@ export function useSheetEditable(): Readonly<Ref<boolean>> {
   return inject(EDITABLE, ref(false))
 }
 
+// For changes that don't answer with a sheet (items, gold): fetch it again and show it.
+export function useSheetReload(fetch: () => Promise<CharacterSheet>): () => Promise<void> {
+  const apply = inject(KEY)
+  const toast = useToastStore()
+  return async () => {
+    try {
+      apply?.(await fetch())
+    } catch (e) {
+      toast.apiError('Could not reload the sheet', e)
+    }
+  }
+}
+
 export function useSheetEditor() {
   const apply = inject(KEY)
   if (!apply) throw new Error('useSheetEditor only works inside CharacterView')

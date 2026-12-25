@@ -1,31 +1,20 @@
-import type { SessionEvent } from '@/types/session'
+import type { LootItem, SessionEvent } from '@/types/session'
+import { WHOLE_PARTY } from '@/lib/characters'
+import { formatChange } from '@/lib/money'
 
 // Pure helpers for the session log. Kept out of components so they are easy to test and
-// so the "rules" live in one place (they mirror GameSession::partyGold()/lootTotals() in Laravel).
+// so the "rules" live in one place (they mirror GameSession::partyCopper() in Laravel).
 
-// Gold carried in + every gold_delta in the log. Computed locally so the header updates the
-// moment a line is added, without re-downloading the session.
+// Gold carried in + every gold_delta of the party's purse in the log (a character's own gold is
+// not the party's). Computed locally so the header updates the moment a line is added, without
+// re-downloading the session. Rounded to copper: 0.1 + 0.2 is 0.30000000000000004 in a computer.
 export function computePartyGold(start: number, events: SessionEvent[]): number {
-  return events.reduce((sum, event) => sum + (event.details?.gold_delta ?? 0), start)
+  const sum = events.reduce((total, { details: d }) => total + (d?.gold_character == null ? (d?.gold_delta ?? 0) : 0), start)
+  return Math.round(sum * 100) / 100
 }
 
-// Loot added up by item name, case-insensitively, keeping the first spelling seen.
-export function aggregateLoot(events: SessionEvent[]): { name: string; quantity: number }[] {
-  const totals = new Map<string, { name: string; quantity: number }>()
-  for (const event of events) {
-    for (const item of event.details?.loot ?? []) {
-      const name = item.name.trim()
-      if (!name) continue
-      const key = name.toLowerCase()
-      const entry = totals.get(key) ?? { name, quantity: 0 }
-      entry.quantity += item.quantity ?? 1
-      totals.set(key, entry)
-    }
-  }
-  return [...totals.values()]
-}
-
-const signed = (n: number) => (n >= 0 ? `+${n}` : `${n}`)
+const itemList = (rows: LootItem[] | undefined) =>
+  (rows ?? []).map((i) => `${i.quantity && i.quantity > 1 ? `${i.quantity}× ` : ''}${i.name}`).join(', ')
 
 // A dice roll, ready to show as:  🎲 Perception Roll: 15 (+2 = 17): Passed
 export interface RollLine {
@@ -59,11 +48,11 @@ export function describeRoll(event: Pick<SessionEvent, 'details'>): RollLine | n
 // Splits a line's details into what the log row shows:
 //   highlight = the "thing" next to the action badge (destination, items, spell, target…)
 //   suffix    = the rest of that sentence: " at Goblin for 20 dmg"
-//   parts     = the smaller detail line under it (gold, recipient…)
+//   parts     = the smaller detail line under it (gold, who got it…)
 //   roll      = the dice roll, drawn on its own line (see describeRoll)
 // e.g. Gor'thar — [Attack] Goblin for 35 dmg
 //      Elowen — [Cast Spell] Fireball (lvl 3) at Goblin for 20 dmg
-export function describeEvent(event: Pick<SessionEvent, 'details'>): {
+export function describeEvent(event: Pick<SessionEvent, 'details'> & Partial<Pick<SessionEvent, 'log_action' | 'log_characters'>>): {
   highlight: string
   suffix: string
   parts: string[]
@@ -71,9 +60,7 @@ export function describeEvent(event: Pick<SessionEvent, 'details'>): {
 } {
   const d = event.details ?? {}
 
-  const loot = d.loot?.length
-    ? d.loot.map((i) => `${i.quantity && i.quantity > 1 ? `${i.quantity}× ` : ''}${i.name}`).join(', ')
-    : ''
+  const loot = itemList(d.loot) || itemList(d.items)
   const spell = d.spell?.name
     ? `${d.spell.name}${d.spell.level ? ` (lvl ${d.spell.level})` : d.spell.level === 0 ? ' (cantrip)' : ''}`
     : ''
@@ -105,7 +92,12 @@ export function describeEvent(event: Pick<SessionEvent, 'details'>): {
   if (shown('status') && d.status) parts.push(d.status)
   if (d.items_used?.length) parts.push(`used ${d.items_used.join(', ')}`)
   if (shown('loot') && loot) parts.push(loot)
-  if (d.gold_delta) parts.push(`${signed(d.gold_delta)} gp`)
+  // Where items came from and went. Not when it says nothing new: "Elowen used a potion · from
+  // Elowen", "Party looted a gem · to the party inventory".
+  const place = (name: string) => (name === WHOLE_PARTY ? 'the party inventory' : name)
+  if (d.items?.length && d.from_name && d.from_name !== event.log_characters) parts.push(`from ${place(d.from_name)}`)
+  if ((d.loot?.length || event.log_action === 'gave') && d.to_name && d.to_name !== event.log_characters) parts.push(`to ${place(d.to_name)}`)
+  if (d.gold_delta) parts.push(`${formatChange(Math.round(d.gold_delta * 100))}${d.gold_name ? ` (${d.gold_name})` : ''}`)
   if (d.recipient) parts.push(`received by ${d.recipient}`)
 
   return { highlight, suffix, parts, roll: describeRoll(event) }

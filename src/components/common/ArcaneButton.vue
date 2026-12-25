@@ -1,7 +1,8 @@
 <script setup lang="ts">
 
-import { ref, computed } from 'vue'
-import { useRoute, RouterLink, type RouteLocationRaw } from 'vue-router'
+import { computed } from 'vue'
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
+import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import type { PropType } from 'vue'
 
 import RpgIcon from './RpgIcon.vue';
@@ -9,13 +10,11 @@ import { ARCANE_COLORS, INTENTS, resolveArcaneColor, type ArcaneColor, type Inte
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
 
-const route = useRoute()
-
 const props = defineProps({
+    // '' = icon only (pass aria-label, so screen readers still get a name).
     label: {
         type: String,
-        required: true,
-        default: "Action"
+        default: 'Action'
     },
     // A path string or a named route object ({ name: 'game-session', params: {...} }).
     to: {
@@ -70,7 +69,7 @@ const props = defineProps({
 
 const arcaneClass = computed( () => [
     `arcane-${resolveArcaneColor(props.intent, props.tone, props.arcaneColor)}`,
-    { 'is-active': props.active, 'is-sm': props.size === 'sm' },
+    { 'is-active': props.active, 'is-sm': props.size === 'sm', 'is-icon-only': !props.label },
 ] )
 
 
@@ -78,169 +77,150 @@ const arcaneClass = computed( () => [
 <template>
     <component
         :is="to ? RouterLink : 'button' "
-        v-bind="to ? {to: to}: ''"
-        class="
-            flex items-center 
-            rounded cursor-pointer
-            w-auto
-            px-3 py-2.5
-            bg-transparent overflow-hidden arcane-button
-            border border-transparent"
+        v-bind="to ? { to } : { type: 'button' }"
+        class="arcane-button"
         :class="arcaneClass"
     >
-
-        <div 
-            class="arcane-button-icon relative flex items-center justify-center me-1"
-            v-if="icon">
-
-            <div class="arcane-button-icon-before"></div>
-            <div class="arcane-button-icon-after"></div>
-            
-            <!-- RPG / Game Icons -->
-            <RpgIcon
-                v-if="iconType === 'rpg'"
-                :name="icon as string"
-                class="block relative z-5 text-[40px] me-3 text-cream leading-0"
-            />
-
-                <!-- Font Awesome -->
-            <FontAwesomeIcon
-                v-else-if="iconType === 'fontawesome'"
-                :icon="icon"
-                class="block relative z-5 text-[20px] me-3 text-cream leading-0"
-            />
-
-            <!-- Material Design / Vue Component -->
-            <component
-                v-else-if="iconType === 'material'"
-                :is="icon"
-                class="block relative z-5 text-[45px] me-3 text-cream leading-0"
-            />
-        </div>
-
-        <span class="arcane-button-label text-light">
-            {{ label }}
+        <!-- The icon between two diamonds, like GlyphButton. -->
+        <span v-if="icon || $slots.icon" class="arcane-button-icon" aria-hidden="true">
+            <!-- #icon = something else in the diamond, e.g. a character's picture -->
+            <slot v-if="$slots.icon" name="icon" />
+            <RpgIcon v-else-if="iconType === 'rpg'" :name="icon as string" />
+            <FontAwesomeIcon v-else-if="iconType === 'fontawesome'" :icon="icon as IconDefinition" />
+            <component :is="icon" v-else-if="iconType === 'material'" />
         </span>
 
+        <span v-if="label" class="arcane-button-label">{{ label }}</span>
     </component>
 </template>
 
 <style>
+/* Dark leather with the arcane colour fading in from the left: the same look as the rows of the
+   inventory (.item-leather in main.css). */
 .arcane-button {
-    transition: all 0.3s;
-    border: 1px solid var(--color-gold);
-    background: var(--color-leather);
-    max-height: 50px;
-}
-
-.arcane-button-icon {
-    position: relative;
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    isolation: isolate;
-    width: 40px;
+    gap: 14px;
+    max-height: 50px;
+    padding: 10px 18px 10px 14px;
+    border: 1px solid color-mix(in srgb, var(--arcane-color) 55%, var(--color-leather));
+    border-radius: 4px;
+    background:
+        linear-gradient(90deg, color-mix(in srgb, var(--arcane-color) 38%, transparent), transparent 80%),
+        linear-gradient(180deg, #2b1c12, #1e140d);
+    color: var(--color-cream);
+    cursor: pointer;
+    transition: border-color 0.3s, box-shadow 0.3s;
 }
 
-.arcane-button-icon-before,
-.arcane-button-icon-after {
+.arcane-button-label {
+    font-weight: 600;
+    transition: text-shadow 0.3s;
+}
+
+/* Two diamonds: a small one to the left, a bigger one behind the icon. */
+.arcane-button-icon {
+    position: relative;
+    display: inline-grid;
+    width: 28px;
+    height: 28px;
+    flex: none;
+    place-items: center;
+    isolation: isolate;
+    font-size: 20px;
+    line-height: 1;
+}
+.arcane-button-icon > * {
+    width: 1em;
+    height: 1em;
+    font-size: inherit;
+    line-height: 1;
+}
+.arcane-button-icon::before,
+.arcane-button-icon::after {
     content: '';
     position: absolute;
+    z-index: -1;
+    border: 1px solid var(--arcane-color);
     transform: rotate(45deg);
-    border-radius: 50%;
-    /* border-radius: 4px; */
+    transition: all 0.35s ease;
+}
+.arcane-button-icon::before {
+    inset: 5px 11px 5px -1px;
+    opacity: 0.6;
+}
+.arcane-button-icon::after {
+    inset: 1px;
+    background: color-mix(in srgb, var(--arcane-color) 22%, #1a110b);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--arcane-color) 45%, transparent);
 }
 
-.arcane-button-icon-before {
-    height: 24px;
-    width: 24px;
-    left: 3px;
-    border: 2px solid var(--color-leather);
-    background-color: var(--color-leather);
-    z-index: 2;
-}
-
-.arcane-button-icon-after {
-    height: 30px;
-    width: 30px;
-    left: 0px;
-    border: 1px solid var(--color-leather);
-    background-color: var(--arcane-color);
-    z-index: 1;
-    box-shadow:
-        0 0 1px var(--arcane-color),
-        0 0 3px var(--arcane-color),
-        0 0 5px var(--arcane-color),
-        0 0 10px rgba(var(--arcane-rgb), 0.5);
-}
-
-/* ACTIVE: the border takes the arcane colour and the circle + label glow harder */
-
-.arcane-button.is-active {
+/* HOVER and ACTIVE: the diamonds turn into a star, everything glows */
+.arcane-button.is-active,
+.arcane-button:hover:not(:disabled) {
     border-color: var(--arcane-color);
     box-shadow:
-        0 0 3px var(--arcane-color),
-        0 0 10px rgba(var(--arcane-rgb), 0.45);
+        0 0 4px var(--arcane-color),
+        0 0 16px color-mix(in srgb, var(--arcane-color) 40%, transparent);
 }
-
-.arcane-button.is-active .arcane-button-icon-after {
-    box-shadow:
-        0 0 3px var(--arcane-color),
-        0 0 6px var(--arcane-color),
-        0 0 14px var(--arcane-color),
-        0 0 28px rgba(var(--arcane-rgb), 0.8);
-}
-
-.arcane-button.is-active span {
+.arcane-button.is-active .arcane-button-label,
+.arcane-button:hover:not(:disabled) .arcane-button-label {
     text-shadow:
         0 0 5px var(--arcane-color),
-        0 0 10px var(--arcane-color),
-        0 0 45px var(--arcane-color);
+        0 0 14px var(--arcane-color);
+}
+.arcane-button.is-active .arcane-button-icon::before,
+.arcane-button:hover:not(:disabled) .arcane-button-icon::before {
+    inset: 1px;
+    opacity: 1;
+    transform: rotate(90deg);
+}
+.arcane-button.is-active .arcane-button-icon::after,
+.arcane-button:hover:not(:disabled) .arcane-button-icon::after {
+    transform: rotate(135deg);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--arcane-color) 80%, transparent);
 }
 
+.arcane-button:focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+}
 .arcane-button:disabled {
     cursor: not-allowed;
     opacity: 0.6;
 }
 
-/* SMALL: same look, less room. !important because the icon sizes are Tailwind classes
-   on the icon elements themselves (text-[40px], me-3). */
-
+/* SMALL: same look, less room. */
 .arcane-button.is-sm {
-    padding: 4px 10px;
+    gap: 10px;
     max-height: 34px;
+    padding: 5px 12px 5px 10px;
     font-size: 13px;
 }
-
 .arcane-button.is-sm .arcane-button-icon {
-    width: 26px;
-}
-
-.arcane-button.is-sm .arcane-button-icon-before {
-    height: 15px;
-    width: 15px;
-    left: 3px;
-}
-
-.arcane-button.is-sm .arcane-button-icon-after {
-    height: 20px;
     width: 20px;
-    left: 0px;
+    height: 20px;
+    font-size: 14px;
+}
+.arcane-button.is-sm .arcane-button-icon::before {
+    inset: 4px 8px 4px 0;
 }
 
-.arcane-button.is-sm .arcane-button-icon > :not(div) {
-    font-size: 16px !important;
-    width: 14px;
-    margin-right: 6px !important;
+/* ICON ONLY: the diamond in the middle, the colour fading out all around it. */
+.arcane-button.is-icon-only {
+    justify-content: center;
+    padding: 7px 10px;
+    background:
+        radial-gradient(circle, color-mix(in srgb, var(--arcane-color) 34%, transparent), transparent 85%),
+        linear-gradient(180deg, #2b1c12, #1e140d);
 }
 
-/* HOVER */
-
-.arcane-button:hover span {
-    text-shadow:
-        0 0 5px var(--arcane-color),
-        0 0 10px var(--arcane-color),
-        0 0 45px var(--arcane-color);
+@media (prefers-reduced-motion: reduce) {
+    .arcane-button,
+    .arcane-button-label,
+    .arcane-button-icon::before,
+    .arcane-button-icon::after {
+        transition: none;
+    }
 }
-
 </style>

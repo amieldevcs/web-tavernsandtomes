@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" width="72" height="72">
+  <!-- Frame of the dialogs: 9-slice border-image, slice 24. A gold line that steps in at the corners. -->
+  <path fill="none" stroke="#CA9011" stroke-width="1.6" d="M14 5 H58 V9 H63 V14 H67 V58 H63 V63 H58 V67 H14 V63 H9 V58 H5 V14 H9 V9 H14 Z" />
+  <path fill="none" stroke="#A57202" stroke-width=".8" d="M17 10 H55 V14 H58 V17 H62 V55 H58 V58 H55 V62 H17 V58 H14 V55 H10 V17 H14 V14 H17 Z" />
+</svg>

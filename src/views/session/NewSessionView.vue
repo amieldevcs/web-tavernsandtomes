@@ -2,12 +2,13 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faLocationDot } from '@fortawesome/free-solid-svg-icons'
 import RpgIcon from '@/components/common/RpgIcon.vue';
 import sessionImage from "@/assets/icons/ink-gold.png";
 import PanelTitle from "@/components/elements/PanelTitle.vue";
 import Panel from '@/components/elements/Panel.vue';
 import SessionLogWindow from '@/components/session/SessionLogWindow.vue';
-import TextField from '@/components/auth/TextField.vue';
 import LootsPanel from '@/components/session/LootsPanel.vue';
 import SessionToolbar from '@/components/session/SessionToolbar.vue';
 
@@ -140,7 +141,7 @@ watch(() => store.session, (session) => {
     if (!forgottenRealms.value) forgottenRealms.value = session.in_game_location?.[0]?.name ?? ''
 })
 
-// Session Details > Characters Present: ids of the players marked present (see template).
+// Characters Present: ids of the players marked present (see template).
 // Shown as their characters (name + class) once they've made one, see lib/characters.ts.
 const { party: players } = useParty()
 const present = ref<number[]>([])
@@ -156,26 +157,68 @@ watch(() => store.events, (events) => {
 
 </script>
 <template>
-    <div class="flex gap-3 items-stretch">
-        <div class="basis-3/4 flex flex-col">
-            
-            <PanelTitle :img-src="sessionImage" :title="title" :subTitle="`session ${sessionNumber} · ${statusLabel}`" :settings="titleSettings" class="mb-3"/>
+    <!-- Who is at the table tonight. Green = present.
+         The party comes from the members store; the DM runs the session, so only players are
+         listed. Attendance is local for now: the API has no endpoint for session_participants
+         yet (it's still a placeholder in GameSessionResource). -->
+    <Panel class="mb-3">
+        <!-- A disabled fieldset disables every input inside it at once: nothing can be changed
+             once the session is done (admins excepted). -->
+        <fieldset :disabled="isDone && !canWrite">
+            <!-- The label on its own row, the party on the next. -->
+            <legend class="mb-1.5 flex items-baseline gap-2 text-sm">
+                <span class="font-tavern font-bold text-crimson">Characters Present</span>
+                <span class="text-xs text-almond"><span class="font-bold text-ink">{{ presentCount }}</span>/{{ players.length }}</span>
+            </legend>
+            <div class="flex flex-wrap gap-2">
+            <p v-if="players.length === 0" class="text-sm text-stone">No players in this party yet.</p>
+            <label v-for="player in players" :key="player.userId" class="relative max-w-full cursor-pointer">
+                <input v-model="present" :value="player.userId" class="peer sr-only" type="checkbox" />
+                <span class="flex min-h-8 items-center gap-1.5 rounded-lg text-sm border border-paper-edge bg-parchment/80 px-2.5 font-semibold wrap-anywhere transition-colors duration-200 peer-checked:border-green peer-checked:bg-green peer-checked:text-ink peer-checked:shadow-[0_0_10px_var(--color-green)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold">
+                    <RpgIcon name="helmet" />
+                    <!-- Character name on top, class underneath (smaller, lighter). -->
+                    <span class="flex flex-col py-0.5 leading-tight">
+                        <span>{{ player.name }}</span>
+                        <span v-if="player.className" class="text-[11px] font-normal opacity-70">{{ player.className }}</span>
+                    </span>
+                </span>
+            </label>
+            </div>
+        </fieldset>
+    </Panel>
 
-            <!-- Grows with its entries up to 600px, then scrolls inside instead of stretching the page. -->
-            <Panel class="min-h-[28rem] max-h-[600px] flex-1 overflow-x-hidden overflow-y-auto">
-                <div class="panel-title border-b-1 border-gold pb-5 mb-5 flex justify-between items-center">
-                    <h2 class="text-[45px] font-quarrel leading-0 flex items-center">
+    <PanelTitle :img-src="sessionImage" :title="title" :subTitle="`session ${sessionNumber} · ${statusLabel}`" :settings="titleSettings" class="mb-3">
+        <template #below-title>
+            <fieldset :disabled="isDone && !canWrite" class="mt-1 mb-4 flex flex-wrap gap-x-6 gap-y-2">
+                <legend class="sr-only">Locations</legend>
+                <label class="location"><RpgIcon name="castle-flag" /><span class="sr-only">Forgotten Realms location</span>
+                    <input id="in-game-location" v-model="forgottenRealms" type="text" placeholder="Forgotten Realms" title="Forgotten Realms" />
+                </label>
+                <label class="location"><FontAwesomeIcon :icon="faLocationDot" /><span class="sr-only">Real world location</span>
+                    <input id="real-world-location" v-model="realWorldLocation" type="text" placeholder="Real world location" title="Real world location" />
+                </label>
+            </fieldset>
+        </template>
+    </PanelTitle>
+
+    <!-- 65 to 45. Both panels are equally high on wide screens and scroll inside, so they always
+         end on the same line. -->
+    <div class="grid gap-3 lg:h-[650px] lg:grid-cols-[minmax(0,65fr)_minmax(0,45fr)]">
+        <Panel class="full-panel max-h-[650px] min-h-[28rem] lg:min-h-0">
+            <div class="flex h-full min-h-0 flex-col">
+                <div class="panel-title mb-4 flex items-center justify-between border-b-1 border-gold pb-5">
+                    <h2 class="flex items-center font-quarrel text-[45px] leading-0">
                         <RpgIcon name="scroll-unfurled" class="text-light me-2"/>
                         Session Logs
                     </h2>
-
-                    <div class="log-counter text-sm font-medium px-2 py-1 rounded bg-gold border border-yellow">
+                    <div class="log-counter rounded border border-yellow bg-gold px-2 py-1 text-sm font-medium">
                         <span class="log-counter-count">{{ store.events.length }}</span> <span>{{ store.events.length === 1 ? 'Entry' : 'Entries' }}</span>
                     </div>
                 </div>
 
-                <!-- Session Body -->
-                <div class="session-body flex flex-col gap-2 items-center justify-center relative">
+                <!-- Session Body: scrolls, the title above stays. ps-4: room for the round icons,
+                     which stick out to the left of the timeline. -->
+                <div class="session-body relative flex min-h-0 flex-1 flex-col items-center gap-2 overflow-x-hidden overflow-y-auto ps-4">
                     <p v-if="!sessionId" class="text-stone">
                         No session open.
                         <RouterLink :to="{ name: 'game-sessions' }" class="underline">Start one from Game Sessions.</RouterLink>
@@ -187,63 +230,18 @@ watch(() => store.events, (events) => {
                         <template v-if="canWrite">As an admin you can still edit it.</template>
                     </p>
                     <SessionLogWindow
-                        v-else-if="store.session"
+                        v-if="store.session"
                         :can-write="canWrite"
                         :editing-id="editing?.id ?? null"
                         @edit="editing = $event"
                     />
                 </div>
+            </div>
+        </Panel>
 
-            </Panel>
-        </div>
-        
-        <div class="basis-1/4 flex flex-col">
-            <Panel class="mb-3">
-                <!-- A disabled fieldset disables every input inside it at once: the details
-                     can't be changed once the session is done (admins excepted). -->
-                <fieldset :disabled="isDone && !canWrite" class="contents">
-                <div>
-                    <h3 class="font-tavern text-xl font-bold text-crimson">Session Details</h3>
-                </div>
-
-                <!-- Who is at the table tonight. Green = present.
-                     The party comes from the members store; the DM runs the session, so only
-                     players are listed. Attendance is local for now: the API has no endpoint for
-                     session_participants yet (it's still a placeholder in GameSessionResource). -->
-                <div class="mb-2 flex items-baseline justify-between">
-                    <span class="font-semibold">Characters Present</span>
-                    <span class="text-sm text-almond"><span class="font-bold text-ink">{{ presentCount }}</span>/{{ players.length }}</span>
-                </div>
-                <p v-if="players.length === 0" class="mb-3 text-sm text-stone">No players in this party yet.</p>
-                <div v-else class="mb-3 flex flex-row flex-wrap gap-2">
-                    <label v-for="player in players" :key="player.userId" class="relative max-w-full cursor-pointer">
-                        <input v-model="present" :value="player.userId" class="peer sr-only" type="checkbox" />
-                        <span class="flex min-h-10 items-center gap-1.5 rounded-lg border border-paper-edge bg-parchment/80 px-2.5 font-semibold wrap-anywhere transition-colors duration-200 peer-checked:border-green peer-checked:bg-green peer-checked:text-ink peer-checked:shadow-[0_0_10px_var(--color-green)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold">
-                            <RpgIcon name="helmet" />
-                            <!-- Character name on top, class underneath (smaller, lighter). -->
-                            <span class="flex flex-col py-1 leading-tight">
-                                <span>{{ player.name }}</span>
-                                <span v-if="player.className" class="text-xs font-normal opacity-70">{{ player.className }}</span>
-                            </span>
-                        </span>
-                    </label>
-                </div>
-
-                <div>
-                    <TextField id="in-game-location" label="Forgotten Realms" type="text" v-model="forgottenRealms"/>
-                </div>
-                <div>
-                    <TextField id="real-world-location" label="Real World Location" type="text" v-model="realWorldLocation"/>
-                </div>
-                </fieldset>
-            </Panel>
-
-            <Panel class="min-h-[28rem] flex-1">
-                <fieldset :disabled="isDone && !canWrite" class="contents">
-                    <LootsPanel />
-                </fieldset>
-            </Panel>
-        </div>
+        <Panel class="full-panel max-h-[650px] min-h-[28rem] lg:min-h-0">
+            <LootsPanel :can-write="canWrite" />
+        </Panel>
     </div>
 
     <!-- session logger toolbar (quick logs), for writers only.
@@ -257,6 +255,26 @@ watch(() => store.events, (events) => {
     />
 
 </template>
-<style>
+<style scoped>
+/* Panel wraps its content in a div of its own; let that fill the panel too. */
+.full-panel :deep(> div) { height: 100%; }
 
+.location {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--color-timber);
+    color: var(--color-gold);
+}
+.location:focus-within { border-color: var(--color-shine); }
+.location input {
+    width: 13rem;
+    border: 0;
+    background: transparent;
+    padding: 0.25rem 0;
+    color: var(--color-parchment);
+    box-shadow: none;
+}
+.location input::placeholder { color: var(--color-stone); }
+.location input:focus { outline: none; }
 </style>

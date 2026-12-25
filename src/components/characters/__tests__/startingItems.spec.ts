@@ -12,7 +12,9 @@ import { provideSheetEditor } from '@/composables/useSheetEditor'
 import { startingAnswers, type PackLine, type StartingDraft } from '@/lib/startingEquipment'
 import type { CharacterItem, CharacterPayload, CharacterSheet } from '@/types/character'
 
-vi.mock('@/api/client', () => ({ default: { get: vi.fn(), post: vi.fn(), patch: vi.fn() } }))
+import { limits, ownedItem } from '@/components/inventory/__tests__/factory'
+
+vi.mock('@/api/client', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn() } }))
 
 const item = (id: number, name: string, quantity = 1) => ({ id, slug: name, name, quantity })
 const option = (key: string, rest = {}) => ({ option: key, allowed: true, gold: 0, items: [], packs: [], picks: [], ...rest })
@@ -117,40 +119,25 @@ describe('PackEditor', () => {
 })
 
 describe('ItemsPanel', () => {
-  const owned = {
-    id: 9, name: 'Chain Mail', kind: 'armor', category: 'heavy-armor', description: null, quantity: 1, is_equipped: false, is_proficient: false,
-    armor: { base_ac: 16, max_dex_bonus: 0, strength_required: 13, stealth_disadvantage: true }, weapon: null,
-  } satisfies CharacterItem
-  const panel = (items: CharacterItem[], gold = 0, editable = true) => mount(defineComponent({
+  const owned = ownedItem({ id: 9, name: 'Chain Mail', kind: 'armor', category: 'heavy-armor', slots: ['armor'], is_proficient: false })
+  const panel = (items: CharacterItem[], money_cp = 0, editable = true) => mount(defineComponent({
     setup() {
       provideSheetEditor(() => {}, ref(editable))
-      return () => h(ItemsPanel, { character: { id: 5, character_name: 'Gor', gold, items } as unknown as CharacterSheet })
+      return () => h(ItemsPanel, { character: { id: 5, character_name: 'Gor', money_cp, items, item_limits: limits } as unknown as CharacterSheet })
     },
-  }), { global: { stubs: { GlyphButton: { template: '<button class="choose" />' } } } })
-
-  it('warns about proficiency and still lets the player equip', async () => {
-    vi.mocked(api.patch).mockResolvedValue({ data: { data: { character_name: 'Gor' } } })
-    const wrapper = panel([owned])
-    expect(wrapper.text()).toContain('AC 16 · Strength 13 · Stealth disadvantage')
-    expect(wrapper.text()).toContain('Not proficient')
-    await wrapper.get('button[aria-label="Equip Chain Mail"]').trigger('click')
-    expect(api.patch).toHaveBeenCalledWith('/characters/5/items/9', { is_equipped: true })
-  })
-
-  it('keeps equipped items out of the inventory', () => {
-    const [worn, inventory] = panel([{ ...owned, is_equipped: true }, { ...owned, id: 10, name: 'Maul', kind: 'weapon', armor: null }])
-      .findAll('section.sheet-panel').map((s) => s.text())
-    expect(worn).toContain('Chain Mail')
-    expect(worn).not.toContain('Maul')
-    expect(inventory).toContain('Maul')
-    expect(inventory).not.toContain('Chain Mail')
-  })
+  }), { global: { stubs: { GlyphButton: { template: '<button class="choose" />' }, RouterLink: true } } })
 
   it('offers starting items only to the player of a character with nothing', () => {
     expect(panel([]).find('.choose').exists()).toBe(true)
     expect(panel([], 0, false).find('.choose').exists()).toBe(false)
-    expect(panel([], 55).find('.choose').exists()).toBe(false)
-    expect(panel([owned], 0, false).find('button').exists()).toBe(false)
+    expect(panel([], 5500).find('.choose').exists()).toBe(false)
+  })
+
+  it('warns about proficiency, and a reader can look but not change anything', () => {
+    const wrapper = panel([owned], 0, false)
+    expect(wrapper.text()).toContain('Not proficient')
+    expect(wrapper.get('button[aria-label="Head: empty"]').attributes('disabled')).toBeDefined()
+    expect(wrapper.text()).not.toContain('Spend or receive')
   })
 })
 

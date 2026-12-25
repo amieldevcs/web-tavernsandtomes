@@ -7,6 +7,8 @@ import { Tooltip, type TooltipInterface } from 'flowbite'
 //
 //   <Tooltip text="Game Sessions" placement="right"><button>...</button></Tooltip>
 //
+// #tip = more than a line of text: <Tooltip><button /><template #tip>...</template></Tooltip>
+//
 // `disabled` turns it off without unmounting the trigger (e.g. the sidebar only needs
 // tooltips while it's collapsed and the labels are hidden).
 
@@ -14,10 +16,11 @@ import { Tooltip, type TooltipInterface } from 'flowbite'
 defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<{
-  text: string
+  text?: string
   placement?: 'top' | 'right' | 'bottom' | 'left'
   disabled?: boolean
 }>(), {
+  text: '',
   placement: 'top',
   disabled: false,
 })
@@ -58,7 +61,7 @@ watch(() => [props.disabled, props.placement], () => {
       role="tooltip"
       class="tooltip invisible absolute z-70 inline-block rounded-sm border border-gold bg-leather px-3 py-1.5 font-tavern text-sm font-medium whitespace-nowrap text-cream opacity-0 shadow-[0_6px_16px_#0008] transition-opacity duration-200"
     >
-      {{ text }}
+      <slot name="tip">{{ text }}</slot>
       <div class="tooltip-arrow" data-popper-arrow></div>
     </div>
   </Teleport>

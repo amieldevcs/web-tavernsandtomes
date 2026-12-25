@@ -84,7 +84,8 @@ const navigationSections = computed<SidebarSection[]>(() => [
         activeBase: '/characters',
         icon: 'd20-gold',
         color: 'green'
-      }
+      },
+      { label: 'Inventory', to: router.resolve({ name: 'inventory' }).fullPath, icon: 'armor-gold', color: 'shine' },
     ],
   },
 ])

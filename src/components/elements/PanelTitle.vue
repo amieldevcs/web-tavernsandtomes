@@ -91,6 +91,8 @@ function onPlainClick(b: PanelTitleButton, event: MouseEvent) {
                         <small class="text-lg font-playfair uppercase text-yellow">{{ props.subTitle }}</small>
                     </div>
                     <h1 class="text-[35px] font-tavern text-cream font-bold">{{ props.title }}</h1>
+                    <!-- Something right below the title, e.g. the locations of a session. -->
+                    <slot name="below-title" />
 
                     <Separator />
 

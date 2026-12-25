@@ -18,5 +18,9 @@ export function useSessionAccess() {
   )
   const canDelete = computed(() => !!campaign.current && (campaign.current.is_admin || !!me.value?.is_story_writer))
 
-  return { canWrite, canDelete }
+  // Item information in the compendium: the DM and story writers. An admin who is neither can
+  // still give, add and remove items (canWrite).
+  const canEditItemInfo = computed(() => !!campaign.current && (campaign.current.is_dm || !!me.value?.is_story_writer))
+
+  return { canWrite, canDelete, canEditItemInfo }
 }

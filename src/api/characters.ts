@@ -75,11 +75,6 @@ export async function chooseStartingEquipment(characterId: number, answers: Star
   return data.data
 }
 
-export async function equipItem(characterId: number, itemId: number, is_equipped: boolean): Promise<CharacterSheet> {
-  const { data } = await api.patch<{ data: CharacterSheet }>(`/characters/${characterId}/items/${itemId}`, { is_equipped })
-  return data.data
-}
-
 // ---- Diary (only the character's own player gets these; everyone else a 403) -------------
 
 export async function fetchNotes(characterId: number): Promise<CharacterNote[]> {

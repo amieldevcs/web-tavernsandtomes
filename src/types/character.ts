@@ -1,3 +1,5 @@
+import type { ItemLimits, OwnedItem } from './inventory'
+
 // Short ability keys, shared by the API (abilities, saving_throw_proficiencies) and the UI.
 export type AbilityKey = 'str' | 'dex' | 'con' | 'int' | 'wis' | 'cha'
 
@@ -148,20 +150,9 @@ export interface EquipmentProficiency {
   sources: string[]
 }
 
-// Something the character owns.
-export interface CharacterItem {
-  id: number
-  name: string
-  kind: 'weapon' | 'armor' | 'accessory' | 'other'
-  category: string // 'light-armor', 'shield', 'gear'...
-  description: string | null
-  quantity: number
-  is_equipped: boolean
-  // null = proficiency doesn't apply (rope).
-  is_proficient: boolean | null
-  // max_dex_bonus null = all of DEX counts. A shield's base_ac is added instead of set.
-  armor: { base_ac: number; max_dex_bonus: number | null; strength_required: number | null; stealth_disadvantage: boolean } | null
-  weapon: { damage_dice: string | null; two_handed_damage_dice: string | null; damage_type: string | null; properties: string[] } | null
+// Something the character owns, with what only the sheet knows about it.
+export interface CharacterItem extends OwnedItem {
+  is_proficient: boolean | null // null = proficiency doesn't apply (rope)
 }
 
 // CharacterSheetResource (GET /characters/{id}): the character plus what only the sheet needs.
@@ -180,7 +171,9 @@ export interface CharacterSheet extends Character {
   // Worked out by the API from the race, classes and subclasses, so it can't be edited.
   equipment_proficiencies: { armor: EquipmentProficiency[]; weapons: EquipmentProficiency[] }
   gold: number
+  money_cp: number // the same, in copper
   items: CharacterItem[]
+  item_limits: ItemLimits
   race_traits: RaceTrait[]
   // Features gained so far, class by class, lowest level first.
   class_features: ClassFeature[]

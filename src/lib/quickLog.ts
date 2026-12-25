@@ -4,6 +4,7 @@ import {
   faCrosshairs,
   faDiceSix,
   faFlagCheckered,
+  faHandHolding,
   faHeartCrack,
   faMapLocationDot,
   faMugHot,
@@ -11,7 +12,8 @@ import {
   faToolbox,
   faWandMagicSparkles,
 } from '@fortawesome/free-solid-svg-icons'
-import type { Die, EventDetails, LogType, SessionEvent, SessionEventPayload } from '@/types/session'
+import type { ItemChoice } from '@/types/inventory'
+import type { Die, EventDetails, LogType, LootItem, SessionEvent, SessionEventPayload } from '@/types/session'
 import { DICE, dieFaces } from '@/types/session'
 import { ABILITIES, SKILLS } from '@/lib/abilities'
 import { WHOLE_PARTY } from '@/lib/characters'
@@ -22,14 +24,16 @@ import { COMBAT_END, COMBAT_START, NEXT_ROUND } from '@/lib/combat'
 // template logic: to add a kind or an action, add an entry here and the form renders it.
 // ---------------------------------------------------------------------------------------
 
-export type QuickLogKind = 'travel' | 'loot' | 'skill_check' | 'story' | 'attack' | 'cast_spell' | 'status'
+export type QuickLogKind = 'travel' | 'loot' | 'items' | 'skill_check' | 'story' | 'attack' | 'cast_spell' | 'status'
 
 // Groups of inputs the form knows how to render.
 export type FieldGroup =
   | 'destination'
-  | 'items'
+  | 'items' // come in: chosen from the compendium, or typed
+  | 'stock' // go out: chosen from what somebody has
+  | 'from'
+  | 'to'
   | 'gold'
-  | 'recipient'
   | 'purpose'
   | 'roll'
   | 'outcome'
@@ -50,7 +54,9 @@ export interface ActionOption {
   value: string // stored as log_action
   label: string // shown in the dropdown AND in the log line
   gold?: 'gained' | 'spent' // sign of details.gold_delta
+  by?: string // what the character did: "Looted by"
   fields?: FieldGroup[] // extra fields only this action has
+  only?: FieldGroup[] // these instead of the kind's own fields
 }
 
 export interface QuickLogKindConfig {
@@ -91,15 +97,33 @@ export const QUICK_LOG_KINDS: Record<QuickLogKind, QuickLogKindConfig> = {
     color: 'purple',
     logType: 'loot',
     actions: [
-      { value: 'looted', label: 'Looted', gold: 'gained' },
-      { value: 'received', label: 'Received', gold: 'gained' },
-      { value: 'purchased', label: 'Purchased', gold: 'spent' },
-      { value: 'crafted', label: 'Crafted', gold: 'spent', fields: ['recipient'] },
+      { value: 'looted', label: 'Looted', gold: 'gained', by: 'Looted by' },
+      { value: 'received', label: 'Received', gold: 'gained', by: 'Received by' },
+      { value: 'purchased', label: 'Purchased', gold: 'spent', by: 'Bought by' },
+      { value: 'crafted', label: 'Crafted', gold: 'spent', by: 'Crafted by' },
+      // Just money, nothing that comes in: rooms, bribes, taxes.
+      { value: 'spent', label: 'Spent', gold: 'spent', by: 'Paid by', only: ['gold'] },
     ],
+    // No "To": whoever looted it has it, and what the party loots is in the party inventory.
     fields: ['items', 'gold'],
     character: 'party',
     noteLabel: 'Notes',
-    notePlaceholder: 'Where it came from, who has it…',
+    notePlaceholder: 'Where it came from…',
+  },
+  items: {
+    label: 'Items',
+    icon: faHandHolding,
+    color: 'lime',
+    logType: 'loot',
+    actions: [
+      { value: 'used', label: 'Used' },
+      { value: 'gave', label: 'Gave', fields: ['to'] },
+      { value: 'sold', label: 'Sold', gold: 'gained', fields: ['gold'] },
+    ],
+    fields: ['from', 'stock'],
+    character: 'party',
+    noteLabel: 'Notes',
+    notePlaceholder: 'What it did, who bought it…',
   },
   skill_check: {
     label: 'Skill Check',
@@ -157,8 +181,8 @@ export const QUICK_LOG_KINDS: Record<QuickLogKind, QuickLogKindConfig> = {
 }
 
 // The quick-log buttons outside and inside combat.
-export const NORMAL_KINDS: QuickLogKind[] = ['travel', 'loot', 'skill_check', 'story']
-export const COMBAT_KINDS: QuickLogKind[] = ['attack', 'cast_spell', 'skill_check', 'status', 'story']
+export const NORMAL_KINDS: QuickLogKind[] = ['travel', 'loot', 'items', 'skill_check', 'story']
+export const COMBAT_KINDS: QuickLogKind[] = ['attack', 'cast_spell', 'items', 'skill_check', 'status', 'story']
 
 export function isQuickLogKind(value: string): value is QuickLogKind {
   return value in QUICK_LOG_KINDS
@@ -168,9 +192,10 @@ export function actionOption(kind: QuickLogKind, action: string): ActionOption |
   return QUICK_LOG_KINDS[kind].actions?.find((a) => a.value === action)
 }
 
-// Fields to show = the kind's own + the chosen action's extras (e.g. "Received by" for crafted).
+// Fields to show = the kind's own + the chosen action's extras (e.g. "To" for gave).
 export function fieldsFor(kind: QuickLogKind, action: string): FieldGroup[] {
-  return [...QUICK_LOG_KINDS[kind].fields, ...(actionOption(kind, action)?.fields ?? [])]
+  const option = actionOption(kind, action)
+  return option?.only ?? [...QUICK_LOG_KINDS[kind].fields, ...(option?.fields ?? [])]
 }
 
 // Which quick log wrote a line. null = a line the form can't edit (e.g. "Campaign started",
@@ -187,7 +212,7 @@ export function kindOfEvent(event: Pick<SessionEvent, 'log_action'>): QuickLogKi
 // ---------------------------------------------------------------------------------------
 
 export interface ItemRow {
-  name: string
+  item: ItemChoice | null // null = nothing chosen yet
   quantity: string
 }
 
@@ -198,8 +223,10 @@ export interface QuickLogForm {
   character: string // '' = nobody picked
   destination: string
   items: ItemRow[]
-  gold: string // typed as a positive amount; the action decides the sign
-  recipient: string // '' = the party
+  from: number | null // whose inventory: a character's id, null = the party
+  to: number | null
+  gold: number | null // in copper, positive; the action decides the sign
+  goldCharacter: number | null // whose purse, null = the party
   purpose: string
   die: Die
   rollResult: string
@@ -219,9 +246,11 @@ export function emptyForm(kind: QuickLogKind = 'travel'): QuickLogForm {
     action: QUICK_LOG_KINDS[kind].actions?.[0]?.value ?? kind,
     character: '',
     destination: '',
-    items: [{ name: '', quantity: '1' }],
-    gold: '',
-    recipient: '',
+    items: [{ item: null, quantity: '1' }],
+    from: null,
+    to: null,
+    gold: null,
+    goldCharacter: null,
     purpose: '',
     die: 'd20',
     rollResult: '',
@@ -245,10 +274,24 @@ export const toInt = (value: string | number | null | undefined): number | null 
   return Number.isFinite(n) ? Math.trunc(n) : null
 }
 
-const cleanRows = (rows: ItemRow[]) =>
-  rows
-    .filter((row) => row.name.trim() !== '')
-    .map((row) => ({ name: row.name.trim(), quantity: toInt(row.quantity) ?? 1 }))
+// Only what says something: a row without a price or a magic bonus doesn't send them.
+const cleanRows = (rows: ItemRow[]): LootItem[] =>
+  rows.flatMap(({ item, quantity }) => {
+    if (!item?.name.trim()) return []
+    const { name, ...rest } = item
+    const known = Object.entries(rest).filter(([, value]) => value !== null && value !== 0 && value !== false)
+    return [{ name: name.trim(), quantity: toInt(quantity) ?? 1, ...Object.fromEntries(known) }]
+  })
+
+const choiceFrom = (row: LootItem): ItemChoice => ({
+  name: row.name,
+  item_id: row.item_id ?? null,
+  magic_type_id: row.magic_type_id ?? null,
+  bonus: row.bonus ?? 0,
+  value_cp: row.value_cp ?? null,
+  is_magical: !!row.is_magical,
+  requires_attunement: !!row.requires_attunement,
+})
 
 export interface PayloadOptions {
   combat?: boolean // in combat every line is log_type 'combat'
@@ -256,7 +299,7 @@ export interface PayloadOptions {
 }
 
 // Builds the API payload. Only the fields VISIBLE for the kind/action are read, so a value
-// typed before switching action (e.g. "Received by" before leaving Crafted) never sneaks in.
+// chosen before switching action (e.g. "To" before leaving Gave) never sneaks in.
 export function buildPayload(form: QuickLogForm, options: PayloadOptions = {}): SessionEventPayload {
   const config = QUICK_LOG_KINDS[form.kind]
   const groups = fieldsFor(form.kind, form.action)
@@ -285,16 +328,18 @@ export function buildPayload(form: QuickLogForm, options: PayloadOptions = {}): 
   if (has('damage') && toInt(form.damage) !== null) details.damage = toInt(form.damage)
   if (has('status') && form.status.trim()) details.status = form.status.trim()
 
-  if (has('items')) {
-    const items = cleanRows(form.items)
-    if (items.length) details.loot = items
+  const items = has('items') || has('stock') ? cleanRows(form.items) : []
+  if (items.length) {
+    details[has('stock') ? 'items' : 'loot'] = items
+    if (has('from') && form.from !== null) details.from_character = form.from
+    // Loot has no "To" to choose; the form follows the character (see QuickLogPanel).
+    if ((has('to') || has('items')) && form.to !== null) details.to_character = form.to
   }
-  const gold = has('gold') ? toInt(form.gold) : null
-  if (gold) {
-    // Spent gold is stored negative so party gold = sum of every gold_delta.
-    details.gold_delta = actionOption(form.kind, form.action)?.gold === 'spent' ? -Math.abs(gold) : Math.abs(gold)
+  if (has('gold') && form.gold) {
+    // Spent gold is stored negative so party gold = sum of every gold_delta. In gp, like the log shows it.
+    details.gold_delta = (actionOption(form.kind, form.action)?.gold === 'spent' ? -1 : 1) * Math.abs(form.gold) / 100
+    if (form.goldCharacter !== null) details.gold_character = form.goldCharacter
   }
-  if (has('recipient')) details.recipient = form.recipient.trim() || WHOLE_PARTY
 
   const character = form.character.trim()
 
@@ -321,6 +366,19 @@ export const PURPOSE_OPTIONS: readonly { label: string; hint: string }[] = [
   { label: 'Death save', hint: 'Saving throw' },
 ]
 
+// Gold of the party without an item: + received, - spent.
+export function goldPayload(copper: number, note: string, options: PayloadOptions = {}): SessionEventPayload {
+  return buildPayload({ ...emptyForm('loot'), action: copper < 0 ? 'spent' : 'received', gold: Math.abs(copper), note }, options)
+}
+
+// A loot line without one of its items. null = nothing is left of it, so the line itself can go.
+export function withoutLoot(event: SessionEvent, index: number): SessionEventPayload | null {
+  const form = formFromEvent(event)
+  const items = form?.items.filter((_, i) => i !== index) ?? []
+  if (!form || (!items.length && !form.gold)) return null
+  return buildPayload({ ...form, items }, { combat: event.log_type === 'combat', round: event.round })
+}
+
 export function validateForm(form: QuickLogForm): Record<string, string> {
   const config = QUICK_LOG_KINDS[form.kind]
   const groups = fieldsFor(form.kind, form.action)
@@ -329,7 +387,12 @@ export function validateForm(form: QuickLogForm): Record<string, string> {
 
   if (config.character === 'required' && !form.character.trim()) errors.character = 'Pick a character.'
   if (has('destination') && !form.destination.trim()) errors.destination = 'Where did the party go?'
-  if (has('items') && cleanRows(form.items).length === 0 && !toInt(form.gold)) errors.items = 'Add at least one item or some gold.'
+  const rows = cleanRows(form.items)
+  if (has('items') && !rows.length && !form.gold) errors.items = 'Add at least one item or some gold.'
+  if (form.action === 'spent' && !form.gold) errors.gold = 'How much?'
+  if (has('stock') && !rows.length) errors.items = 'Choose an item.'
+  if ((has('items') || has('stock')) && rows.some((row) => row.quantity! < 1)) errors.items = 'The quantity is at least 1.'
+  if (form.action === 'gave' && form.from === form.to) errors.to = 'Choose somebody else to give it to.'
   if (has('purpose') && !form.purpose.trim()) errors.purpose = 'What was the check for?'
   if (has('spell') && !form.spellName.trim()) errors.spell = 'Which spell?'
   if (has('status') && !form.status.trim()) errors.status = 'Which status?'
@@ -343,8 +406,7 @@ export function validateForm(form: QuickLogForm): Record<string, string> {
   }
   const level = toInt(form.spellLevel)
   if (has('spell') && level !== null && (level < 0 || level > 9)) errors.spell = 'Spell level is 0 (cantrip) to 9.'
-  const gold = toInt(form.gold)
-  if (has('gold') && gold !== null && gold < 0) errors.gold = 'Type the amount without a minus; the action decides.'
+  if (has('gold') && form.gold !== null && form.gold < 0) errors.gold = 'Type the amount without a minus; the action decides.'
 
   return errors
 }
@@ -368,7 +430,6 @@ export function formFromEvent(event: SessionEvent): QuickLogForm | null {
   form.target = d.target ?? ''
   form.damage = str(d.damage)
   form.status = d.status ?? ''
-  form.recipient = d.recipient && d.recipient !== WHOLE_PARTY ? d.recipient : ''
 
   if (d.roll) {
     form.die = d.roll.die && (DICE as readonly string[]).includes(d.roll.die) ? d.roll.die : form.die
@@ -381,16 +442,27 @@ export function formFromEvent(event: SessionEvent): QuickLogForm | null {
     form.spellName = d.spell.name
     form.spellLevel = str(d.spell.level)
   }
-  if (d.loot?.length) form.items = d.loot.map((i) => ({ name: i.name, quantity: str(i.quantity ?? 1) }))
-  if (d.gold_delta) form.gold = String(Math.abs(d.gold_delta))
+  const items = kind === 'items' ? d.items : d.loot
+  if (items?.length) form.items = items.map((i) => ({ item: choiceFrom(i), quantity: str(i.quantity ?? 1) }))
+  form.from = d.from_character ?? null
+  form.to = d.to_character ?? null
+  if (d.gold_delta) form.gold = Math.round(Math.abs(d.gold_delta) * 100)
+  form.goldCharacter = d.gold_character ?? null
 
   return form
 }
 
 // "Current Entry" preview: the line exactly as it would be saved, shaped like a saved line
 // so the same SessionLog component draws both.
-export function previewEvent(form: QuickLogForm, options: PayloadOptions = {}): SessionEvent {
+// nameOf: the API writes the characters' names into a saved line; the preview asks for them.
+export function previewEvent(
+  form: QuickLogForm, options: PayloadOptions = {}, nameOf: (id: number) => string | undefined = () => undefined,
+): SessionEvent {
   const payload = buildPayload(form, options)
+  const d = payload.details
+  const name = (id?: number | null) => (id == null ? WHOLE_PARTY : nameOf(id))
+  if (d?.loot || d?.items) Object.assign(d, { from_name: name(d.from_character), to_name: name(d.to_character) })
+  if (d?.gold_character != null) d.gold_name = name(d.gold_character)
   return {
     id: 'preview',
     session_id: '',
@@ -415,10 +487,13 @@ const ERROR_PREFIXES: [string, FieldGroup | 'character' | 'note' | 'action'][] =
   ['details.spell', 'spell'],
   ['details.target', 'target'],
   ['details.destination', 'destination'],
-  ['details.recipient', 'recipient'],
+  ['details.from_character', 'from'],
+  ['details.to_character', 'to'],
   ['details.damage', 'damage'],
   ['details.status', 'status'],
   ['details.loot', 'items'],
+  ['details.items', 'items'],
+  ['details.gold_character', 'gold'],
   ['details.gold_delta', 'gold'],
   ['log_characters', 'character'],
   ['note', 'note'],
