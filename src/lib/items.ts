@@ -34,7 +34,7 @@ export const SLOT_INFO: Record<Slot, { label: string; icon: string }> = {
   ring: { label: 'Ring', icon: 'fire-ring' },
   right_hand: { label: 'Right Hand', icon: 'broadsword' },
   left_hand: { label: 'Left Hand', icon: 'shield' },
-  utility: { label: 'Utility', icon: 'wrench' },
+  utility: { label: 'Utility/Offhand', icon: 'wrench' },
   potion: { label: 'Potion', icon: 'potion' },
 }
 
@@ -163,6 +163,18 @@ export const emptyFilters = (): ItemFilters => ({
 })
 
 const rarityRank = (r: Rarity | null) => ['common', 'uncommon', 'rare', 'very_rare', 'legendary', 'artifact', 'unique'].indexOf(r ?? '')
+
+export const SORTS: Record<ItemFilters['sort'], string> = {
+  name: 'Name', rarity: 'Rarest first', value: 'Most valuable first', quantity: 'Largest stack first',
+}
+export const SORT_LIST = Object.entries(SORTS) as [ItemFilters['sort'], string][]
+
+// The same thing, so the API keeps them on one stack in the bag (OwnedItem::IDENTITY). An attuned
+// item always stays by itself.
+export function sameStack(a: OwnedItem, b: OwnedItem): boolean {
+  const key = (i: OwnedItem) => JSON.stringify([i.item_id, i.magic_type_id, i.bonus, i.own_value_cp, [...i.own_tags].sort(), i.note])
+  return !a.is_attuned && !b.is_attuned && key(a) === key(b)
+}
 
 export function filterItems(items: OwnedItem[], f: ItemFilters): OwnedItem[] {
   // Every word must be somewhere: "sword rare" finds the rare swords.
