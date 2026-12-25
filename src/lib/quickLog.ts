@@ -16,6 +16,7 @@ import type { ItemChoice } from '@/types/inventory'
 import type { Die, EventDetails, LogType, LootItem, SessionEvent, SessionEventPayload } from '@/types/session'
 import { DICE, dieFaces } from '@/types/session'
 import { ABILITIES, SKILLS } from '@/lib/abilities'
+import type { Coin } from '@/lib/money'
 import { WHOLE_PARTY } from '@/lib/characters'
 import { COMBAT_END, COMBAT_START, NEXT_ROUND } from '@/lib/combat'
 
@@ -48,7 +49,7 @@ export type FieldGroup =
 export type CharacterMode = 'party' | 'required' | 'none'
 
 // Colours ArcaneButton and Badge both understand.
-export type ArcaneColor = 'blue' | 'red' | 'green' | 'purple' | 'cyan' | 'orange' | 'pearl' | 'lime'
+export type ArcaneColor = 'blue' | 'red' | 'green' | 'purple' | 'cyan' | 'orange' | 'pearl' | 'lime' | 'gold' | 'brown'
 
 export interface ActionOption {
   value: string // stored as log_action
@@ -94,7 +95,7 @@ export const QUICK_LOG_KINDS: Record<QuickLogKind, QuickLogKindConfig> = {
   loot: {
     label: 'Loot',
     icon: faToolbox,
-    color: 'purple',
+    color: 'gold',
     logType: 'loot',
     actions: [
       { value: 'looted', label: 'Looted', gold: 'gained', by: 'Looted by' },
@@ -113,7 +114,7 @@ export const QUICK_LOG_KINDS: Record<QuickLogKind, QuickLogKindConfig> = {
   items: {
     label: 'Items',
     icon: faHandHolding,
-    color: 'lime',
+    color: 'brown',
     logType: 'loot',
     actions: [
       { value: 'used', label: 'Used' },
@@ -128,7 +129,7 @@ export const QUICK_LOG_KINDS: Record<QuickLogKind, QuickLogKindConfig> = {
   skill_check: {
     label: 'Skill Check',
     icon: faDiceSix,
-    color: 'green',
+    color: 'purple',
     logType: 'general',
     fields: ['purpose', 'roll', 'outcome'],
     character: 'required',
@@ -226,6 +227,7 @@ export interface QuickLogForm {
   from: number | null // whose inventory: a character's id, null = the party
   to: number | null
   gold: number | null // in copper, positive; the action decides the sign
+  goldCoin: Coin // the coin it was typed in
   goldCharacter: number | null // whose purse, null = the party
   purpose: string
   die: Die
@@ -250,6 +252,7 @@ export function emptyForm(kind: QuickLogKind = 'travel'): QuickLogForm {
     from: null,
     to: null,
     gold: null,
+    goldCoin: 'gp',
     goldCharacter: null,
     purpose: '',
     die: 'd20',
@@ -338,6 +341,7 @@ export function buildPayload(form: QuickLogForm, options: PayloadOptions = {}): 
   if (has('gold') && form.gold) {
     // Spent gold is stored negative so party gold = sum of every gold_delta. In gp, like the log shows it.
     details.gold_delta = (actionOption(form.kind, form.action)?.gold === 'spent' ? -1 : 1) * Math.abs(form.gold) / 100
+    if (form.goldCoin !== 'gp') details.gold_coin = form.goldCoin
     if (form.goldCharacter !== null) details.gold_character = form.goldCharacter
   }
 
@@ -367,8 +371,8 @@ export const PURPOSE_OPTIONS: readonly { label: string; hint: string }[] = [
 ]
 
 // Gold of the party without an item: + received, - spent.
-export function goldPayload(copper: number, note: string, options: PayloadOptions = {}): SessionEventPayload {
-  return buildPayload({ ...emptyForm('loot'), action: copper < 0 ? 'spent' : 'received', gold: Math.abs(copper), note }, options)
+export function goldPayload(copper: number, note: string, options: PayloadOptions = {}, coin: Coin = 'gp'): SessionEventPayload {
+  return buildPayload({ ...emptyForm('loot'), action: copper < 0 ? 'spent' : 'received', gold: Math.abs(copper), goldCoin: coin, note }, options)
 }
 
 // A loot line without one of its items. null = nothing is left of it, so the line itself can go.
@@ -447,6 +451,7 @@ export function formFromEvent(event: SessionEvent): QuickLogForm | null {
   form.from = d.from_character ?? null
   form.to = d.to_character ?? null
   if (d.gold_delta) form.gold = Math.round(Math.abs(d.gold_delta) * 100)
+  form.goldCoin = d.gold_coin ?? 'gp'
   form.goldCharacter = d.gold_character ?? null
 
   return form
@@ -494,6 +499,7 @@ const ERROR_PREFIXES: [string, FieldGroup | 'character' | 'note' | 'action'][] =
   ['details.loot', 'items'],
   ['details.items', 'items'],
   ['details.gold_character', 'gold'],
+  ['details.gold_coin', 'gold'],
   ['details.gold_delta', 'gold'],
   ['log_characters', 'character'],
   ['note', 'note'],
@@ -550,11 +556,15 @@ export type RestAction = keyof typeof REST_ACTIONS
 
 // Milestone lines that get a lightly tinted background in the log, so rests and the start of
 // a fight stand out when scrolling, without drowning the text (see SessionLog.vue).
+// The end of a fight is darker still: see isCombatEnd.
 const TINTED_ACTIONS: string[] = ['short_rest', 'long_rest', COMBAT_START]
 
 export function isTinted(event: Pick<SessionEvent, 'log_action'>): boolean {
   return TINTED_ACTIONS.includes(event.log_action)
 }
+
+// Finished combat closes a whole chapter of the log, so it gets a dark red background.
+export const isCombatEnd = (event: Pick<SessionEvent, 'log_action'>) => event.log_action === COMBAT_END
 
 export function restPayload(action: RestAction): SessionEventPayload {
   return { log_type: 'rest', log_action: action, log_characters: WHOLE_PARTY }

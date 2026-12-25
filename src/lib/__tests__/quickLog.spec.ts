@@ -66,6 +66,14 @@ describe('buildPayload', () => {
     })
   })
 
+  it('remembers the coin gold was typed in', () => {
+    const paid = { ...emptyForm('loot'), action: 'received', gold: 1_000, goldCoin: 'sp' as const }
+    const payload = buildPayload(paid)
+    expect(payload.details).toEqual({ gold_delta: 10, gold_coin: 'sp' })
+    expect(formFromEvent(saved(payload))).toMatchObject({ gold: 1_000, goldCoin: 'sp' })
+    expect(describeEvent(saved(payload)).gold).toEqual({ text: '+100 sp', spent: false })
+  })
+
   it('quick gold: + is received, - is spent, and the line can be edited afterwards', () => {
     expect(goldPayload(10_000, '')).toMatchObject({ log_action: 'received', log_characters: 'Party', details: { gold_delta: 100 } })
     const spent = goldPayload(-10_000, 'Rooms')
@@ -162,7 +170,7 @@ describe('log line display', () => {
   it('uses the action label and highlights the destination', () => {
     const event = saved({ log_type: 'exploration', log_action: 'walked_to', details: { destination: 'Baldur’s Gate' } })
     expect(eventLook(event).label).toBe('Walked to')
-    expect(describeEvent(event)).toEqual({ highlight: 'Baldur’s Gate', suffix: '', parts: [], roll: null })
+    expect(describeEvent(event)).toEqual({ highlight: 'Baldur’s Gate', items: [], suffix: '', parts: [], gold: null, roll: null })
   })
 
   it('says where items and gold went, without repeating the character', () => {
@@ -170,9 +178,17 @@ describe('log line display', () => {
     const parts = (over: Partial<SessionEvent>) => describeEvent(saved(over)).parts
     expect(parts({ log_action: 'used', log_characters: 'Elowen', details: { items, from_name: 'Elowen', to_name: 'Party' } })).toEqual([])
     expect(parts({ log_action: 'gave', log_characters: 'Party', details: { items, from_name: 'Party', to_name: 'Elowen' } })).toEqual(['to Elowen'])
-    expect(parts({ log_action: 'looted', details: { loot: items, to_name: 'Party', gold_delta: 10.5 } })).toEqual(['to the party inventory', '+10 gp 5 sp'])
+    expect(parts({ log_action: 'looted', details: { loot: items, to_name: 'Party', gold_delta: 10.5 } })).toEqual(['to the party inventory'])
     expect(parts({ log_action: 'sold', log_characters: 'Elowen', details: { items, from_name: 'Party', gold_delta: 5, gold_name: 'Elowen' } }))
-      .toEqual(['from the party inventory', '+5 gp (Elowen)'])
+      .toEqual(['from the party inventory'])
+  })
+
+  it('keeps gold apart, gained or spent, and lists items one by one', () => {
+    const loot = [{ name: 'Gem', quantity: 2 }, { name: 'Rope' }]
+    expect(describeEvent(saved({ log_action: 'looted', details: { loot, gold_delta: 10.5 } }))).toMatchObject({
+      highlight: '2× Gem, Rope', items: loot, gold: { text: '+10 gp 5 sp', spent: false },
+    })
+    expect(describeEvent(saved({ log_action: 'spent', details: { gold_delta: -5, gold_name: 'Elowen' } })).gold).toEqual({ text: '−5 gp (Elowen)', spent: true })
   })
 
   it('counts only the party\'s own gold', () => {
@@ -184,8 +200,10 @@ describe('log line display', () => {
     const event = saved({ log_action: 'skill_check', details: { roll: { die: 'd20', result: 15, modifier: 2, purpose: 'Insight', success: true } } })
     expect(describeEvent(event)).toEqual({
       highlight: '',
+      items: [],
       suffix: '',
       parts: [],
+      gold: null,
       roll: { purpose: 'Insight', die: 'd20', result: 15, modifier: 2, total: 17, success: true, natural: null },
     })
   })

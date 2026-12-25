@@ -10,7 +10,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
-**Current version: v0.8.0** (see [CHANGELOG.md](CHANGELOG.md)).
+**Current version: v0.8.9** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## ✨ What it does today
 
@@ -36,8 +36,8 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 - **Characters**: three columns with the portrait, the equipped items, and the potion pouch, gold and bag. Attuned items glow, and pointing at an equipped item shows its damage, range and bonuses, with what it requires in red.
 - Swap a weapon from **Utility/Offhand** into the right hand with one click, and search, filter and sort the bag.
 - Equip, attune, use, give, edit or remove an item with the icons on its card.
-- **Ledger**: every coin that came in or went out, for the party and each character.
-- The DM and story writers can edit an item's information for their campaign, or add **homebrew** items with a picture.
+- **Ledger**: every coin that came in or went out, for the party and each character. Purses keep the coins they were given: 100 silver only becomes 10 gold with **Exchange**, at a money changer.
+- Admins, the DM and story writers can edit an item's information for their campaign. Admins and story writers can add items and **homebrew** with a picture, and write in the ledger.
 
 ### 📜 Game sessions
 - **Every session of the campaign**, newest first, with its number, title, date, party gold, an **In Progress / Done** status and a summary block. The summary is ready for an AI recap later.
@@ -94,11 +94,18 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-Campaign invitations were finished in v0.8.0: a page to accept or decline one, with or without an account, and a notification bell that tells the inviter when someone joined. The character inventory is still being polished: v0.7.1 brought a three-column layout, item names in the colour of their rarity, weapon swapping, and filters for the bag. Next up is counting magic item bonuses on the character sheet.
+Versions 0.8.2 to 0.8.9 are a round of fixes after playing with it: who sees which button, colours in the session log and the loots, homebrew items that go in the right equipment slot with their own bonuses, and purses that keep the coins they were given. Next up are the dashboard, the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
 
 ## 🗺️ Roadmap / To-do
 
-### Next up on the session page
+### Next up
+- [ ] **Dashboard**: the player's name, the last session and recent activity in place of the sample text.
+- [ ] **Campaign dashboard**.
+- [ ] **User roles**: who may do what, from one table of roles.
+- [ ] **Class and item trackables**: count uses such as Lay on Hands.
+- [ ] **Compact character sheet** for use during a session.
+
+### The session page
 - [x] **Loots panel**: connected to the session log, the inventory and the ledger.
 - [ ] **Characters Present panel**: save who's at the table. It already lists each character's name and class, but the ticks aren't stored yet.
 - [ ] Rest details: hit dice spent, HP and spell slots regained, and who rested.
@@ -214,7 +221,7 @@ src/
 ## 🎨 House rules for the UI
 
 - **ArcaneButton** (dark leather with a faded colour and a diamond icon) is for **session, campaign and inventory actions**. **GlyphButton** (the light diamond rune) is for **app actions**, tabs, filters and the quick-log type switcher. Both have `active` and `size="sm"`.
-- The colour names (`red`, `blue`, `purple`, `green`, `cyan`, `orange`, `pearl`, `lime`…) map to `.arcane-*` classes in `src/assets/main.css`.
+- The colour names (`red`, `blue`, `purple`, `green`, `cyan`, `orange`, `pearl`, `lime`, `gold`, `brown`…) map to `.arcane-*` classes in `src/assets/main.css`.
 - Use plain `<select>` dropdowns in forms.
 - Scrollbars are themed globally (thin gold on dark brown, paper-edge inside parchment panels) at the bottom of `src/assets/main.css`, so don't restyle them per component.
 - Write controls are always behind `useSessionAccess()` / PanelTitle `roles`.

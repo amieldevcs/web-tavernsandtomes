@@ -66,11 +66,23 @@ export const useGameSessionStore = defineStore('gameSession', () => {
   const goldBase = ref(0)
   const partyGold = computed(() => computePartyGold(goldBase.value, events.value))
 
+  // Which coins that is. Paying may break a bigger coin, so only the API knows: it's asked again
+  // after every line about gold.
+  const partyCoins = computed(() => session.value?.party_coins ?? {})
+  async function refreshCoins(): Promise<void> {
+    const id = session.value?.session_id
+    if (!id) return
+    // The line itself is saved, so a failure here only leaves the old coins until the next one.
+    const fresh = await getSession(id).catch(() => null)
+    if (fresh && session.value?.session_id === id) session.value.party_coins = fresh.party_coins
+  }
+
   // Lines about items or gold change the inventory. An item nobody had heard of is now in the
   // compendium as well, so the pickers must know it.
   function refreshInventory(...details: (EventDetails | null | undefined)[]): void {
     if (!details.some((d) => d?.loot || d?.items || d?.gold_delta)) return
     inventory.load()
+    if (details.some((d) => d?.gold_delta)) refreshCoins()
     const known = new Set(inventory.compendium.map((i) => i.id))
     if (details.some((d) => d?.loot?.some((i) => i.item_id && !known.has(i.item_id)))) inventory.loadCompendium(true)
   }
@@ -148,7 +160,7 @@ export const useGameSessionStore = defineStore('gameSession', () => {
   }
 
   return {
-    session, events, loading, error, notFound, partyGold,
+    session, events, loading, error, notFound, partyGold, partyCoins,
     load, reloadEvents, addEvent, editEvent, removeEvent, reorder, attach, detach, finish, reset,
   }
 })

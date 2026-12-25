@@ -1,10 +1,3 @@
-<script setup lang="ts">
-
-import {ref} from "vue";
-
-const gameSessions = ref({});
-
-</script>
 <template>
     <div class="p-5 bg-transparent mb-4">
         

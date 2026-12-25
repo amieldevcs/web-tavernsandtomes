@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
 import CampaignSwitcher from '../campaign/CampaignSwitcher.vue'
 import Notifications from '../elements/Notifications.vue'
 import UserProfile from '../auth/UserProfile.vue';

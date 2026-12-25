@@ -1,4 +1,5 @@
-import type { ItemBonus, ItemDetails, OwnedItem, Rarity, Slot } from '@/types/inventory'
+import type { CatalogItem, CompendiumItem, ItemBonus, ItemDetails, OwnedItem, Rarity, Slot } from '@/types/inventory'
+import type { LootItem } from '@/types/session'
 import { ABILITIES, SKILLS } from '@/lib/abilities'
 
 // How items look and read, everywhere in the app.
@@ -15,6 +16,50 @@ type Look = Pick<ItemDetails, 'rarity' | 'tags'>
 export function itemClass(item: Look): string {
   if (item.tags.includes('consumable')) return 'item-consumable'
   return `item-${item.rarity && item.rarity !== 'varies' ? item.rarity : 'common'}`
+}
+
+type Rated = Pick<CatalogItem, 'kind' | 'category' | 'rarity'>
+
+// The same rule as OwnedItem::rarity() on the API: the magic on an item says how rare it is, and
+// a plain +1/+2/+3 weapon or shield is uncommon/rare/very rare. Armor is one step rarer.
+export function rarityOf(base?: Rated | null, type?: Rated | null, bonus = 0): Rarity | null {
+  const known = type?.rarity ?? base?.rarity ?? null
+  if (known || !bonus || !base) return known
+  const step = bonus - 1 + (base.kind === 'armor' && base.category !== 'shield' ? 1 : 0)
+  return (['uncommon', 'rare', 'very_rare', 'legendary'] as const)[step] ?? null
+}
+
+// A log line knows an item's name and id; what kind of item it is comes from the compendium.
+export function lootLook(item: LootItem, compendium: CatalogItem[]): Pick<ItemDetails, 'name' | 'category' | 'rarity' | 'tags' | 'image_url'> {
+  const find = (id?: number | null) => (id ? compendium.find((i) => i.id === id) : undefined)
+  const base = find(item.item_id)
+  const type = find(item.magic_type_id)
+  const category = base?.category ?? type?.category ?? 'gear'
+  return {
+    name: item.name, category, rarity: rarityOf(base, type, item.bonus), image_url: null,
+    tags: ['potion', 'scroll'].includes(category) ? ['consumable'] : [],
+  }
+}
+
+// Everything about a looted item for its card: the item, the magic on it, and what the log says.
+export function lootDetails(loot: LootItem, base: CompendiumItem, type: CompendiumItem | null): ItemDetails & Partial<OwnedItem> {
+  return {
+    ...base,
+    name: loot.name,
+    rarity: rarityOf(base, type, loot.bonus),
+    is_magical: !!loot.bonus || !!type || base.is_magical,
+    requires_attunement: base.requires_attunement || !!type?.requires_attunement,
+    attunement_by: type?.attunement_by ?? base.attunement_by,
+    description: [type?.description, base.description].filter(Boolean).join('\n\n') || null,
+    image_url: type?.image_url ?? base.image_url,
+    bonuses: [...base.bonuses, ...(type?.bonuses ?? [])],
+    tags: [...new Set([...base.tags, ...(type?.tags ?? [])])],
+    // The API adds the +1 to an owned armor's number; here it's still the plain one.
+    armor: base.armor && { ...base.armor, base_ac: base.armor.base_ac + (loot.bonus ?? 0) },
+    bonus: loot.bonus ?? 0,
+    quantity: loot.quantity ?? 1,
+    own_value_cp: loot.value_cp ?? null,
+  }
 }
 
 export const CATEGORY_LABELS: Record<string, string> = {
@@ -67,16 +112,27 @@ export function itemIcon(item: Pick<ItemDetails, 'name' | 'category'>): string {
 
 const signed = (n: number) => (n < 0 ? `−${-n}` : `+${n}`)
 
-const BONUS_LABELS: Record<string, string> = {
+export const BONUS_LABELS: Record<string, string> = {
   ac: 'AC', base_ac: 'base AC', saving_throws: 'saving throws', ability_checks: 'ability checks', proficiency_bonus: 'proficiency bonus',
   max_hp_per_level: 'max HP per level', speed: 'speed', spell_attack: 'spell attack', attack: 'attack', damage: 'damage',
   strength_required: 'Strength needed', stealth_disadvantage: 'stealth disadvantage',
   ...Object.fromEntries(ABILITIES.map((a) => [a.key, a.label])), ...Object.fromEntries(SKILLS.map((s) => [s.key, s.label])),
 }
 
+// The choices for a homebrew item (App\Enums\ItemBonusTarget).
+export const BONUS_GROUPS = [
+  { label: 'Combat', targets: ['ac', 'base_ac', 'saving_throws', 'attack', 'damage', 'spell_attack'] },
+  { label: 'Abilities', targets: ABILITIES.map((a) => a.key as string) },
+  { label: 'Other', targets: ['ability_checks', 'proficiency_bonus', 'max_hp_per_level', 'speed'] },
+  { label: 'Skills', targets: SKILLS.map((s) => s.key as string) },
+]
+
+// Armor that lost a drawback. There is no number to it.
+export const isRemovedDrawback = (target: string) => target === 'strength_required' || target === 'stealth_disadvantage'
+
 export function bonusText(b: ItemBonus): string {
   const label = BONUS_LABELS[b.target] ?? b.target.replace(/_/g, ' ')
-  if (b.target === 'strength_required' || b.target === 'stealth_disadvantage') return `no ${label}`
+  if (isRemovedDrawback(b.target)) return `no ${label}`
   const text = b.type === 'add' ? `${signed(b.value)} ${label}` : b.type === 'set' ? `${label} ${b.value}` : `${label} at least ${b.value}`
   return b.when?.length ? `${text} (${b.when.map((w) => w.replace(/_/g, ' ')).join(', ')})` : text
 }
@@ -168,13 +224,6 @@ export const SORTS: Record<ItemFilters['sort'], string> = {
   name: 'Name', rarity: 'Rarest first', value: 'Most valuable first', quantity: 'Largest stack first',
 }
 export const SORT_LIST = Object.entries(SORTS) as [ItemFilters['sort'], string][]
-
-// The same thing, so the API keeps them on one stack in the bag (OwnedItem::IDENTITY). An attuned
-// item always stays by itself.
-export function sameStack(a: OwnedItem, b: OwnedItem): boolean {
-  const key = (i: OwnedItem) => JSON.stringify([i.item_id, i.magic_type_id, i.bonus, i.own_value_cp, [...i.own_tags].sort(), i.note])
-  return !a.is_attuned && !b.is_attuned && key(a) === key(b)
-}
 
 export function filterItems(items: OwnedItem[], f: ItemFilters): OwnedItem[] {
   // Every word must be somewhere: "sword rare" finds the rare swords.

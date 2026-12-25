@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/auth'
-import { useRouter, RouterLink } from 'vue-router'
+import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { initFlowbite } from 'flowbite'
-import { onMounted } from 'vue'
+import { onMounted, watch } from 'vue'
 
 import { 
     faAddressBook,
@@ -18,6 +18,13 @@ const auth = useAuthStore()
 // Character name + profile picture once a character exists in this campaign.
 const { displayName, accountName, character } = usePlayerIdentity()
 const router = useRouter()
+const route = useRoute()
+
+// The header stays when the page changes, and Flowbite only closes the menu on a click outside it.
+type Popovers = { getInstance: (kind: 'Popover', id: string) => { hide: () => void } | undefined }
+watch(() => route.fullPath, () => {
+  (window as { FlowbiteInstances?: Popovers }).FlowbiteInstances?.getInstance('Popover', 'popover-user-tooltip')?.hide()
+})
 
 async function logout() {
   await auth.logout()
@@ -67,8 +74,9 @@ onMounted( () => {
                         <FontAwesomeIcon :icon="faUser" class="me-2"/><span>Profile</span>
                     </RouterLink>
                 </li>
+                <!-- Without a character in this campaign the route opens the creation form instead. -->
                 <li>
-                    <RouterLink to="/" class="py-2 px-1 rounded-sm hover:bg-timber block w-full">
+                    <RouterLink :to="{ name: 'characters' }" class="py-2 px-1 rounded-sm hover:bg-timber block w-full">
                         <FontAwesomeIcon :icon="faAddressBook" class="me-2"/><span>Character Sheet</span>
                     </RouterLink>
                 </li>

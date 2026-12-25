@@ -28,5 +28,12 @@ export default defineConfigWithVueTs(
 
   ...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
 
+  {
+    // One-word names from before this rule was checked. New components need two words or more.
+    rules: {
+      'vue/multi-word-component-names': ['error', { ignores: ['About', 'Avatar', 'Badge', 'Buttons', 'Notifications', 'Tooltip'] }],
+    },
+  },
+
   skipFormatting,
 )

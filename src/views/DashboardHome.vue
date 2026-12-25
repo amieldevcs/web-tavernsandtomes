@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { RouterLink } from 'vue-router'
 
 import { useCampaignStore } from '@/stores/campaign.ts';
-import { formatDate } from "@/lib/format";
 
 const campaignStore = useCampaignStore();
 const campaign = computed(() => campaignStore.current);

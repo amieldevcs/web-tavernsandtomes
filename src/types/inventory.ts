@@ -1,3 +1,5 @@
+import type { Coin, CoinCounts } from '@/lib/money'
+
 // Shapes of the inventory API (OwnedItemResource, ItemResource, InventoryController...).
 
 export const SLOTS = [
@@ -14,7 +16,9 @@ export interface ItemBonus {
   target: string // 'ac', 'saving_throws', 'str'...
   type: 'add' | 'set' | 'at_least'
   value: number
+  max?: number // 'add' never goes above this
   when?: string[]
+  weapons?: string[] // only counts for these
 }
 
 export interface ArmorStats {
@@ -80,7 +84,8 @@ export interface InventoryCharacter {
   user_id: number
   name: string
   picture_url: string | null
-  money_cp: number
+  money_cp: number // what the coins are worth
+  coins: CoinCounts
 }
 
 export interface ItemLimits {
@@ -93,6 +98,7 @@ export interface Inventory {
   items: OwnedItem[]
   characters: InventoryCharacter[]
   party_money_cp: number
+  party_coins: CoinCounts
   limits: ItemLimits
   suggested_tags: string[]
 }
@@ -119,6 +125,7 @@ export interface CompendiumItem extends ItemDetails {
   is_magic_type: boolean
   cost_cp: number | null
   own_tags: string[]
+  equip_slot: Slot | null // where it's worn, chosen by hand; null = automatic
   slots: Slot[]
   origin: 'shared' | 'edited' | 'homebrew'
 }
@@ -134,6 +141,8 @@ export interface CompendiumPayload {
   cost_cp: number | null
   weight: number | null
   tags: string[]
+  equip_slot: Slot | null
+  bonuses: ItemBonus[]
   weapon?: Omit<WeaponStats, 'properties' | 'throw_range_normal' | 'throw_range_long'>
   armor?: ArmorStats
 }
@@ -173,8 +182,9 @@ export interface LedgerEntry {
   session_number: number | null
   character_id: number | null // null = the party
   character_name: string | null
-  type: 'gained' | 'spent' | 'sold' | 'transfer'
+  type: 'gained' | 'spent' | 'sold' | 'transfer' | 'exchange'
   amount_cp: number // + in, - out
+  coins: CoinCounts // the same; both + and - when a bigger coin was broken, or for an exchange
   items: string | null
   description: string | null
   created_by: string | null
@@ -184,6 +194,7 @@ export interface LedgerEntry {
 export interface LedgerPayload {
   character_id: number | null
   amount_cp: number
+  coin: Coin // the one it was named in
   items: string | null
   description: string | null
   session_id: string | null
@@ -193,6 +204,17 @@ export interface TransferPayload {
   from_character_id: number | null
   to_character_id: number | null
   amount_cp: number
+  coin: Coin
+  description: string | null
+  session_id: string | null
+}
+
+// `count` coins of one kind for the same worth in another.
+export interface ExchangePayload {
+  character_id: number | null
+  from: Coin
+  to: Coin
+  count: number
   description: string | null
   session_id: string | null
 }

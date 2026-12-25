@@ -1,14 +1,18 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import TavernDialog from '@/components/common/TavernDialog.vue'
 import ArcaneButton from '@/components/common/ArcaneButton.vue'
+import BonusEditor from './BonusEditor.vue'
+import EquipmentFields from './EquipmentFields.vue'
 import MoneyInput from './MoneyInput.vue'
 import TagInput from './TagInput.vue'
 import { fetchCompendiumItem, removeCompendiumItem, saveCompendiumItem, uploadItemImage } from '@/api/inventory'
 import { parseApiError } from '@/lib/error'
-import { CATEGORY_LABELS, RARITY_LABELS } from '@/lib/items'
+import { blankEquipment, equipmentError, equipmentFrom, equipmentPayload } from '@/lib/itemForm'
+import { RARITY_LABELS } from '@/lib/items'
 import { useCampaignStore } from '@/stores/campaign'
 import { useInventoryStore } from '@/stores/inventory'
+import { useConfirmStore } from '@/stores/confirm'
 import { useToastStore } from '@/stores/toast'
 import { RARITIES, type CompendiumItem, type CompendiumPayload, type Rarity } from '@/types/inventory'
 
@@ -29,17 +33,10 @@ const saving = ref(false)
 const error = ref('')
 
 const blank = () => ({
-  name: '', category: 'wondrous-item', rarity: 'unique' as Rarity | null, magical: true, attunement: false, attunementBy: '', description: '',
-  cost: null as number | null, weight: '' as number | '', tags: [] as string[],
-  weapon: { weapon_class: 'simple' as 'simple' | 'martial', range_type: 'melee' as 'melee' | 'ranged', damage_dice: '', two_handed_damage_dice: '', damage_type: '', range_normal: '' as number | '', range_long: '' as number | '' },
-  armor: { base_ac: 10 as number | '', max_dex_bonus: '' as number | '', strength_required: '' as number | '', stealth_disadvantage: false },
+  name: '', rarity: 'unique' as Rarity | null, magical: true, attunement: false, attunementBy: '', description: '',
+  cost: null as number | null, weight: '' as number | '', tags: [] as string[], equipment: blankEquipment(),
 })
 const form = ref(blank())
-
-// A magic type takes its numbers from the weapon or armor it's on, so it has none to edit.
-const hasStats = computed(() => !item.value?.is_magic_type)
-const isWeapon = computed(() => hasStats.value && form.value.category === 'weapon')
-const isArmor = computed(() => hasStats.value && ['light-armor', 'medium-armor', 'heavy-armor', 'shield'].includes(form.value.category))
 
 watch(open, async (isOpen) => {
   if (!isOpen) return
@@ -55,17 +52,8 @@ watch(open, async (isOpen) => {
     const i = (await fetchCompendiumItem(campaign.current!.campaign_id, props.itemId)).item
     item.value = i
     form.value = {
-      name: i.name, category: i.category, rarity: i.rarity, magical: i.is_magical, attunement: i.requires_attunement,
-      attunementBy: i.attunement_by ?? '', description: i.description ?? '', cost: i.cost_cp, weight: i.weight ?? '', tags: i.own_tags,
-      weapon: {
-        weapon_class: i.weapon?.weapon_class ?? 'simple', range_type: i.weapon?.range_type ?? 'melee', damage_dice: i.weapon?.damage_dice ?? '',
-        two_handed_damage_dice: i.weapon?.two_handed_damage_dice ?? '', damage_type: i.weapon?.damage_type ?? '',
-        range_normal: i.weapon?.range_normal ?? '', range_long: i.weapon?.range_long ?? '',
-      },
-      armor: {
-        base_ac: i.armor?.base_ac ?? (i.category === 'shield' ? 2 : 10), max_dex_bonus: i.armor?.max_dex_bonus ?? '',
-        strength_required: i.armor?.strength_required ?? '', stealth_disadvantage: i.armor?.stealth_disadvantage ?? false,
-      },
+      name: i.name, rarity: i.rarity, magical: i.is_magical, attunement: i.requires_attunement, attunementBy: i.attunement_by ?? '',
+      description: i.description ?? '', cost: i.cost_cp, weight: i.weight ?? '', tags: i.own_tags, equipment: equipmentFrom(i),
     }
   } catch (e) {
     error.value = parseApiError(e).message
@@ -74,26 +62,12 @@ watch(open, async (isOpen) => {
   }
 })
 
-const orNull = <T,>(value: T | ''): T | null => (value === '' ? null : value)
-
 function payload(): CompendiumPayload {
   const f = form.value
   return {
-    item_name: f.name.trim(), category: f.category, rarity: f.rarity, is_magical: f.magical || f.attunement, requires_attunement: f.attunement,
+    item_name: f.name.trim(), rarity: f.rarity, is_magical: f.magical || f.attunement, requires_attunement: f.attunement,
     attunement_by: f.attunement ? f.attunementBy.trim() || null : null, description: f.description.trim() || null, cost_cp: f.cost,
-    weight: orNull(f.weight), tags: f.tags,
-    ...(isWeapon.value && {
-      weapon: {
-        ...f.weapon, damage_dice: f.weapon.damage_dice.trim() || null, two_handed_damage_dice: f.weapon.two_handed_damage_dice.trim() || null,
-        damage_type: f.weapon.damage_type || null, range_normal: orNull(f.weapon.range_normal), range_long: orNull(f.weapon.range_long),
-      },
-    }),
-    ...(isArmor.value && {
-      armor: {
-        base_ac: Number(f.armor.base_ac), max_dex_bonus: orNull(f.armor.max_dex_bonus), strength_required: orNull(f.armor.strength_required),
-        stealth_disadvantage: f.armor.stealth_disadvantage,
-      },
-    }),
+    weight: f.weight === '' ? null : f.weight, tags: f.tags, ...equipmentPayload(f.equipment, !item.value?.is_magic_type),
   }
 }
 
@@ -116,10 +90,8 @@ async function run(action: () => Promise<unknown>, message: string) {
 }
 
 function save() {
-  if (!form.value.name.trim()) {
-    error.value = 'Give the item a name.'
-    return
-  }
+  error.value = form.value.name.trim() ? equipmentError(form.value.equipment) : 'Give the item a name.'
+  if (error.value) return
   const id = campaign.current!.campaign_id
   run(async () => {
     // Remembered, so trying again after a refused picture doesn't make the item twice.
@@ -128,10 +100,13 @@ function save() {
   }, 'Item saved')
 }
 
-function remove() {
+const confirm = useConfirmStore()
+async function remove() {
   const current = item.value!
   const edited = current.origin === 'edited'
-  if (!window.confirm(edited ? 'Go back to the version from the rules? Your changes are lost.' : `Delete ${current.name} from the compendium?`)) return
+  if (!(await confirm.ask(edited
+    ? { title: 'Restore original', confirmLabel: 'Restore', message: 'Go back to the version from the rules? Your changes are lost.' }
+    : { title: 'Delete item', confirmLabel: 'Delete', message: `Delete ${current.name} from the compendium?` }))) return
   run(() => removeCompendiumItem(campaign.current!.campaign_id, current.id), edited ? 'Original restored' : 'Item deleted')
 }
 </script>
@@ -158,62 +133,7 @@ function remove() {
           <option v-for="r in RARITIES" :key="r" :value="r">{{ RARITY_LABELS[r] }}</option>
         </select>
       </div>
-      <div>
-        <label for="info-category" class="tome-label">Type</label>
-        <select id="info-category" v-model="form.category" :disabled="item?.is_magic_type" class="tome-input disabled:opacity-60">
-          <option v-for="(label, key) in CATEGORY_LABELS" :key="key" :value="key">{{ label }}</option>
-        </select>
-      </div>
-
-      <template v-if="isWeapon">
-        <div>
-          <label for="info-damage" class="tome-label">Damage</label>
-          <input id="info-damage" v-model="form.weapon.damage_dice" type="text" maxlength="20" placeholder="1d8" class="tome-input" />
-        </div>
-        <div>
-          <label for="info-damage2" class="tome-label">In two hands</label>
-          <input id="info-damage2" v-model="form.weapon.two_handed_damage_dice" type="text" maxlength="20" placeholder="1d10" class="tome-input" />
-        </div>
-        <div>
-          <label for="info-damage-type" class="tome-label">Damage type</label>
-          <select id="info-damage-type" v-model="form.weapon.damage_type" class="tome-input">
-            <option value="">None</option>
-            <option v-for="t in store.damageTypes" :key="t" :value="t">{{ t }}</option>
-          </select>
-        </div>
-        <div>
-          <label for="info-class" class="tome-label">Training</label>
-          <select id="info-class" v-model="form.weapon.weapon_class" class="tome-input"><option value="simple">Simple</option><option value="martial">Martial</option></select>
-        </div>
-        <div>
-          <label for="info-range-type" class="tome-label">Kind</label>
-          <select id="info-range-type" v-model="form.weapon.range_type" class="tome-input"><option value="melee">Melee</option><option value="ranged">Ranged</option></select>
-        </div>
-        <div>
-          <label for="info-range" class="tome-label">Range (ft)</label>
-          <input id="info-range" v-model="form.weapon.range_normal" type="number" min="0" class="tome-input" />
-        </div>
-        <div>
-          <label for="info-range-long" class="tome-label">Long range (ft)</label>
-          <input id="info-range-long" v-model="form.weapon.range_long" type="number" min="0" class="tome-input" />
-        </div>
-      </template>
-
-      <template v-if="isArmor">
-        <div>
-          <label for="info-ac" class="tome-label">{{ form.category === 'shield' ? 'Adds to AC' : 'Armor Class' }}</label>
-          <input id="info-ac" v-model="form.armor.base_ac" type="number" min="0" max="30" class="tome-input" />
-        </div>
-        <div>
-          <label for="info-dex" class="tome-label">DEX counts up to</label>
-          <input id="info-dex" v-model="form.armor.max_dex_bonus" type="number" min="0" max="10" placeholder="No limit" class="tome-input" />
-        </div>
-        <div>
-          <label for="info-str" class="tome-label">Strength needed</label>
-          <input id="info-str" v-model="form.armor.strength_required" type="number" min="0" max="30" class="tome-input" />
-        </div>
-        <label class="flex items-end gap-2 pb-2 text-sm"><input v-model="form.armor.stealth_disadvantage" type="checkbox" class="accent-gold" /> Stealth disadvantage</label>
-      </template>
+      <EquipmentFields id="info" v-model="form.equipment" :is-magic-type="!!item?.is_magic_type" />
 
       <MoneyInput v-model="form.cost" label="Price" />
       <div>
@@ -228,8 +148,9 @@ function remove() {
 
       <div class="sm:col-span-2 lg:col-span-4">
         <label for="info-description" class="tome-label">Description</label>
-        <textarea id="info-description" v-model="form.description" rows="6" maxlength="20000" class="tome-input"></textarea>
+        <textarea id="info-description" v-model="form.description" rows="6" maxlength="20000" placeholder="Item description, and what does it do…" class="tome-input"></textarea>
       </div>
+      <BonusEditor v-model="form.equipment.bonuses" class="sm:col-span-2 lg:col-span-4" />
       <TagInput v-model="form.tags" :suggestions="store.data?.suggested_tags ?? []" class="sm:col-span-2" />
       <div class="sm:col-span-2">
         <label for="info-image" class="tome-label">Picture</label>

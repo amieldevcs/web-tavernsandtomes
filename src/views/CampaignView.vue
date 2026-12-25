@@ -1,19 +1,11 @@
 <script setup lang="ts">
 
 import { computed, ref } from 'vue'
-import { RouterLink } from 'vue-router'
-import Panel from "../components/elements/Panel.vue";
 import PanelTitle from "@/components/elements/PanelTitle.vue";
-import Separator from '../components/elements/Separator.vue'
 
-import IconBolt from '~icons/material-symbols/Bolt'
-import IconDraw from '~icons/material-symbols/Draw'
-import IconNote from '~icons/material-symbols/Note'
-import IconFace  from '~icons/material-symbols/Face'
 import IconShield  from '~icons/material-symbols/Shield'
 
 import campaignImage from "@/assets/icons/lamp-gold.png";
-import CharacterSnapshot from '@/components/characters/CharacterSnapshot.vue';
 import ActionsPanel from '@/components/campaign/ActionsPanel.vue';
 import PartyPanel from '@/components/campaign/PartyPanel.vue';
 import StartCampaignPanel from '@/components/campaign/StartCampaignPanel.vue';
@@ -21,9 +13,6 @@ import CreateCharacterPanel from '@/components/characters/CreateCharacterPanel.v
 import IconSwords from '~icons/material-symbols/Swords'
 import IconEdit from '~icons/material-symbols/EditSquare'
 import IconPersonAdd from '~icons/material-symbols/PersonAdd'
-
-import {onMounted} from 'vue';
-import api from '@/api/client';
 
 import { useCampaignStore } from '@/stores/campaign.ts';
 import type { PanelTitleSettings } from '@/types/panelTitle';

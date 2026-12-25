@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, type Component, reactive } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { ref, reactive } from 'vue'
+import { useRouter } from 'vue-router'
 import Panel from "@/components/elements/Panel.vue";
 import InviteMembers from '@/components/campaign/InviteMembers.vue';
 import { createCampaign, sendInvitations } from '@/api/campaign';

@@ -1,10 +1,5 @@
 <script setup lang="ts">
 import { useAttrs } from 'vue';
-interface Props {
-    width: string
-    ring?: string
-};
-
 const attrs = useAttrs()
 
 

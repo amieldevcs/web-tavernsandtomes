@@ -31,7 +31,7 @@ const hasNothing = computed(() => !props.character.items.length && !props.charac
   </SheetPanel>
 
   <CharacterGear
-    v-if="!choosing" :character="{ id: character.id, name: character.character_name, money_cp: character.money_cp, image: character.character_image_url }"
+    v-if="!choosing" :character="{ id: character.id, name: character.character_name, coins: character.coins, image: character.character_image_url }"
     :items="character.items" :limits="character.item_limits" :is-mine="editable" @changed="reload"
   />
 </template>

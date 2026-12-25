@@ -1,27 +1,28 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { COINS, coinsOf, formatMoney, type Coin } from '@/lib/money'
+import { COINS, coinList, formatCoins, type Coin, type CoinCounts } from '@/lib/money'
 
-// Money as coins, on dark leather. Below zero (the log spent more than the party had) it's red.
+// The coins in a purse, on dark leather. Below zero (the log spent more than the party had) it's red.
 const props = defineProps<{
-  copper: number
+  coins: CoinCounts
   title: string
   bare?: boolean // only the coins, on parchment; the title is still read out
 }>()
 
 // Always gold; the others only when there are any.
-const coins = computed(() => coinsOf(props.copper).filter(([coin, count]) => count > 0 || coin === 'gp'))
+const shown = computed(() => coinList({ ...props.coins }).concat(props.coins.gp ? [] : [['gp', 0]]).sort(([a], [b]) => COINS[b].copper - COINS[a].copper))
+const isShort = computed(() => shown.value.some(([, count]) => count < 0))
 const COLORS: Record<Coin, string> = { ad: '#9be7ff', pp: '#dfe7ee', gp: '#f2be3a', ep: '#c9d39a', sp: '#b9bec4', cp: '#d08a5a' }
 </script>
 
 <template>
-  <section :class="bare ? 'bare' : 'purse'" :aria-label="`${title}: ${formatMoney(copper)}`">
+  <section :class="bare ? 'bare' : 'purse'" :aria-label="`${title}: ${formatCoins(coins)}`">
     <h3 v-if="!bare" class="font-tavern text-lg leading-tight text-shine">{{ title }}</h3>
     <ul class="flex flex-wrap items-center gap-x-4 gap-y-1">
-      <li v-if="copper < 0" class="short font-bold">Short by</li>
-      <li v-for="[coin, count] in coins" :key="coin" class="flex items-center gap-1.5" :title="COINS[coin].label">
+      <li v-if="isShort" class="short font-bold">Short by</li>
+      <li v-for="[coin, count] in shown" :key="coin" class="flex items-center gap-1.5" :title="COINS[coin].label">
         <span class="coin" :style="{ '--coin': COLORS[coin] }" aria-hidden="true"></span>
-        <span class="count text-lg font-bold" :class="copper < 0 ? 'short' : ''">{{ count.toLocaleString('en-US') }}</span>
+        <span class="count text-lg font-bold" :class="isShort ? 'short' : ''">{{ Math.abs(count).toLocaleString('en-US') }}</span>
         <span class="unit text-xs uppercase">{{ coin }}</span>
       </li>
     </ul>

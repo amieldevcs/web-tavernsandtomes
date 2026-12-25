@@ -1,7 +1,4 @@
 <script setup lang="ts">
-import logo from '@/assets/logos/tavernsandtomes-gold.png'
-
-
 defineProps<{
     title: string   
     subtitle?: string

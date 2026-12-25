@@ -1,6 +1,6 @@
 import api from '@/api/client'
 import type {
-  AddItemPayload, CatalogItem, CompendiumItem, CompendiumPayload, CopyPayload, Inventory, LedgerEntry,
+  AddItemPayload, CatalogItem, CompendiumItem, CompendiumPayload, CopyPayload, ExchangePayload, Inventory, LedgerEntry,
   LedgerPayload, OwnedItem, Slot, TransferPayload,
 } from '@/types/inventory'
 
@@ -66,4 +66,5 @@ export async function fetchLedger(campaignId: string): Promise<LedgerEntry[]> {
 
 export const addLedgerEntry = (campaignId: string, payload: LedgerPayload) => api.post(`/campaigns/${campaignId}/ledger`, payload)
 export const transferMoney = (campaignId: string, payload: TransferPayload) => api.post(`/campaigns/${campaignId}/ledger/transfer`, payload)
+export const exchangeCoins = (campaignId: string, payload: ExchangePayload) => api.post(`/campaigns/${campaignId}/ledger/exchange`, payload)
 export const deleteLedgerEntry = (campaignId: string, id: string) => api.delete(`/campaigns/${campaignId}/ledger/${id}`)

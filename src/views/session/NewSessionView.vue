@@ -20,6 +20,7 @@ import { useParty } from '@/composables/useParty';
 import { COMBAT_END, deriveCombat } from '@/lib/combat';
 import type { SessionEvent } from '@/types/session';
 import type { PanelTitleSettings } from '@/types/panelTitle';
+import { useConfirmStore } from '@/stores/confirm'
 import { useToastStore } from '@/stores/toast'
 
 // The session page. Two ways in:
@@ -84,9 +85,13 @@ const statusLabel = computed(() => (isDone.value ? 'Done' : 'In Progress'))
 // and goes back to the sessions list.
 const finishing = ref(false)
 const toast = useToastStore()
+const confirm = useConfirmStore()
 async function finishSession() {
     if (finishing.value) return
-    if (!window.confirm('Finish this session? It will be marked Done and locked; only an admin can change it afterwards.')) return
+    if (!(await confirm.ask({
+        title: 'Finish session', confirmLabel: 'Finish',
+        message: 'Finish this session? It will be marked Done and locked; only an admin can change it afterwards.',
+    }))) return
     finishing.value = true
     try {
         const combat = deriveCombat(store.events)

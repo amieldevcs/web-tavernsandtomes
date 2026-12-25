@@ -61,7 +61,8 @@ async function run(action: () => Promise<unknown>, message: string) {
 }
 
 const id = () => props.item.id
-const equip = (slot: Slot | null) => run(() => setSlot(id(), slot), slot ? 'Equipped' : 'Put away')
+// Taking it off ends the attunement too (Inventory::unequip).
+const equip = (slot: Slot | null) => run(() => setSlot(id(), slot), slot ? 'Equipped' : props.item.is_attuned ? 'Put away, attunement ended' : 'Put away')
 const give = (to: number | null) => run(() => moveItem(id(), to, Number(quantity.value)), 'Handed over')
 
 function ask(what: 'equip' | 'give') {

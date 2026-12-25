@@ -6,7 +6,7 @@
 
 // Every glow colour that has an .arcane-<name> class in main.css.
 export const ARCANE_COLORS = [
-  'pearl', 'cyan', 'red', 'blue', 'orange', 'black', 'purple', 'green', 'lime', 'shine', 'pink', 'crimson',
+  'pearl', 'cyan', 'red', 'blue', 'orange', 'black', 'purple', 'green', 'lime', 'shine', 'pink', 'crimson', 'gold', 'brown',
 ] as const
 export type ArcaneColor = (typeof ARCANE_COLORS)[number]
 

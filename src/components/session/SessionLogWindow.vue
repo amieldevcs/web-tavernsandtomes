@@ -8,6 +8,7 @@ import { useGameSessionStore } from '@/stores/gameSession'
 import { parseApiError } from '@/lib/error'
 import { badgeColor, eventLook, kindOfEvent } from '@/lib/quickLog'
 import type { SessionEvent } from '@/types/session'
+import { useConfirmStore } from '@/stores/confirm'
 import { useToastStore } from '@/stores/toast'
 
 // The session's log lines as a timeline, NEWEST FIRST.
@@ -98,9 +99,13 @@ function onDragEnd() {
 }
 
 // ---- delete -----------------------------------------------------------------------------
+const confirm = useConfirmStore()
 async function remove(event: SessionEvent) {
   const who = event.log_characters ? `${event.log_characters}: ` : ''
-  if (!window.confirm(`Delete entry #${event.position} (${who}${event.log_action.replace(/_/g, ' ')})? This cannot be undone.`)) return
+  if (!(await confirm.ask({
+    title: 'Delete entry', confirmLabel: 'Delete',
+    message: `Delete entry #${event.position} (${who}${event.log_action.replace(/_/g, ' ')})? This cannot be undone.`,
+  }))) return
   message.value = ''
   try {
     await store.removeEvent(event.id)
