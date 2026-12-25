@@ -10,7 +10,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
-**Current version: v0.8.9** (see [CHANGELOG.md](CHANGELOG.md)).
+**Current version: v0.8.10** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## ✨ What it does today
 
@@ -94,7 +94,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-Versions 0.8.2 to 0.8.9 are a round of fixes after playing with it: who sees which button, colours in the session log and the loots, homebrew items that go in the right equipment slot with their own bonuses, and purses that keep the coins they were given. Next up are the dashboard, the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
+Versions 0.8.2 to 0.8.10 are a round of fixes after playing with it: who sees which button, colours in the session log and the loots, homebrew items that go in the right equipment slot with their own bonuses, and purses that keep the coins they were given. Next up are the dashboard, the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
 
 ## 🗺️ Roadmap / To-do
 

@@ -33,8 +33,8 @@ watch(() => form.value.category, (now, before) => {
   </div>
   <div v-if="!isMagicType && canChooseSlot(form.category)">
     <label :for="`${id}-slot`" class="tome-label">Worn on</label>
-    <select :id="`${id}-slot`" v-model="form.equip_slot" class="tome-input" title="Automatic goes by the name: “Boots of Speed” are boots">
-      <option :value="null">Automatic</option>
+    <select :id="`${id}-slot`" v-model="form.equip_slot" class="tome-input" title="Automatic goes by the tags and the name: a “boots” tag, or “Boots of Speed”">
+      <option :value="null">Automatic (by tag or name)</option>
       <option v-for="slot in WORN" :key="slot" :value="slot">{{ SLOT_INFO[slot].label }}</option>
     </select>
   </div>

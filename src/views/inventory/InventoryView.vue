@@ -105,7 +105,7 @@ const settings = computed<PanelTitleSettings>(() => ({
     </nav>
 
     <div v-if="store.data" class="mb-4">
-      <CoinPurse :coins="store.data.party_coins" title="Party Gold">
+      <CoinPurse every :coins="store.data.party_coins" title="Party Gold">
         <ArcaneButton v-if="canEditLedger" size="sm" label="Spend, receive or transfer" icon="gold-bar" @click="money = true" />
       </CoinPurse>
     </div>

@@ -5,6 +5,7 @@ import api from '@/api/client'
 import ItemRow from '../ItemRow.vue'
 import AddItemDialog from '@/components/inventory/AddItemDialog.vue'
 import CharacterGear from '@/components/inventory/CharacterGear.vue'
+import CoinPurse from '@/components/inventory/CoinPurse.vue'
 import ItemPicker from '@/components/inventory/ItemPicker.vue'
 import MoneyDialog from '@/components/inventory/MoneyDialog.vue'
 import MoneyInput from '@/components/inventory/MoneyInput.vue'
@@ -161,6 +162,15 @@ describe('who may add items and change the gold', () => {
   it('is the admin and the story writer, not the DM or the player', async () => {
     for (const who of [{ is_admin: true }, { is_story_writer: true }]) expect(await buttons(who)).toEqual(['Add item', 'Spend or receive gold'])
     for (const who of [{}, { is_dm: true }]) expect(await buttons(who)).toEqual([])
+  })
+})
+
+describe('CoinPurse', () => {
+  const units = (props: object) => mount(CoinPurse, { props: { title: 'Party Gold', coins: { gp: 9500, sp: 0 }, ...props } }).findAll('li').map((li) => li.text())
+
+  it('shows every coin for the party, and only the ones there are for a character', () => {
+    expect(units({ every: true })).toEqual(['0pp', '9,500gp', '0ep', '0sp', '0cp'])
+    expect(units({})).toEqual(['9,500gp'])
   })
 })
 

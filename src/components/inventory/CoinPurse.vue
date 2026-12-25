@@ -7,10 +7,15 @@ const props = defineProps<{
   coins: CoinCounts
   title: string
   bare?: boolean // only the coins, on parchment; the title is still read out
+  every?: boolean // also the coins there are none of (not the astral diamond, which few tables use)
 }>()
 
-// Always gold; the others only when there are any.
-const shown = computed(() => coinList({ ...props.coins }).concat(props.coins.gp ? [] : [['gp', 0]]).sort(([a], [b]) => COINS[b].copper - COINS[a].copper))
+// Always gold; the others only when there are any, or with `every`.
+const shown = computed(() => {
+  const always: Coin[] = props.every ? ['pp', 'gp', 'ep', 'sp', 'cp'] : ['gp']
+  const none = always.filter((coin) => !props.coins[coin]).map((coin): [Coin, number] => [coin, 0])
+  return [...coinList(props.coins), ...none].sort(([a], [b]) => COINS[b].copper - COINS[a].copper)
+})
 const isShort = computed(() => shown.value.some(([, count]) => count < 0))
 const COLORS: Record<Coin, string> = { ad: '#9be7ff', pp: '#dfe7ee', gp: '#f2be3a', ep: '#c9d39a', sp: '#b9bec4', cp: '#d08a5a' }
 </script>

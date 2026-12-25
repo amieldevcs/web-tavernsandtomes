@@ -89,7 +89,7 @@ function infoSaved() {
       <TagInput v-model="form.tags" :suggestions="store.data?.suggested_tags ?? []" class="sm:col-span-2" />
       <div class="sm:col-span-2">
         <label for="edit-note" class="tome-label">Note</label>
-        <input id="edit-note" v-model="form.note" type="text" maxlength="1000" class="tome-input" />
+        <input id="edit-note" v-model="form.note" type="text" maxlength="1000" placeholder="Item description, and what does it do…" class="tome-input" />
       </div>
 
       <p v-if="error" class="tome-error sm:col-span-2" role="alert">{{ error }}</p>
