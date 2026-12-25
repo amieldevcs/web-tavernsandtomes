@@ -19,12 +19,12 @@ export interface Campaign {
     my_character_id: number | null
     // The same character, with what the sidebar / top bar show (null without a character).
     my_character: MyCharacterSummary | null
-    // The party's guild. Both null until an admin or the DM adds one.
+    // The party's guild. Both null until an admin or story writer adds one.
     guild_name: string | null
     guild_emblem_url: string | null
 }
 
-// What POST /campaigns/{id}/guild accepts (admins and the DM, also after the campaign starts)
+// What POST /campaigns/{id}/guild accepts (admins and story writers, also after the campaign starts)
 export interface GuildPayload {
     guild_name: string // '' takes the name away
     guild_emblem: File | null // null keeps the current emblem

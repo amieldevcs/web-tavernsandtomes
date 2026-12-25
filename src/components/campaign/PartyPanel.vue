@@ -15,7 +15,7 @@ const campaign = useCampaignStore()
 const { canSee } = useCampaignRoles()
 
 // Same rule as CampaignPolicy::manageGuild.
-const canEditGuild = computed(() => canSee(['admin', 'dm']))
+const canEditGuild = computed(() => canSee(['admin', 'story_writer']))
 const hasGuild = computed(() => !!(campaign.current?.guild_name || campaign.current?.guild_emblem_url))
 const editing = ref(false)
 
