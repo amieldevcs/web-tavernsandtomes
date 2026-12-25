@@ -97,6 +97,16 @@ export interface CampaignInvitation {
     created_at: string
 }
 
+// GET /invitations/{token}: what anyone holding the link may see (no login needed)
+export interface InvitationPreview {
+    campaign_name: string
+    invited_by: string | null
+    email: string // always lowercase
+    status: CampaignInvitation['status']
+    expires_at: string
+    account_exists: boolean // sign in, or create an account?
+}
+
 // Emails the API did not invite, e.g. the person is already a member
 export interface SkippedInvitation {
     email: string

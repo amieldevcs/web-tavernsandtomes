@@ -18,6 +18,8 @@ export interface RegisterPayload {
     email: string
     password: string
     password_confirmation: string
+    // Signing up from an invitation: the API then treats the email as verified.
+    invitation_token?: string
 }
 
 export interface ResetPasswordPayload {

@@ -135,6 +135,15 @@ const authRoutes: RouteRecordRaw[] = [
     component: () => import('@/views/auth/VerifyEmailView.vue'),
     meta: { requiresAuth: true, layout: 'auth' },
   },
+  {
+    // The link in the invitation email. Open to everyone: the page itself offers sign in,
+    // sign up or accept, depending on who is looking.
+    path: '/invitations/:token',
+    name: 'invitation',
+    component: () => import('@/views/InvitationView.vue'),
+    props: true,
+    meta: { layout: 'auth' },
+  },
 ]
 
 const router = createRouter({

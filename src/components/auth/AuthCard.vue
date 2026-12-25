@@ -5,11 +5,13 @@ import logo from '@/assets/logos/tavernsandtomes-gold.png'
 defineProps<{
     title: string   
     subtitle?: string
+    // Let the frame grow with its content instead of keeping a fixed height (long forms, phones).
+    grow?: boolean
 }>()
 </script>
 
 <template>
-    <div class="auth-card-container relative">
+    <div class="auth-card-container relative" :class="{ 'is-growing': grow }">
         <!-- the login is a 3-layer design. 1st layer the overlay, 2nd layer is the border, top most is the login form -->
 
         <div class="auth-card w-full" id="auth-card">
@@ -67,6 +69,27 @@ defineProps<{
 }
 
 
+
+/* Growing: the content decides the height (never less than the frame's own shape) and the
+   frame stretches behind it. Normally it is the other way around. */
+.auth-card-container.is-growing {
+    width: 100%;
+    max-height: none;
+    aspect-ratio: 435 / 645;
+}
+.is-growing .auth-card {
+    position: relative;
+    top: 0;
+    padding: 64px 0 56px;
+}
+.is-growing .login-border {
+    position: absolute;
+    inset: 0;
+}
+.is-growing .login-border img {
+    width: 100%;
+    height: 100%;
+}
 
 .bg-overlay {
     width: 100%;
