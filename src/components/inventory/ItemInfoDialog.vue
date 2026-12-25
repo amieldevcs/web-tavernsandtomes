@@ -9,6 +9,7 @@ import { parseApiError } from '@/lib/error'
 import { CATEGORY_LABELS, RARITY_LABELS } from '@/lib/items'
 import { useCampaignStore } from '@/stores/campaign'
 import { useInventoryStore } from '@/stores/inventory'
+import { useConfirmStore } from '@/stores/confirm'
 import { useToastStore } from '@/stores/toast'
 import { RARITIES, type CompendiumItem, type CompendiumPayload, type Rarity } from '@/types/inventory'
 
@@ -128,10 +129,13 @@ function save() {
   }, 'Item saved')
 }
 
-function remove() {
+const confirm = useConfirmStore()
+async function remove() {
   const current = item.value!
   const edited = current.origin === 'edited'
-  if (!window.confirm(edited ? 'Go back to the version from the rules? Your changes are lost.' : `Delete ${current.name} from the compendium?`)) return
+  if (!(await confirm.ask(edited
+    ? { title: 'Restore original', confirmLabel: 'Restore', message: 'Go back to the version from the rules? Your changes are lost.' }
+    : { title: 'Delete item', confirmLabel: 'Delete', message: `Delete ${current.name} from the compendium?` }))) return
   run(() => removeCompendiumItem(campaign.current!.campaign_id, current.id), edited ? 'Original restored' : 'Item deleted')
 }
 </script>

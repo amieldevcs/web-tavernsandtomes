@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useConfirmStore } from '@/stores/confirm'
 import { formatDate } from '@/lib/format'
 import type { CampaignInvitation } from '@/types/campaign'
 
@@ -36,8 +37,11 @@ const statusClass: Record<CampaignInvitation['status'], string> = {
     revoked: 'bg-stone/15 text-stone',
 }
 
-function confirmCancel(invitation: CampaignInvitation) {
-    if (window.confirm(`Cancel the invitation to ${invitation.email}?`)) emit('cancel', invitation)
+const confirm = useConfirmStore()
+async function confirmCancel(invitation: CampaignInvitation) {
+    if (await confirm.ask({
+        title: 'Cancel invitation', confirmLabel: 'Cancel invitation', message: `Cancel the invitation to ${invitation.email}?`,
+    })) emit('cancel', invitation)
 }
 </script>
 

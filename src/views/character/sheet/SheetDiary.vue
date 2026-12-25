@@ -9,6 +9,7 @@ import { deleteNote, fetchNotes } from '@/api/characters'
 import { parseApiError } from '@/lib/error'
 import { formatDate } from '@/lib/format'
 import { NOTE_COLORS, ribbon, sortNotes } from '@/lib/notes'
+import { useConfirmStore } from '@/stores/confirm'
 import { useToastStore } from '@/stores/toast'
 import type { CharacterNote, CharacterSheet, NoteColor } from '@/types/character'
 
@@ -55,8 +56,9 @@ function onSaved(note: CharacterNote) {
     toast.success(isNew ? 'Entry added' : 'Entry saved', note.title)
 }
 
+const confirm = useConfirmStore()
 async function remove(note: CharacterNote) {
-    if (!window.confirm(`Delete the entry "${note.title}"? This cannot be undone.`)) return
+    if (!(await confirm.ask({ title: 'Delete entry', confirmLabel: 'Delete', message: `Delete the entry "${note.title}"? This cannot be undone.` }))) return
     try {
         await deleteNote(props.character.id, note.id)
         notes.value = notes.value.filter((n) => n.id !== note.id)

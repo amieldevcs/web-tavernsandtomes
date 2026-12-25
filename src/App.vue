@@ -2,6 +2,7 @@
 import { RouterView, useRoute } from 'vue-router'
 import MainHeader from './components/base/MainHeader.vue'
 import DashboardSidebar from './components/dashboard/DashboardSidebar.vue'
+import ConfirmDialog from './components/common/ConfirmDialog.vue'
 import ToastStack from './components/common/ToastStack.vue';
 import { useUiStore } from './stores/ui';
 import 'rpg-awesome/css/rpg-awesome.min.css';
@@ -28,6 +29,8 @@ const ui = useUiStore()
 
   <!-- CRUD responses (bottom right), on every layout. -->
   <ToastStack />
+  <!-- "Are you sure?", on every layout too. -->
+  <ConfirmDialog />
 </template>
 
 <style>
