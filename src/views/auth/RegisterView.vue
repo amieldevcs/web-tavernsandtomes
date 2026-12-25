@@ -45,11 +45,11 @@ async function submit() {
 
             <form @submit.prevent="submit">
                 <TextField id="name" label="Name" autocomplete="name"
-                    v-model="form.name" :error="errors.name?.[0]" required />
+                    v-model="form.name" :errors="errors.name?.[0]" required />
                 <TextField id="email" label="Email" type="email" autocomplete="email"
-                    v-model="form.email" :error="errors.email?.[0]" required />
+                    v-model="form.email" :errors="errors.email?.[0]" required />
                 <TextField id="password" label="Password (min. 8 characters)" type="password"
-                    autocomplete="new-password" v-model="form.password" :error="errors.password?.[0]" required />
+                    autocomplete="new-password" v-model="form.password" :errors="errors.password?.[0]" required />
                 <TextField id="password_confirmation" label="Confirm password" type="password"
                     autocomplete="new-password" v-model="form.password_confirmation" required />
 

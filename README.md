@@ -10,13 +10,15 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
-**Current version: v0.7.1** (see [CHANGELOG.md](CHANGELOG.md)).
+**Current version: v0.8.0** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## ✨ What it does today
 
 ### 🏰 Campaigns & the party
 - Create a campaign, invite players and start it. Starting crowns a Dungeon Master and opens Session 1.
+- Accept or decline an invitation from the link in the email. New players create their account on the same page and join right away.
 - Switch between campaigns from the top bar. Your current campaign is remembered on the server.
+- A **notification bell** for invitations you received and invitations others accepted.
 - See the party at a glance: compact chips on the Adventurer's Hall, framed character cards on the Campaign page.
 
 ### 🧝 Characters
@@ -92,7 +94,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-The Inventory pages and the connected Loots panel were finished in v0.7.0. The character inventory is still being polished: v0.7.1 brought a three-column layout, item names in the colour of their rarity, weapon swapping, and filters for the bag. Next up is counting magic item bonuses on the character sheet.
+Campaign invitations were finished in v0.8.0: a page to accept or decline one, with or without an account, and a notification bell that tells the inviter when someone joined. The character inventory is still being polished: v0.7.1 brought a three-column layout, item names in the colour of their rarity, weapon swapping, and filters for the bag. Next up is counting magic item bonuses on the character sheet.
 
 ## 🗺️ Roadmap / To-do
 
@@ -115,7 +117,8 @@ The Inventory pages and the connected Loots panel were finished in v0.7.0. The c
 - [ ] **Inventory limits**: let the DM set the potion, attunement and equipment limits.
 - [ ] **Class armor rules**: count a Monk's and Barbarian's Unarmored Defense in the Armor Class.
 - [ ] **Weapon choices**: pick the weapons a Hobgoblin, Kensei or Bladesinger chooses.
-- [ ] **Finish the invites flow**: an `/invitations/:token` landing page with login/register prefill, a notification bell, and auto-verifying the email of players who sign up through an invite.
+- [x] **Finish the invites flow**: an `/invitations/:token` landing page with login/register prefill, a notification bell, and auto-verifying the email of players who sign up through an invite.
+- [ ] **More notifications**: hear about a finished session or a role change in the bell.
 - [ ] **Guild registration**
 - [ ] **Class saving throws**: tick the saving throws a class is proficient in automatically.
 - [ ] **Hit points**: record damage and healing, so the party cards show who is hurt.

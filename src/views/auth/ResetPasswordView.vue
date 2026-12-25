@@ -53,9 +53,9 @@ async function submit() {
 
             <form v-if="token" @submit.prevent="submit">
                 <TextField id="email" label="Email" type="email" autocomplete="email"
-                    v-model="form.email" :error="errors.email?.[0]" required />
+                    v-model="form.email" :errors="errors.email?.[0]" required />
                 <TextField id="password" label="New password" type="password" autocomplete="new-password"
-                    v-model="form.password" :error="errors.password?.[0]" required />
+                    v-model="form.password" :errors="errors.password?.[0]" required />
                 <TextField id="password_confirmation" label="Confirm new password" type="password"
                     autocomplete="new-password" v-model="form.password_confirmation" required />
                 <GlyphButton type="submit" :disabled="loading" class="w-full"
