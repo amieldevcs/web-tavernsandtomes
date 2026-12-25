@@ -10,7 +10,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
-**Current version: v0.5.0** (see [CHANGELOG.md](CHANGELOG.md)).
+**Current version: v0.6.0** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## ✨ What it does today
 
@@ -21,8 +21,11 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ### 🧝 Characters
 - Create your character with a step form, one per campaign.
-- A character sheet with **Information, Abilities, Features and Diary** pages. Edit your race, class, level, ability scores, skills, pictures and more, right on the sheet.
+- A character sheet with **Information, Abilities, Features, Proficiencies, Equipment and Diary** pages. Edit your race, class, level, ability scores, skills, pictures and more, right on the sheet.
 - **Multiclassing**, with a level and subclass for each class, and a maximum hit points box.
+- **Proficiencies**: the armor, shields, weapons and tools your race and classes train you with.
+- **Starting items** for your class, picked during creation or later on the sheet. Every pack can be edited, because its contents are up to the DM.
+- **Equipment**: what you have equipped and your inventory. Armor and shields set your Armor Class, and you get a warning for anything you aren't proficient with.
 - A private **diary** with coloured ribbons.
 - Open your party members' sheets, read-only.
 
@@ -79,7 +82,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-The character sheet's Proficiencies and Equipment pages. Proficiencies lists the armor, shields, weapons and tools a character is trained with. Equipment shows what they have equipped and their inventory: players pick their class's starting items while creating a character (or later on this page), can change what's inside a pack, and equip armor, which sets the Armor Class.
+The Proficiencies and Equipment pages were finished in v0.6.0. Next up is the inventory: adding, removing and counting items on the Equipment page, and spending gold.
 
 ## 🗺️ Roadmap / To-do
 
