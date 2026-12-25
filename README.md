@@ -33,7 +33,8 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ### 🎒 Inventory
 - **Party Inventory**: everything the party and its characters own, with search, filters and sorting. Each item has a card in the colour of its rarity.
-- **Characters**: equipment slots, a potion pouch, a belt and a bag. Attuned items glow, and pointing at an equipped item shows its damage, range and bonuses.
+- **Characters**: three columns with the portrait, the equipped items, and the potion pouch, gold and bag. Attuned items glow, and pointing at an equipped item shows its damage, range and bonuses, with what it requires in red.
+- Swap a weapon from **Utility/Offhand** into the right hand with one click, and search, filter and sort the bag.
 - Equip, attune, use, give, edit or remove an item with the icons on its card.
 - **Ledger**: every coin that came in or went out, for the party and each character.
 - The DM and story writers can edit an item's information for their campaign, or add **homebrew** items with a picture.
@@ -93,7 +94,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-Campaign invitations were finished in v0.8.0: a page to accept or decline one, with or without an account, and a notification bell that tells the inviter when someone joined. Next up is counting magic item bonuses on the character sheet.
+Campaign invitations were finished in v0.8.0: a page to accept or decline one, with or without an account, and a notification bell that tells the inviter when someone joined. The character inventory is still being polished: v0.7.1 brought a three-column layout, item names in the colour of their rarity, weapon swapping, and filters for the bag. Next up is counting magic item bonuses on the character sheet.
 
 ## 🗺️ Roadmap / To-do
 
@@ -112,6 +113,7 @@ Campaign invitations were finished in v0.8.0: a page to accept or decline one, w
 - [ ] **Milestones**: a button on the character sheet that adds a story milestone to the biography.
 - [x] **Inventory**: the party's and characters' items, equipment, attunement and gold.
 - [ ] **Item bonuses**: count what magic items add to Armor Class, saving throws and ability scores on the character sheet.
+- [ ] **Item requirements**: show a Strength requirement in red only when the character doesn't meet it.
 - [ ] **Inventory limits**: let the DM set the potion, attunement and equipment limits.
 - [ ] **Class armor rules**: count a Monk's and Barbarian's Unarmored Defense in the Armor Class.
 - [ ] **Weapon choices**: pick the weapons a Hobgoblin, Kensei or Bladesinger chooses.

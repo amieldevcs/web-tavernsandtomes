@@ -46,8 +46,37 @@ describe('CharacterGear', () => {
     const wrapper = gear([
       ownedItem({ ...potion, id: 1, quantity: 2, slot: 'potion', is_equipped: true }), ownedItem({ ...potion, id: 2, quantity: 4 }),
     ])
-    expect(wrapper.findAll('.belt .cell').map((c) => c.attributes('aria-label'))).toEqual(['Potion: Potion of Healing', 'Potion: Potion of Healing', 'Potion: empty'])
+    expect(wrapper.findAll('.potions .cell').map((c) => c.attributes('aria-label'))).toEqual(['Potion: Potion of Healing', 'Potion: Potion of Healing', 'Potion: empty'])
     expect(wrapper.text()).toContain('4 of 5 potions')
+  })
+
+  it('swaps a weapon from Utility/Offhand with the one in the right hand', async () => {
+    vi.mocked(api.put).mockResolvedValue({})
+    const weapon = { kind: 'weapon', slots: ['right_hand', 'left_hand', 'utility'] } as const
+    const sword = ownedItem({ ...weapon, slots: [...weapon.slots], id: 1, item_id: 10, name: 'Longsword', slot: 'right_hand', is_equipped: true })
+    const dagger = ownedItem({ ...weapon, slots: [...weapon.slots], id: 2, item_id: 11, name: 'Dagger', slot: 'utility', is_equipped: true })
+    const swap = async (bag: CharacterItem[], isMine = true) => {
+      vi.mocked(api.put).mockClear()
+      const button = gear([sword, dagger, ownedItem({ id: 3, slot: 'utility', is_equipped: true }), ...bag], isMine).findAll('.utility .swap')
+      for (const b of button) await b.trigger('click')
+      await flushPromises()
+      return vi.mocked(api.put).mock.calls
+    }
+    expect(await swap([])).toEqual([['/inventory/2/slot', { slot: 'right_hand' }], ['/inventory/1/slot', { slot: 'utility' }]])
+    // The old sword joins its stack in the bag, so one of that stack is taken.
+    expect((await swap([{ ...sword, id: 9, slot: null, is_equipped: false }]))[1]![0]).toBe('/inventory/9/slot')
+    expect(await swap([], false)).toEqual([])
+  })
+
+  it('filters the bag, not what is worn', async () => {
+    const wrapper = gear([ownedItem({ id: 1, name: 'Rope' }), ownedItem({ id: 2, name: 'Torch', rarity: 'rare' }), ownedItem({ id: 3, name: 'Lamp', slot: 'utility', is_equipped: true })])
+    const rows = () => wrapper.findAll('.bag-list .row').map((r) => r.text())
+    expect(rows()).toHaveLength(2)
+    await wrapper.get('[aria-label="Search the inventory"]').setValue('rop')
+    expect(rows()).toEqual([expect.stringContaining('Rope')])
+    await wrapper.get('[aria-label="Rarity"]').setValue('rare')
+    expect(wrapper.get('.bag-list').text()).toBe('Nothing matches.')
+    expect(wrapper.find('[aria-label="Utility/Offhand: Lamp"]').exists()).toBe(true)
   })
 
   it('warns in red from the fourth attuned item', () => {

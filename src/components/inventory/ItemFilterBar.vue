@@ -5,17 +5,12 @@ import { faArrowDownWideShort, faDiceD20, faSliders } from '@fortawesome/free-so
 import ArcaneButton from '@/components/common/ArcaneButton.vue'
 import GlyphButton from '@/components/common/GlyphButton.vue'
 import TavernDialog from '@/components/common/TavernDialog.vue'
-import { GROUPS, RARITY_LABELS, emptyFilters, type Group, type ItemFilters } from '@/lib/items'
+import { GROUPS, RARITY_LABELS, SORTS, SORT_LIST, emptyFilters, type Group, type ItemFilters } from '@/lib/items'
 import { RARITIES, type InventoryCharacter } from '@/types/inventory'
 
 // Kinds as icons and a search box; the rest is behind "More filters" and the sort icon.
 const filters = defineModel<ItemFilters>({ required: true })
 defineProps<{ characters: InventoryCharacter[]; tags: string[] }>()
-
-const SORTS: Record<ItemFilters['sort'], string> = {
-  name: 'Name', rarity: 'Rarest first', value: 'Most valuable first', quantity: 'Largest stack first',
-}
-const SORT_LIST = Object.entries(SORTS) as [ItemFilters['sort'], string][]
 
 const moreOpen = ref(false)
 const count = computed(() => {

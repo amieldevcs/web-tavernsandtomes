@@ -407,18 +407,19 @@ html,
 
 
 /* ---------------------------------------------------------------------------------------
-   Items: one colour per rarity. An element with .item-<rarity> gets --rarity (borders, glow)
-   and --rarity-text (names on dark leather). lib/items.ts > itemClass() picks the class.
+   Items: one colour per rarity. An element with .item-<rarity> gets --rarity (borders, glow),
+   --rarity-text (names on dark leather) and --rarity-ink (names on parchment, so darker).
+   lib/items.ts > itemClass() picks the class.
    --------------------------------------------------------------------------------------- */
-.item-common { --rarity: #b9b4aa; --rarity-text: #dedad1; }
-.item-consumable { --rarity: #f0b13c; --rarity-text: #ffd084; }
-.item-uncommon { --rarity: #3fae5a; --rarity-text: #7fdc95; }
-.item-rare { --rarity: #3f8ff0; --rarity-text: #8fc1ff; }
-.item-very_rare { --rarity: #a55cf0; --rarity-text: #d0a6ff; }
-.item-legendary { --rarity: #ff6a26; --rarity-text: #ff9a68; }
-.item-artifact { --rarity: #dc2323; --rarity-text: #ff7d76; }
+.item-common { --rarity: #b9b4aa; --rarity-text: #dedad1; --rarity-ink: var(--color-ink); }
+.item-consumable { --rarity: #f0b13c; --rarity-text: #ffd084; --rarity-ink: #7d4c00; }
+.item-uncommon { --rarity: #3fae5a; --rarity-text: #7fdc95; --rarity-ink: #1b6630; }
+.item-rare { --rarity: #3f8ff0; --rarity-text: #8fc1ff; --rarity-ink: #1a4fa0; }
+.item-very_rare { --rarity: #a55cf0; --rarity-text: #d0a6ff; --rarity-ink: #6a26ad; }
+.item-legendary { --rarity: #ff6a26; --rarity-text: #ff9a68; --rarity-ink: #a33a05; }
+.item-artifact { --rarity: #dc2323; --rarity-text: #ff7d76; --rarity-ink: #a81414; }
 /* One of a kind: black, with a silver line so it shows on dark leather. */
-.item-unique { --rarity: #cdd3da; --rarity-text: #eef1f4; --rarity-fill: #000; }
+.item-unique { --rarity: #cdd3da; --rarity-text: #eef1f4; --rarity-fill: #000; --rarity-ink: #46505c; }
 
 /* Registered as an angle, or it can't be animated (CharacterGear: the ring around attuned items). */
 @property --attuned-angle {
