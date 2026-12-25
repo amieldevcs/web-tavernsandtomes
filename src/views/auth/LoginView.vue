@@ -20,7 +20,8 @@ const hasErrors = ref(false)
 function safeRedirect(): string {
     const target = route.query.redirect
 
-    return typeof target === 'string' && target.startsWith('/') && !target.startsWith('/') 
+    // Only paths inside this app: '//evil.com' also starts with a slash, but is another site.
+    return typeof target === 'string' && target.startsWith('/') && !target.startsWith('//')
         ? target 
         : "/"
 }
