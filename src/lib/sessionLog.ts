@@ -105,7 +105,7 @@ export function describeEvent(event: Pick<SessionEvent, 'details'> & Partial<Pic
   if (d.recipient) parts.push(`received by ${d.recipient}`)
 
   const gold = d.gold_delta
-    ? { text: `${formatChange(Math.round(d.gold_delta * 100))}${d.gold_name ? ` (${d.gold_name})` : ''}`, spent: d.gold_delta < 0 }
+    ? { text: `${formatChange(Math.round(d.gold_delta * 100), d.gold_coin)}${d.gold_name ? ` (${d.gold_name})` : ''}`, spent: d.gold_delta < 0 }
     : null
 
   return { highlight, items: usedKey === 'loot' ? rows : [], suffix, parts, gold, roll: describeRoll(event) }

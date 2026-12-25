@@ -10,7 +10,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
-**Current version: v0.8.5** (see [CHANGELOG.md](CHANGELOG.md)).
+**Current version: v0.8.6** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## ✨ What it does today
 
@@ -36,7 +36,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 - **Characters**: three columns with the portrait, the equipped items, and the potion pouch, gold and bag. Attuned items glow, and pointing at an equipped item shows its damage, range and bonuses, with what it requires in red.
 - Swap a weapon from **Utility/Offhand** into the right hand with one click, and search, filter and sort the bag.
 - Equip, attune, use, give, edit or remove an item with the icons on its card.
-- **Ledger**: every coin that came in or went out, for the party and each character.
+- **Ledger**: every coin that came in or went out, for the party and each character. Purses keep the coins they were given: 100 silver only becomes 10 gold with **Exchange**, at a money changer.
 - The DM and story writers can edit an item's information for their campaign, or add **homebrew** items with a picture.
 
 ### 📜 Game sessions

@@ -1,3 +1,4 @@
+import type { CoinCounts } from '@/lib/money'
 import type { ItemLimits, OwnedItem } from './inventory'
 
 // Short ability keys, shared by the API (abilities, saving_throw_proficiencies) and the UI.
@@ -172,6 +173,7 @@ export interface CharacterSheet extends Character {
   equipment_proficiencies: { armor: EquipmentProficiency[]; weapons: EquipmentProficiency[] }
   gold: number
   money_cp: number // the same, in copper
+  coins: CoinCounts // the coins it is made of
   items: CharacterItem[]
   item_limits: ItemLimits
   race_traits: RaceTrait[]

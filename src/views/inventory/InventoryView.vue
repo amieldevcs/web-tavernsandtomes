@@ -105,7 +105,7 @@ const settings = computed<PanelTitleSettings>(() => ({
     </nav>
 
     <div v-if="store.data" class="mb-4">
-      <CoinPurse :copper="store.data.party_money_cp" title="Party Gold">
+      <CoinPurse :coins="store.data.party_coins" title="Party Gold">
         <ArcaneButton v-if="canManage" size="sm" label="Spend, receive or transfer" icon="gold-bar" @click="money = true" />
       </CoinPurse>
     </div>
@@ -157,7 +157,7 @@ const settings = computed<PanelTitleSettings>(() => ({
         <Panel>
           <div class="grid gap-6">
             <CharacterGear
-              :key="character.id" :character="{ id: character.id, name: character.name, money_cp: character.money_cp, image: artOf(character.id) }"
+              :key="character.id" :character="{ id: character.id, name: character.name, coins: character.coins, image: artOf(character.id) }"
               :items="store.items.filter((i) => i.character_id === character!.id)" :limits="store.data.limits" :is-mine="isMine(character.id)" @changed="changed"
             />
           </div>

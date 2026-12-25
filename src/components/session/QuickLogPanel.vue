@@ -380,7 +380,7 @@ const border = (key: string) => (errors.value[key] ? 'border-red' : 'border-gold
       </div>
 
       <div v-if="has('gold')">
-        <MoneyInput id="ql-gold" v-model="form.gold" :label="goldLabel" />
+        <MoneyInput id="ql-gold" v-model="form.gold" v-model:coin="form.goldCoin" :label="goldLabel" />
         <p v-if="errors.gold" class="mt-1 text-xs text-red" role="alert">{{ errors.gold }}</p>
       </div>
 

@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { deleteLedgerEntry, fetchLedger } from '@/api/inventory'
 import { parseApiError } from '@/lib/error'
-import { formatChange, formatMoney } from '@/lib/money'
+import { coinList, formatChange, formatCoins, formatMoney } from '@/lib/money'
 import { useCampaignStore } from '@/stores/campaign'
 import { useConfirmStore } from '@/stores/confirm'
 import { useToastStore } from '@/stores/toast'
@@ -61,7 +61,7 @@ const confirm = useConfirmStore()
 async function remove(e: LedgerEntry) {
   if (!(await confirm.ask({
     title: 'Take back entry', confirmLabel: 'Take back',
-    message: `Take back this entry of ${formatMoney(Math.abs(e.amount_cp))}?${e.type === 'transfer' ? ' Both sides of the transfer are removed.' : ''}`,
+    message: `Take back this entry of ${e.type === 'exchange' ? formatCoins(e.coins) : formatMoney(Math.abs(e.amount_cp))}?${e.type === 'transfer' ? ' Both sides of the transfer are removed.' : ''}`,
   }))) return
   try {
     await deleteLedgerEntry(campaign.current!.campaign_id, e.id)
@@ -71,7 +71,15 @@ async function remove(e: LedgerEntry) {
     toast.apiError('Could not remove the entry', err)
   }
 }
-const TYPES = { gained: 'Received', spent: 'Spent', sold: 'Sold', transfer: 'Transfer' }
+const TYPES = { gained: 'Received', spent: 'Spent', sold: 'Sold', transfer: 'Transfer', exchange: 'Exchange' }
+
+// The real coins. Where a bigger one was broken for change ("−1 pp +7 gp" for 3 gp) the amount says
+// more, and the coins are in the tooltip.
+function amountText(e: LedgerEntry): string {
+  const mixed = new Set(coinList(e.coins).map(([, count]) => Math.sign(count))).size === 2
+  if (mixed) return e.type === 'exchange' ? formatCoins(e.coins) : formatChange(e.amount_cp)
+  return (e.amount_cp > 0 ? '+' : '') + formatCoins(e.coins)
+}
 </script>
 
 <template>
@@ -107,7 +115,7 @@ const TYPES = { gained: 'Received', spent: 'Spent', sold: 'Sold', transfer: 'Tra
           <td class="p-2.5 wrap-anywhere">{{ e.items ?? '—' }}</td>
           <td class="p-2.5 wrap-anywhere">{{ e.description ?? '—' }}</td>
           <td class="p-2.5">{{ e.character_name ?? 'Party' }}</td>
-          <td class="p-2.5 text-right font-bold whitespace-nowrap" :class="e.amount_cp < 0 ? 'text-[#ff9d92]' : 'text-[#8fe3a4]'">{{ formatChange(e.amount_cp) }}</td>
+          <td class="p-2.5 text-right font-bold whitespace-nowrap" :class="e.amount_cp < 0 ? 'text-[#ff9d92]' : e.amount_cp > 0 ? 'text-[#8fe3a4]' : ''" :title="formatCoins(e.coins)">{{ amountText(e) }}</td>
           <td v-if="canManage" class="p-2.5 text-right">
             <span v-if="e.from_log" class="text-xs text-[#a8977b]" title="Change or delete its line on the session page">From the log</span>
             <button v-else type="button" class="text-xs text-[#ffb3aa] underline" @click="remove(e)">Remove</button>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ownedItem } from '@/components/inventory/__tests__/factory'
 import { bonusLines, emptyFilters, filterItems, itemClass, itemIcon } from '@/lib/items'
-import { biggestCoin, coinsOf, formatChange, formatMoney, toCopper } from '@/lib/money'
+import { biggestCoin, formatChange, formatCoins, formatMoney, toCopper } from '@/lib/money'
 
 describe('money', () => {
   it('uses the rates of the rules', () => {
@@ -15,8 +15,16 @@ describe('money', () => {
     expect(formatMoney(0)).toBe('0 gp')
     expect(formatMoney(-7)).toBe('−7 cp')
     expect(formatChange(200)).toBe('+2 gp')
-    expect(coinsOf(1_012_345)).toEqual([['ad', 1], ['pp', 12], ['gp', 3], ['sp', 4], ['cp', 5]])
+    expect(formatMoney(2_500, 'pp')).toBe('2 pp 5 gp')
+    expect(formatChange(-1_000, 'sp')).toBe('−100 sp')
     expect(biggestCoin(250)).toEqual({ amount: 25, coin: 'sp' })
+  })
+
+  it('shows the coins there are, without making bigger ones of them', () => {
+    expect(formatCoins({ sp: 100, cp: 3, gp: 0, pp: 1 })).toBe('1 pp 100 sp 3 cp')
+    expect(formatCoins({ gp: -2, sp: -5 })).toBe('−2 gp 5 sp')
+    expect(formatCoins({ sp: -100, gp: 10 })).toBe('+10 gp −100 sp')
+    expect(formatCoins({})).toBe('0 gp')
   })
 })
 

@@ -113,7 +113,7 @@ async function add() {
       <div class="flex items-center gap-3">
       <RouterLink :to="{ name: 'inventory', params: { tab: 'ledger' } }" class="text-right text-sm leading-tight" title="Open the ledger">
         <span class="block text-xs text-almond">Party Gold</span>
-        <CoinPurse bare :copper="Math.round(store.partyGold * 100)" title="Party Gold" />
+        <CoinPurse bare :coins="store.partyCoins" title="Party Gold" />
       </RouterLink>
       <ArcaneButton
         v-if="canWrite" label="" size="sm" icon="gold-bar" arcane-color="shine" aria-label="Add or subtract party gold" title="Add or subtract gold"

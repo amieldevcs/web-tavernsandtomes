@@ -19,6 +19,7 @@ import { setSlot } from '@/api/inventory'
 import {
   RARITY_LABELS, SLOT_INFO, SORT_LIST, countAttuned, countMagical, emptyFilters, filterItems, isPotion, isTwoHanded, itemClass, totalQuantity,
 } from '@/lib/items'
+import type { CoinCounts } from '@/lib/money'
 import { useItemRemoval } from '@/composables/useItemRemoval'
 import { useSessionAccess } from '@/composables/useSessionAccess'
 import { useCampaignStore } from '@/stores/campaign'
@@ -29,7 +30,7 @@ import { RARITIES, type ItemLimits, type OwnedItem, type Slot } from '@/types/in
 // carry (potion pouch, gold and bag).
 // On the character sheet and in the inventory; whoever shows it reloads on `changed`.
 const props = defineProps<{
-  character: { id: number; name: string; money_cp: number; image: string | null }
+  character: { id: number; name: string; coins: CoinCounts; image: string | null }
   items: (OwnedItem & { is_proficient?: boolean | null })[]
   limits: ItemLimits
   isMine: boolean // the viewer's own character
@@ -200,7 +201,7 @@ async function fill(item: OwnedItem) {
           <SheetPanel title="Inventory" icon="ammo-bag" class="bag">
             <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
               <ArcaneButton v-if="canManage" size="sm" label="Add item" icon="health-increase" @click="adding = true" />
-              <CoinPurse bare :copper="character.money_cp" :title="`${character.name}'s Gold`" class="ms-auto">
+              <CoinPurse bare :coins="character.coins" :title="`${character.name}'s Gold`" class="ms-auto">
                 <button v-if="canWear" type="button" class="swap" aria-label="Spend or receive gold" title="Spend or receive gold" aria-haspopup="dialog" @click="money = true">
                   <FontAwesomeIcon :icon="faPen" />
                 </button>

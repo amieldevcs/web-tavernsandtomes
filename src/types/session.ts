@@ -1,3 +1,5 @@
+import type { Coin, CoinCounts } from '@/lib/money'
+
 // Shapes returned by the Laravel session API (GameSessionResource / GameSessionEventResource).
 
 export const LOG_TYPES = ['general', 'combat', 'social', 'exploration', 'loot', 'quest', 'rest'] as const
@@ -47,6 +49,7 @@ export interface EventDetails {
   from_name?: string // the names are added by the API
   to_name?: string
   gold_delta?: number | null // in gp; 0.1 = a silver piece
+  gold_coin?: Coin // the coin it was typed in; none = gold
   gold_character?: number | null // whose purse; none = the party's
   gold_name?: string
   initiative?: InitiativeEntry[]
@@ -100,6 +103,7 @@ export interface GameSession {
   real_world_location: string | null
   session_gold: number // this session's own gold change (+/-)
   party_gold: number // running total at the end of this session (computed by the API)
+  party_coins?: CoinCounts // the same as coins; not in the list of sessions
   loot?: { name: string; quantity: number }[]
   events_count?: number
   in_game_location?: SessionNamedThing[]

@@ -6,8 +6,10 @@ import ItemRow from '../ItemRow.vue'
 import AddItemDialog from '@/components/inventory/AddItemDialog.vue'
 import CharacterGear from '@/components/inventory/CharacterGear.vue'
 import ItemPicker from '@/components/inventory/ItemPicker.vue'
+import MoneyDialog from '@/components/inventory/MoneyDialog.vue'
 import MoneyInput from '@/components/inventory/MoneyInput.vue'
 import { useCampaignStore } from '@/stores/campaign'
+import { useInventoryStore } from '@/stores/inventory'
 import type { CharacterItem } from '@/types/character'
 import type { CatalogItem, ItemChoice } from '@/types/inventory'
 import { limits, ownedItem } from './factory'
@@ -27,7 +29,7 @@ beforeEach(() => {
 
 describe('CharacterGear', () => {
   const gear = (items: CharacterItem[], isMine = true) => mount(CharacterGear, {
-    props: { character: { id: 5, name: 'Gor', money_cp: 1234, image: null }, items, limits, isMine },
+    props: { character: { id: 5, name: 'Gor', coins: { gp: 12, sp: 34 }, image: null }, items, limits, isMine },
     global: { stubs: { RouterLink: true } },
   })
 
@@ -143,6 +145,28 @@ describe('AddItemDialog', () => {
   })
 })
 
+describe('MoneyDialog', () => {
+  it('exchanges coins, only when it comes out even', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: { data: [] } })
+    vi.mocked(api.post).mockResolvedValue({})
+    useInventoryStore().$patch({ data: { characters: [], items: [], party_money_cp: 1000, party_coins: { sp: 100 } } } as never)
+    const wrapper = mount(MoneyDialog, { props: { open: false } })
+    await wrapper.setProps({ open: true })
+    await flushPromises()
+    expect(wrapper.get('#money-owner').text()).toContain('100 sp')
+    await wrapper.findAll('button').find((b) => b.text() === 'Exchange')!.trigger('click')
+
+    await wrapper.get('#money-count').setValue(95)
+    await wrapper.get('form').trigger('submit')
+    expect(wrapper.get('[role="alert"]').text()).toContain('One gp costs 10 sp')
+    await wrapper.get('#money-count').setValue(90)
+    expect(wrapper.get('output').text()).toBe('9')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(vi.mocked(api.post).mock.calls).toEqual([['/campaigns/c1/ledger/exchange', expect.objectContaining({ character_id: null, from: 'sp', to: 'gp', count: 90 })]])
+  })
+})
+
 describe('ItemPicker', () => {
   async function picker() {
     vi.mocked(api.get).mockImplementation(async (url) => String(url).endsWith('/3')
@@ -189,6 +213,14 @@ describe('MoneyInput', () => {
     expect(wrapper.props('modelValue')).toBe(25_000)
     await wrapper.setProps({ modelValue: null })
     expect(input.element.value).toBe('')
+  })
+
+  it('keeps the coin where it matters', async () => {
+    const wrapper = mount(MoneyInput, { props: { label: 'Amount', modelValue: 1_000, coin: 'sp' } })
+    expect([wrapper.get<HTMLInputElement>('input').element.value, wrapper.get('select').element.value]).toEqual(['100', 'sp'])
+    await wrapper.get('select').setValue('gp')
+    expect(wrapper.emitted('update:coin')).toEqual([['gp']])
+    expect(wrapper.emitted('update:modelValue')).toEqual([[10_000]])
   })
 })
 

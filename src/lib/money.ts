@@ -16,29 +16,39 @@ export const COIN_KEYS = Object.keys(COINS) as Coin[]
 
 export const toCopper = (amount: number, coin: Coin): number => Math.round(amount * COINS[coin].copper)
 
-function split(copper: number, coins: Coin[]): [Coin, number][] {
+// What a purse holds, coin by coin. The API keeps count: silver stays silver until it's exchanged,
+// so the coins can't be worked out from the worth (App\Services\Inventory\Coins).
+export type CoinCounts = Partial<Record<Coin, number>>
+
+// Biggest first, only the ones there are: [['gp', 12], ['sp', 5]].
+export const coinList = (coins: CoinCounts): [Coin, number][] =>
+  [...COIN_KEYS].reverse().flatMap((coin): [Coin, number][] => (coins[coin] ? [[coin, coins[coin]]] : []))
+
+// "12 gp 5 sp"; below zero "−12 gp 5 sp". Coins that went both ways: "−1 pp +7 gp".
+export function formatCoins(coins: CoinCounts): string {
+  const list = coinList(coins)
+  if (!list.length) return '0 gp'
+  const text = ([coin, count]: [Coin, number]) => `${Math.abs(count).toLocaleString('en-US')} ${coin}`
+  const signs = new Set(list.map(([, count]) => Math.sign(count)))
+  if (signs.size === 2) return list.map((c) => (c[1] < 0 ? '−' : '+') + text(c)).join(' ')
+  return (signs.has(-1) ? '−' : '') + list.map(text).join(' ')
+}
+
+// What an amount is worth: "1,234 gp 5 sp". Gold is the biggest coin here, because that's how
+// prices are talked about. `top` = the coin it was named in: 2.5 pp is "2 pp 5 gp".
+export function formatMoney(copper: number, top: Coin = 'gp'): string {
   let rest = Math.abs(copper)
-  return coins.map((coin) => {
+  const coins: CoinCounts = {}
+  for (const coin of new Set<Coin>([top, 'gp', 'sp', 'cp'])) {
+    if (COINS[coin].copper > COINS[top].copper) continue
     const count = Math.floor(rest / COINS[coin].copper)
+    if (count) coins[coin] = count
     rest -= count * COINS[coin].copper
-    return [coin, count]
-  })
+  }
+  return (copper < 0 ? '−' : '') + formatCoins(coins)
 }
 
-// How the money would look as as few coins as possible. No electrum: it's half a gold piece and
-// nobody wants it as change.
-export const coinsOf = (copper: number) => split(copper, ['ad', 'pp', 'gp', 'sp', 'cp'])
-
-// "1,234 gp 5 sp". Gold is the biggest coin here, because that's how prices are talked about.
-export function formatMoney(copper: number): string {
-  const text = split(copper, ['gp', 'sp', 'cp'])
-    .filter(([, count]) => count > 0)
-    .map(([coin, count]) => `${count.toLocaleString('en-US')} ${coin}`)
-    .join(' ')
-  return (copper < 0 ? '−' : '') + (text || '0 gp')
-}
-
-export const formatChange = (copper: number) => (copper > 0 ? '+' : '') + formatMoney(copper)
+export const formatChange = (copper: number, top: Coin = 'gp') => (copper > 0 ? '+' : '') + formatMoney(copper, top)
 
 // The amount in the biggest coin that needs no decimals, to fill a form with.
 export function biggestCoin(copper: number): { amount: number; coin: Coin } {

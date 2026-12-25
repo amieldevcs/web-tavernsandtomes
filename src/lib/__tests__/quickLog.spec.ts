@@ -66,6 +66,14 @@ describe('buildPayload', () => {
     })
   })
 
+  it('remembers the coin gold was typed in', () => {
+    const paid = { ...emptyForm('loot'), action: 'received', gold: 1_000, goldCoin: 'sp' as const }
+    const payload = buildPayload(paid)
+    expect(payload.details).toEqual({ gold_delta: 10, gold_coin: 'sp' })
+    expect(formFromEvent(saved(payload))).toMatchObject({ gold: 1_000, goldCoin: 'sp' })
+    expect(describeEvent(saved(payload)).gold).toEqual({ text: '+100 sp', spent: false })
+  })
+
   it('quick gold: + is received, - is spent, and the line can be edited afterwards', () => {
     expect(goldPayload(10_000, '')).toMatchObject({ log_action: 'received', log_characters: 'Party', details: { gold_delta: 100 } })
     const spent = goldPayload(-10_000, 'Rooms')

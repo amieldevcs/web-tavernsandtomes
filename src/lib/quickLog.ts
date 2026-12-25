@@ -16,6 +16,7 @@ import type { ItemChoice } from '@/types/inventory'
 import type { Die, EventDetails, LogType, LootItem, SessionEvent, SessionEventPayload } from '@/types/session'
 import { DICE, dieFaces } from '@/types/session'
 import { ABILITIES, SKILLS } from '@/lib/abilities'
+import type { Coin } from '@/lib/money'
 import { WHOLE_PARTY } from '@/lib/characters'
 import { COMBAT_END, COMBAT_START, NEXT_ROUND } from '@/lib/combat'
 
@@ -226,6 +227,7 @@ export interface QuickLogForm {
   from: number | null // whose inventory: a character's id, null = the party
   to: number | null
   gold: number | null // in copper, positive; the action decides the sign
+  goldCoin: Coin // the coin it was typed in
   goldCharacter: number | null // whose purse, null = the party
   purpose: string
   die: Die
@@ -250,6 +252,7 @@ export function emptyForm(kind: QuickLogKind = 'travel'): QuickLogForm {
     from: null,
     to: null,
     gold: null,
+    goldCoin: 'gp',
     goldCharacter: null,
     purpose: '',
     die: 'd20',
@@ -338,6 +341,7 @@ export function buildPayload(form: QuickLogForm, options: PayloadOptions = {}): 
   if (has('gold') && form.gold) {
     // Spent gold is stored negative so party gold = sum of every gold_delta. In gp, like the log shows it.
     details.gold_delta = (actionOption(form.kind, form.action)?.gold === 'spent' ? -1 : 1) * Math.abs(form.gold) / 100
+    if (form.goldCoin !== 'gp') details.gold_coin = form.goldCoin
     if (form.goldCharacter !== null) details.gold_character = form.goldCharacter
   }
 
@@ -367,8 +371,8 @@ export const PURPOSE_OPTIONS: readonly { label: string; hint: string }[] = [
 ]
 
 // Gold of the party without an item: + received, - spent.
-export function goldPayload(copper: number, note: string, options: PayloadOptions = {}): SessionEventPayload {
-  return buildPayload({ ...emptyForm('loot'), action: copper < 0 ? 'spent' : 'received', gold: Math.abs(copper), note }, options)
+export function goldPayload(copper: number, note: string, options: PayloadOptions = {}, coin: Coin = 'gp'): SessionEventPayload {
+  return buildPayload({ ...emptyForm('loot'), action: copper < 0 ? 'spent' : 'received', gold: Math.abs(copper), goldCoin: coin, note }, options)
 }
 
 // A loot line without one of its items. null = nothing is left of it, so the line itself can go.
@@ -447,6 +451,7 @@ export function formFromEvent(event: SessionEvent): QuickLogForm | null {
   form.from = d.from_character ?? null
   form.to = d.to_character ?? null
   if (d.gold_delta) form.gold = Math.round(Math.abs(d.gold_delta) * 100)
+  form.goldCoin = d.gold_coin ?? 'gp'
   form.goldCharacter = d.gold_character ?? null
 
   return form
@@ -494,6 +499,7 @@ const ERROR_PREFIXES: [string, FieldGroup | 'character' | 'note' | 'action'][] =
   ['details.loot', 'items'],
   ['details.items', 'items'],
   ['details.gold_character', 'gold'],
+  ['details.gold_coin', 'gold'],
   ['details.gold_delta', 'gold'],
   ['log_characters', 'character'],
   ['note', 'note'],

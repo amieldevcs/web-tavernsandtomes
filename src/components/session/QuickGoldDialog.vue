@@ -5,7 +5,7 @@ import TavernDialog from '@/components/common/TavernDialog.vue'
 import MoneyInput from '@/components/inventory/MoneyInput.vue'
 import { deriveCombat } from '@/lib/combat'
 import { parseApiError } from '@/lib/error'
-import { formatChange, formatMoney } from '@/lib/money'
+import { formatChange, formatCoins, formatMoney, type Coin } from '@/lib/money'
 import { goldPayload } from '@/lib/quickLog'
 import { useGameSessionStore } from '@/stores/gameSession'
 import { useToastStore } from '@/stores/toast'
@@ -18,11 +18,13 @@ const store = useGameSessionStore()
 const toast = useToastStore()
 
 const amount = ref<number | null>(null)
+const coin = ref<Coin>('gp')
 const note = ref('')
 const saving = ref(false)
 const error = ref('')
 watch(open, () => {
   amount.value = null
+  coin.value = 'gp'
   note.value = ''
   error.value = ''
 })
@@ -40,8 +42,8 @@ async function save() {
   const combat = deriveCombat(store.events)
   try {
     const change = amount.value
-    await store.addEvent(goldPayload(change, note.value, { combat: combat.active, round: combat.active ? combat.round : null }))
-    toast.success('Party gold changed', formatChange(change))
+    await store.addEvent(goldPayload(change, note.value, { combat: combat.active, round: combat.active ? combat.round : null }, coin.value))
+    toast.success('Party gold changed', formatChange(change, coin.value))
     open.value = false
   } catch (e) {
     const { message, fields } = parseApiError(e)
@@ -56,9 +58,9 @@ async function save() {
   <TavernDialog v-model:open="open" title="Party gold" size="sm">
     <form class="grid gap-4" novalidate @submit.prevent="save">
       <div>
-        <MoneyInput id="quick-gold" v-model="amount" signed label="Amount" placeholder="100 or -100" />
+        <MoneyInput id="quick-gold" v-model="amount" v-model:coin="coin" signed label="Amount" placeholder="100 or -100" />
         <p class="mt-1 text-xs text-[#cdb994]" aria-live="polite">
-          {{ formatMoney(now) }}<template v-if="amount"> → <b :class="now + amount < 0 ? 'text-[#ff9d92]' : 'text-shine'">{{ formatMoney(now + amount) }}</b></template>
+          The party has {{ formatCoins(store.partyCoins) }}, worth {{ formatMoney(now) }}<template v-if="amount"> → <b :class="now + amount < 0 ? 'text-[#ff9d92]' : 'text-shine'">{{ formatMoney(now + amount) }}</b></template>
         </p>
       </div>
       <div>
