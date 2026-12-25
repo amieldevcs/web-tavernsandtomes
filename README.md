@@ -10,7 +10,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
-**Current version: v0.7.0** (see [CHANGELOG.md](CHANGELOG.md)).
+**Current version: v0.8.0** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## ✨ What it does today
 
@@ -93,7 +93,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-The Inventory pages and the connected Loots panel were finished in v0.7.0. The current work finishes the invitations: a page to accept or decline one, with or without an account, and a notification bell that tells the inviter when someone joined. Next up is counting magic item bonuses on the character sheet.
+Campaign invitations were finished in v0.8.0: a page to accept or decline one, with or without an account, and a notification bell that tells the inviter when someone joined. Next up is counting magic item bonuses on the character sheet.
 
 ## 🗺️ Roadmap / To-do
 
