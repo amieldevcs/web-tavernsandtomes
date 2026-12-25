@@ -18,6 +18,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 - Create a campaign, invite players and start it. Starting crowns a Dungeon Master and opens Session 1.
 - Accept or decline an invitation from the link in the email. New players create their account on the same page and join right away.
 - Switch between campaigns from the top bar. Your current campaign is remembered on the server.
+- A **notification bell** for invitations you received and invitations others accepted.
 - See the party at a glance: compact chips on the Adventurer's Hall, framed character cards on the Campaign page.
 
 ### 🧝 Characters
@@ -92,7 +93,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-The Inventory pages and the connected Loots panel were finished in v0.7.0. The current work finishes the invitations: a page to accept or decline one, with or without an account. Next up is counting magic item bonuses on the character sheet.
+The Inventory pages and the connected Loots panel were finished in v0.7.0. The current work finishes the invitations: a page to accept or decline one, with or without an account, and a notification bell that tells the inviter when someone joined. Next up is counting magic item bonuses on the character sheet.
 
 ## 🗺️ Roadmap / To-do
 
@@ -114,7 +115,8 @@ The Inventory pages and the connected Loots panel were finished in v0.7.0. The c
 - [ ] **Inventory limits**: let the DM set the potion, attunement and equipment limits.
 - [ ] **Class armor rules**: count a Monk's and Barbarian's Unarmored Defense in the Armor Class.
 - [ ] **Weapon choices**: pick the weapons a Hobgoblin, Kensei or Bladesinger chooses.
-- [ ] **Finish the invites flow**: an `/invitations/:token` landing page with login/register prefill, a notification bell, and auto-verifying the email of players who sign up through an invite.
+- [x] **Finish the invites flow**: an `/invitations/:token` landing page with login/register prefill, a notification bell, and auto-verifying the email of players who sign up through an invite.
+- [ ] **More notifications**: hear about a finished session or a role change in the bell.
 - [ ] **Guild registration**
 - [ ] **Class saving throws**: tick the saving throws a class is proficient in automatically.
 - [ ] **Hit points**: record damage and healing, so the party cards show who is hurt.
