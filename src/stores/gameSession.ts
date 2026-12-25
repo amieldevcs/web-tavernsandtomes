@@ -13,8 +13,9 @@ import {
   updateEvent,
   type NamedThingKind,
 } from '@/api/sessions'
-import { aggregateLoot, computePartyGold } from '@/lib/sessionLog'
-import type { GameSession, SessionEvent, SessionEventPayload } from '@/types/session'
+import { computePartyGold } from '@/lib/sessionLog'
+import { useInventoryStore } from '@/stores/inventory'
+import type { EventDetails, GameSession, SessionEvent, SessionEventPayload } from '@/types/session'
 
 // State of the ONE session page that is open. The quick-log panel, the log window and combat
 // mode all read and write the same list of lines, so it lives in a store instead of being
@@ -25,6 +26,7 @@ export const useGameSessionStore = defineStore('gameSession', () => {
   const loading = ref(false)
   const error = ref<string | null>(null)
   const notFound = ref(false)
+  const inventory = useInventoryStore()
 
   // Same trick as the members list: ignore answers for a session we already left.
   let loadRequest = 0
@@ -40,6 +42,9 @@ export const useGameSessionStore = defineStore('gameSession', () => {
       if (requestId !== loadRequest) return
       session.value = s
       events.value = e
+      // Party gold without this log's lines: what was carried in, plus anything written in the
+      // ledger by hand. Adding our live lines back on top keeps the header instant.
+      goldBase.value = s.party_gold - computePartyGold(0, e)
     } catch (err) {
       if (requestId !== loadRequest) return
       session.value = null
@@ -58,11 +63,17 @@ export const useGameSessionStore = defineStore('gameSession', () => {
   }
 
   // Computed locally (same rules as Laravel) so the header reacts instantly.
-  // Gold carried in from earlier sessions = what the API said the total was, minus this
-  // session's own part. Adding our live lines back on top keeps the header instant.
-  const goldBefore = computed(() => (session.value ? session.value.party_gold - session.value.session_gold : 0))
-  const partyGold = computed(() => computePartyGold(goldBefore.value, events.value))
-  const loot = computed(() => aggregateLoot(events.value))
+  const goldBase = ref(0)
+  const partyGold = computed(() => computePartyGold(goldBase.value, events.value))
+
+  // Lines about items or gold change the inventory. An item nobody had heard of is now in the
+  // compendium as well, so the pickers must know it.
+  function refreshInventory(...details: (EventDetails | null | undefined)[]): void {
+    if (!details.some((d) => d?.loot || d?.items || d?.gold_delta)) return
+    inventory.load()
+    const known = new Set(inventory.compendium.map((i) => i.id))
+    if (details.some((d) => d?.loot?.some((i) => i.item_id && !known.has(i.item_id)))) inventory.loadCompendium(true)
+  }
 
   function requireSession(): GameSession {
     if (!session.value) throw new Error('No session loaded')
@@ -72,18 +83,23 @@ export const useGameSessionStore = defineStore('gameSession', () => {
   async function addEvent(payload: SessionEventPayload): Promise<SessionEvent> {
     const created = await createEvent(requireSession().session_id, payload)
     events.value.push(created)
+    refreshInventory(created.details)
     return created
   }
 
   async function editEvent(id: string, payload: Partial<SessionEventPayload>): Promise<SessionEvent> {
     const updated = await updateEvent(requireSession().session_id, id, payload)
+    const before = events.value.find((e) => e.id === id)
     events.value = events.value.map((e) => (e.id === id ? updated : e))
+    refreshInventory(before?.details, updated.details)
     return updated
   }
 
   async function removeEvent(id: string): Promise<void> {
     await deleteEvent(requireSession().session_id, id)
+    const before = events.value.find((e) => e.id === id)
     events.value = events.value.filter((e) => e.id !== id)
+    refreshInventory(before?.details)
   }
 
   // Optimistic: show the new order immediately, roll back if the API refuses.
@@ -132,7 +148,7 @@ export const useGameSessionStore = defineStore('gameSession', () => {
   }
 
   return {
-    session, events, loading, error, notFound, goldBefore, partyGold, loot,
+    session, events, loading, error, notFound, partyGold,
     load, reloadEvents, addEvent, editEvent, removeEvent, reorder, attach, detach, finish, reset,
   }
 })

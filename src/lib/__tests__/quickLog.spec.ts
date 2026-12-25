@@ -5,16 +5,23 @@ import {
   eventLook,
   fieldsFor,
   formFromEvent,
+  goldPayload,
   groupErrors,
   isMiss,
   kindOfEvent,
   previewEvent,
   restPayload,
   validateForm,
+  withoutLoot,
   PURPOSE_OPTIONS,
 } from '@/lib/quickLog'
-import { describeEvent, describeRoll } from '@/lib/sessionLog'
+import { computePartyGold, describeEvent, describeRoll } from '@/lib/sessionLog'
 import type { SessionEvent } from '@/types/session'
+import type { ItemChoice } from '@/types/inventory'
+
+const choice = (name: string, over: Partial<ItemChoice> = {}): ItemChoice => ({
+  name, item_id: null, magic_type_id: null, bonus: 0, value_cp: null, is_magical: false, requires_attunement: false, ...over,
+})
 
 const saved = (over: Partial<SessionEvent>): SessionEvent => ({
   id: '1',
@@ -32,9 +39,10 @@ const saved = (over: Partial<SessionEvent>): SessionEvent => ({
 })
 
 describe('fieldsFor', () => {
-  it('adds "Received by" only for crafted loot', () => {
-    expect(fieldsFor('loot', 'looted')).toEqual(['items', 'gold'])
-    expect(fieldsFor('loot', 'crafted')).toEqual(['items', 'gold', 'recipient'])
+  it('asks who gets it only when something is given, and for gold only when it is sold', () => {
+    expect(fieldsFor('items', 'used')).toEqual(['from', 'stock'])
+    expect(fieldsFor('items', 'gave')).toEqual(['from', 'stock', 'to'])
+    expect(fieldsFor('items', 'sold')).toEqual(['from', 'stock', 'gold'])
   })
 })
 
@@ -51,18 +59,43 @@ describe('buildPayload', () => {
     })
   })
 
-  it('purchased gold is stored negative; crafted defaults the recipient to the party', () => {
-    const bought = { ...emptyForm('loot'), action: 'purchased', items: [{ name: 'Rope', quantity: '2' }], gold: '5' }
-    expect(buildPayload(bought).details).toEqual({ loot: [{ name: 'Rope', quantity: 2 }], gold_delta: -5 })
-
-    const crafted = { ...emptyForm('loot'), action: 'crafted', character: 'Elowen', items: [{ name: 'Longsword', quantity: '1' }] }
-    expect(buildPayload(crafted).details).toEqual({ loot: [{ name: 'Longsword', quantity: 1 }], recipient: 'Party' })
+  it('spent gold is negative, in gp, and can come from a character', () => {
+    const bought = { ...emptyForm('loot'), action: 'purchased', items: [{ item: choice('Rope', { item_id: 7 }), quantity: '2' }], gold: 505, goldCharacter: 3, to: 3 }
+    expect(buildPayload(bought).details).toEqual({
+      loot: [{ name: 'Rope', quantity: 2, item_id: 7 }], to_character: 3, gold_delta: -5.05, gold_character: 3,
+    })
   })
 
-  it('a value typed into a hidden field is not sent', () => {
-    // "Received by" was set while on Crafted, then the action changed to Looted.
-    const form = { ...emptyForm('loot'), action: 'looted', recipient: 'Elowen', items: [{ name: 'Gem', quantity: '1' }] }
-    expect(buildPayload(form).details).toEqual({ loot: [{ name: 'Gem', quantity: 1 }] })
+  it('quick gold: + is received, - is spent, and the line can be edited afterwards', () => {
+    expect(goldPayload(10_000, '')).toMatchObject({ log_action: 'received', log_characters: 'Party', details: { gold_delta: 100 } })
+    const spent = goldPayload(-10_000, 'Rooms')
+    expect(spent).toMatchObject({ log_action: 'spent', note: 'Rooms', details: { gold_delta: -100 } })
+    const form = formFromEvent(saved(spent))!
+    expect(validateForm(form)).toEqual({})
+    expect(buildPayload(form)).toEqual(spent)
+    expect(fieldsFor('loot', 'spent')).toEqual(['gold'])
+    expect(validateForm({ ...form, gold: null })).toHaveProperty('gold')
+  })
+
+  it('removing loot keeps the rest of the line, and drops the line when nothing is left', () => {
+    const line = (details: SessionEvent['details']) => saved({ log_type: 'loot', log_action: 'looted', log_characters: 'Party', details })
+    const [rope, gem] = [{ name: 'Rope', quantity: 1 }, { name: 'Gem', quantity: 2 }]
+    expect(withoutLoot(line({ loot: [rope, gem] }), 0)?.details).toEqual({ loot: [gem] })
+    expect(withoutLoot(line({ loot: [rope], gold_delta: 5 }), 0)?.details).toEqual({ gold_delta: 5 })
+    expect(withoutLoot(line({ loot: [rope] }), 0)).toBeNull()
+  })
+
+  it('items that go out are kept apart from loot', () => {
+    const items = [{ item: choice('Potion of Healing', { item_id: 9 }), quantity: '1' }, { item: null, quantity: '1' }]
+    expect(buildPayload({ ...emptyForm('items'), from: 4, items }).details).toEqual({
+      items: [{ name: 'Potion of Healing', quantity: 1, item_id: 9 }], from_character: 4,
+    })
+  })
+
+  it('a value chosen in a hidden field is not sent', () => {
+    // "To" and the gold were filled in, then the action changed to Used.
+    const form = { ...emptyForm('items'), action: 'used', to: 4, gold: 100, items: [{ item: choice('Gem'), quantity: '1' }] }
+    expect(buildPayload(form).details).toEqual({ items: [{ name: 'Gem', quantity: 1 }] })
   })
 
   it('skill check keeps purpose and pass/fail on the roll', () => {
@@ -97,16 +130,20 @@ describe('validateForm', () => {
     expect(validateForm(emptyForm('travel'))).toEqual({ destination: 'Where did the party go?' })
     expect(validateForm(emptyForm('story'))).toEqual({ note: 'Write what happened.' })
     expect(Object.keys(validateForm(emptyForm('skill_check')))).toEqual(['character', 'purpose'])
-    expect(validateForm({ ...emptyForm('loot'), gold: '10' })).toEqual({}) // gold alone is fine
+    expect(validateForm({ ...emptyForm('loot'), gold: 1000 })).toEqual({}) // gold alone is fine
+    expect(validateForm(emptyForm('items'))).toEqual({ items: 'Choose an item.' })
+    expect(validateForm({ ...emptyForm('items'), action: 'gave', items: [{ item: choice('Gem'), quantity: '1' }] })).toHaveProperty('to')
   })
 })
 
 describe('formFromEvent', () => {
-  it('round-trips a crafted loot line', () => {
-    const form = { ...emptyForm('loot'), action: 'crafted', character: 'Brannoc', items: [{ name: 'Shield', quantity: '1' }], gold: '20', recipient: 'Sylvara', note: 'At the forge' }
-    const payload = buildPayload(form)
-    const back = formFromEvent(saved({ ...payload, log_characters: payload.log_characters ?? null, note: payload.note ?? null, details: payload.details ?? null }))
-    expect(back).toEqual(form)
+  it('round-trips loot and items lines', () => {
+    const loot = { ...emptyForm('loot'), action: 'crafted', character: 'Brannoc', items: [{ item: choice('Shield', { item_id: 2, bonus: 1, is_magical: true }), quantity: '1' }], gold: 2050, to: 5, note: 'At the forge' }
+    const sold = { ...emptyForm('items'), action: 'sold', from: 5, items: [{ item: choice('Ruby', { item_id: 3, value_cp: 5000 }), quantity: '2' }], gold: 9000, goldCharacter: 5 }
+    for (const form of [loot, sold]) {
+      const payload = buildPayload(form)
+      expect(formFromEvent(saved({ ...payload, log_characters: payload.log_characters ?? null, note: payload.note ?? null, details: payload.details ?? null }))).toEqual(form)
+    }
   })
 
   it('turns "Party" back into "nobody picked"', () => {
@@ -126,6 +163,21 @@ describe('log line display', () => {
     const event = saved({ log_type: 'exploration', log_action: 'walked_to', details: { destination: 'Baldur’s Gate' } })
     expect(eventLook(event).label).toBe('Walked to')
     expect(describeEvent(event)).toEqual({ highlight: 'Baldur’s Gate', suffix: '', parts: [], roll: null })
+  })
+
+  it('says where items and gold went, without repeating the character', () => {
+    const items = [{ name: 'Potion', quantity: 2 }]
+    const parts = (over: Partial<SessionEvent>) => describeEvent(saved(over)).parts
+    expect(parts({ log_action: 'used', log_characters: 'Elowen', details: { items, from_name: 'Elowen', to_name: 'Party' } })).toEqual([])
+    expect(parts({ log_action: 'gave', log_characters: 'Party', details: { items, from_name: 'Party', to_name: 'Elowen' } })).toEqual(['to Elowen'])
+    expect(parts({ log_action: 'looted', details: { loot: items, to_name: 'Party', gold_delta: 10.5 } })).toEqual(['to the party inventory', '+10 gp 5 sp'])
+    expect(parts({ log_action: 'sold', log_characters: 'Elowen', details: { items, from_name: 'Party', gold_delta: 5, gold_name: 'Elowen' } }))
+      .toEqual(['from the party inventory', '+5 gp (Elowen)'])
+  })
+
+  it('counts only the party\'s own gold', () => {
+    const line = (gold_delta: number, gold_character?: number) => saved({ details: { gold_delta, gold_character } })
+    expect(computePartyGold(100, [line(0.1), line(0.2), line(-50, 4)])).toBe(100.3)
   })
 
   it('gives the roll its own line: purpose, total and pass/fail', () => {
@@ -158,6 +210,11 @@ describe('log line display', () => {
     expect(roll('d20', 1)).toBe(1)
     expect(roll('d20', 12)).toBeNull()
     expect(roll('d6', 1)).toBeNull()
+  })
+
+  it('preview has the names a saved line gets from the API', () => {
+    const form = { ...emptyForm('loot'), items: [{ item: choice('Gem'), quantity: '1' }], to: 4 }
+    expect(previewEvent(form, {}, () => 'Elowen').details).toMatchObject({ to_name: 'Elowen', from_name: 'Party' })
   })
 
   it('preview is shaped like a saved line', () => {

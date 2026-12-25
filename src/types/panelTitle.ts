@@ -15,7 +15,7 @@ export type PanelRole = 'member' | 'admin' | 'dm' | 'story_writer' | 'creator' |
 
 // Which button component renders the action.
 //   glyph  -> GlyphButton   (diamond icon + letter glow)
-//   arcane -> ArcaneButton  (leather pill with glowing orb)
+//   arcane -> ArcaneButton  (leather with a faded colour and a diamond icon)
 //   button -> Buttons       (plain arcane text button)
 export type PanelButtonVariant = 'glyph' | 'arcane' | 'button'
 

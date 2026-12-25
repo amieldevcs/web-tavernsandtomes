@@ -10,7 +10,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
-**Current version: v0.6.0** (see [CHANGELOG.md](CHANGELOG.md)).
+**Current version: v0.7.1** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## ✨ What it does today
 
@@ -29,17 +29,27 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 - A private **diary** with coloured ribbons.
 - Open your party members' sheets, read-only.
 
+### 🎒 Inventory
+- **Party Inventory**: everything the party and its characters own, with search, filters and sorting. Each item has a card in the colour of its rarity.
+- **Characters**: three columns with the portrait, the equipped items, and the potion pouch, gold and bag. Attuned items glow, and pointing at an equipped item shows its damage, range and bonuses, with what it requires in red.
+- Swap a weapon from **Utility/Offhand** into the right hand with one click, and search, filter and sort the bag.
+- Equip, attune, use, give, edit or remove an item with the icons on its card.
+- **Ledger**: every coin that came in or went out, for the party and each character.
+- The DM and story writers can edit an item's information for their campaign, or add **homebrew** items with a picture.
+
 ### 📜 Game sessions
 - **Every session of the campaign**, newest first, with its number, title, date, party gold, an **In Progress / Done** status and a summary block. The summary is ready for an AI recap later.
+- **Loots** beside the log: add, edit or remove loot, and add or subtract party gold (`100` or `-100`). Loot goes to whoever looted it, or to the party inventory.
 - **A New Session form.** The session number comes from the database (with a ✒️ pen button to override it), plus the title, real-world location (*whose basement?*), Forgotten Realms location and notes.
 
 ### ⚡ Quick logs: less typing, more playing
-One toolbar, four buttons, one sentence each:
+One toolbar, five buttons, one sentence each:
 
 | Quick log | What you fill in |
 |---|---|
 | 🗺️ **Travel** | Where the party went · *Arrived / Walked to / Traveled to / Teleported / Entered* · who (or the whole party) |
-| 🧰 **Loot** | Items and quantities · *Looted / Received / Purchased / Crafted* · gold gained or spent · who received a crafted item |
+| 🧰 **Loot** | Items and quantities · *Looted / Received / Purchased / Crafted / Spent* · gold gained or spent · who looted it |
+| 🤲 **Items** | *Used / Gave / Sold* · an item somebody has · who gets it, or the gold it sold for |
 | 🎲 **Skill Check** | Who · what for (Perception, Stealth…) · the dice roll · **Pass / Fail** |
 | ✏️ **Notes** | *What happened?* The story beats between the dice |
 
@@ -51,7 +61,7 @@ One toolbar, four buttons, one sentence each:
 ### ⚔️ Combat mode
 Hit **Roll Initiative** and the quick-log window **turns red**:
 - Enter each character's roll and the turn order is sorted for you.
-- The buttons switch to **Attack · Cast Spell · Skill Check · Status · Notes**, and each line is tagged with the round.
+- The buttons switch to **Attack · Cast Spell · Items · Skill Check · Status · Notes**, and each line is tagged with the round.
 - Hits read like a sentence: *Gor'thar — Attack Goblin for 35 dmg*. Leave the damage empty and the line gets a **Missed** badge.
 - **Finish Combat** turns the window back to normal.
 
@@ -62,7 +72,7 @@ Combat state is *read from the log itself*, so a page refresh never loses the fi
 - Each line shows the character's **profile picture**.
 - Dice rolls get their own line, e.g. *🎲 Perception Roll: 15 (+2 = 17): **PASSED***. A natural 1 turns red, and a natural 20 glows gold. ✨
 - Rests and Roll Initiative entries have a light tint so the milestones stand out as you scroll.
-- The log grows up to 600px, then scrolls, so the page doesn't keep getting longer.
+- The log is 650px high and scrolls inside, so the page doesn't keep getting longer.
 - Drag lines to reorder them, or use the ↑ ↓ buttons (keyboard-friendly).
 - Edit a line in the same quick-log form, or delete it (with a confirmation).
 - While a session is running, the sidebar's **Game Sessions** link takes you straight back to it. **All Sessions** in the banner opens the full list.
@@ -82,12 +92,12 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-The Proficiencies and Equipment pages were finished in v0.6.0. Next up is the inventory: adding, removing and counting items on the Equipment page, and spending gold.
+The Inventory pages and the connected Loots panel were finished in v0.7.0. The character inventory is still being polished: v0.7.1 brought a three-column layout, item names in the colour of their rarity, weapon swapping, and filters for the bag. Next up is counting magic item bonuses on the character sheet.
 
 ## 🗺️ Roadmap / To-do
 
 ### Next up on the session page
-- [ ] **Loots panel**: wire it to the real log (party gold and items gained are already calculated from log lines).
+- [x] **Loots panel**: connected to the session log, the inventory and the ledger.
 - [ ] **Characters Present panel**: save who's at the table. It already lists each character's name and class, but the ticks aren't stored yet.
 - [ ] Rest details: hit dice spent, HP and spell slots regained, and who rested.
 - [ ] **Next Round** control in combat, and initiative turn tracking.
@@ -99,7 +109,10 @@ The Proficiencies and Equipment pages were finished in v0.6.0. Next up is the in
 ### Bigger quests
 - [ ] **Backgrounds**: pick one in character creation and get its skills, tools and languages.
 - [ ] **Milestones**: a button on the character sheet that adds a story milestone to the biography.
-- [ ] **Inventory**: add, remove and count items on the Equipment page, and spend gold.
+- [x] **Inventory**: the party's and characters' items, equipment, attunement and gold.
+- [ ] **Item bonuses**: count what magic items add to Armor Class, saving throws and ability scores on the character sheet.
+- [ ] **Item requirements**: show a Strength requirement in red only when the character doesn't meet it.
+- [ ] **Inventory limits**: let the DM set the potion, attunement and equipment limits.
 - [ ] **Class armor rules**: count a Monk's and Barbarian's Unarmored Defense in the Armor Class.
 - [ ] **Weapon choices**: pick the weapons a Hobgoblin, Kensei or Bladesinger chooses.
 - [ ] **Finish the invites flow**: an `/invitations/:token` landing page with login/register prefill, a notification bell, and auto-verifying the email of players who sign up through an invite.
@@ -182,10 +195,11 @@ src/
 │   ├── common/     # ArcaneButton, GlyphButton, RpgIcon, Badge, Avatar…
 │   ├── elements/   # Panel, PanelTitle, Separator…
 │   ├── campaign/   # PartyMembers, invitations…
+│   ├── inventory/  # ItemCard, ItemPanel, CharacterGear, LedgerTable, ItemPicker…
 │   └── session/    # SessionToolbar (quick logs), QuickLogPanel, SessionLog, SessionLogWindow, InitiativeDialog…
 ├── composables/    # useSessionAccess, useCampaignRoles
-├── lib/            # Pure logic + its tests: quickLog, combat, initiative, sessionLog, characters
-├── stores/         # Pinia: auth, campaign, gameSession, sessionDraft
+├── lib/            # Pure logic + its tests: quickLog, combat, initiative, sessionLog, characters, items, money
+├── stores/         # Pinia: auth, campaign, gameSession, inventory, sessionDraft
 ├── types/          # Shared TypeScript types matching the API resources
 └── views/          # Pages (session/GameSessionView, session/NewSessionView…)
 ```
@@ -196,7 +210,7 @@ src/
 
 ## 🎨 House rules for the UI
 
-- **ArcaneButton** (the glowing orb) is for **session and campaign actions**. **GlyphButton** (the diamond rune) is for **app actions** and the quick-log type switcher. Both have `active` and `size="sm"`.
+- **ArcaneButton** (dark leather with a faded colour and a diamond icon) is for **session, campaign and inventory actions**. **GlyphButton** (the light diamond rune) is for **app actions**, tabs, filters and the quick-log type switcher. Both have `active` and `size="sm"`.
 - The colour names (`red`, `blue`, `purple`, `green`, `cyan`, `orange`, `pearl`, `lime`…) map to `.arcane-*` classes in `src/assets/main.css`.
 - Use plain `<select>` dropdowns in forms.
 - Scrollbars are themed globally (thin gold on dark brown, paper-edge inside parchment panels) at the bottom of `src/assets/main.css`, so don't restyle them per component.
