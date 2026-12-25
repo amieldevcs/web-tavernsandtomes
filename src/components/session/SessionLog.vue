@@ -1,16 +1,18 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faDiceD20, faDiceD6 } from '@fortawesome/free-solid-svg-icons'
 
 import Badge from '../common/Badge.vue';
 import Avatar from '../common/Avatar.vue';
 
-import { describeEvent, formatTime } from '@/lib/sessionLog'
-import { badgeColor, eventLook, isMiss, isTinted } from '@/lib/quickLog'
+import { itemClass, lootLook } from '@/lib/items'
+import { describeEvent, formatTime, timesText } from '@/lib/sessionLog'
+import { badgeColor, eventLook, isCombatEnd, isMiss, isTinted } from '@/lib/quickLog'
 import { sortInitiative } from '@/lib/initiative'
 import type { SessionEvent } from '@/types/session'
 import { useParty } from '@/composables/useParty'
+import { useInventoryStore } from '@/stores/inventory'
 
 // One log line: "Character — [Badge] highlight", a detail line, then Notes.
 // The same component draws saved lines AND the quick log's "Current Entry" preview,
@@ -23,6 +25,10 @@ const props = defineProps<{
 const look = computed(() => eventLook(props.event))
 const color = computed(() => badgeColor(look.value.color))
 const described = computed(() => describeEvent(props.event))
+// The compendium knows how rare a logged item is. Loaded once, whoever asks first.
+const inventory = useInventoryStore()
+onMounted(() => { if (described.value.items.length) inventory.loadCompendium() })
+const items = computed(() => described.value.items.map((item) => ({ item, look: itemClass(lootLook(item, inventory.compendium)) })))
 const missed = computed(() => isMiss(props.event))
 
 // The logged character's profile picture. Lines store the character by name, so we look the
@@ -53,7 +59,7 @@ const resultClass = computed(() =>
 const initiative = computed(() => (props.event.details?.initiative ? sortInitiative(props.event.details.initiative) : []))
 </script>
 <template>
-    <div class="p-2 flex flex-row items-start rounded-md bg-parchment/40" :class="{ 'entry-tinted': tint }" :style="tint">
+    <div class="p-2 flex flex-row items-start rounded-md bg-parchment/40" :class="{ 'entry-tinted': tint, 'entry-combat-end': isCombatEnd(event) }" :style="tint">
         <div class="w-full flex justify-between gap-3">
             <div class="flex items-start min-w-0">
                 <div class="avatar me-4">
@@ -68,11 +74,12 @@ const initiative = computed(() => (props.event.details?.initiative ? sortInitiat
                     <div class="session-entry--user mb-2">
                         <span v-if="event.log_characters" class="me-2">{{ event.log_characters }} —</span>
                         <!-- No icon on the badge: the icon sits on the timeline marker instead. -->
-                        <Badge :label="look.label" :color="color"/>
-                        <span v-if="described.highlight" class="ms-2 item-looted font-medium rarity-uncommon text-almond">
+                        <Badge :label="look.label" :color="color" :class="{ 'log-badge': !preview }"/>
+                        <span v-if="items.length" class="ms-2 font-bold"><template v-for="(row, i) in items" :key="i"><template v-if="i">, </template><span :class="row.look" class="text-(--rarity-ink)">{{ timesText(row.item) }}{{ row.item.name }}</span></template></span>
+                        <span v-else-if="described.highlight" class="ms-2 font-medium text-almond">
                             {{ described.highlight }}</span><span v-if="described.suffix" class="text-ink">{{ described.suffix }}</span>
                         <!-- Attack / spell with no damage: it missed. -->
-                        <Badge v-if="missed" label="Missed" color="almond" class="ms-2"/>
+                        <Badge v-if="missed" label="Missed" color="almond" class="ms-2" :class="{ 'log-badge': !preview }"/>
                         <span v-else-if="preview && !roll" class="ms-2 text-stone italic">…</span>
                         <span v-if="event.round" class="ms-2 text-xs text-almond">Round {{ event.round }}</span>
                     </div>
@@ -95,7 +102,9 @@ const initiative = computed(() => (props.event.details?.initiative ? sortInitiat
                         <span v-else-if="roll.natural === 1" class="text-xs font-bold text-red-600">NAT 1</span>
                     </p>
 
-                    <p v-if="described.parts.length" class="text-sm text-ink mb-1">{{ described.parts.join(' · ') }}</p>
+                    <p v-if="described.parts.length || described.gold" class="text-sm text-ink mb-1">
+                        {{ described.parts.join(' · ') }}<template v-if="described.parts.length && described.gold"> · </template><b v-if="described.gold" :class="described.gold.spent ? 'text-red-700' : 'text-green-700'">{{ described.gold.text }}</b>
+                    </p>
 
                     <ol v-if="initiative.length" class="mb-1 flex flex-wrap gap-1 text-xs">
                         <li v-for="(row, i) in initiative" :key="`${row.name}-${i}`" class="rounded bg-leather px-1.5 py-0.5 text-cream">
@@ -123,6 +132,23 @@ const initiative = computed(() => (props.event.details?.initiative ? sortInitiat
 .entry-tinted {
     background-color: color-mix(in srgb, var(--entry-tint) 15%, var(--color-parchment));
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--entry-tint) 35%, transparent);
+}
+
+/* Dark text, like the timeline marker: white can't be read on a light tint over parchment. The
+   preview sits on dark leather and keeps it. */
+.log-badge { color: var(--color-leather); }
+
+/* The end of a fight: dark red, so all the text on it turns light. */
+.entry-combat-end {
+    background-color: #5b1a17;
+    box-shadow: inset 0 0 0 1px #8c2f28;
+    color: var(--color-cream);
+}
+.entry-combat-end :is(p, span, .log-icon-btn) {
+    color: var(--color-cream);
+}
+.entry-combat-end .log-icon-btn:hover:not(:disabled) {
+    color: var(--color-shine);
 }
 
 /* A natural 20: gold, glowing, gently pulsing. */

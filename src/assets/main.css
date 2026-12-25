@@ -6,8 +6,8 @@
 
 /* Badge.vue builds its classes at runtime (`border-${color}`, `bg-${color}/40`), which Tailwind
    can't see in the source. These lines make sure the colours the session log uses exist. */
-@source inline("border-{blue,red,green,purple,cyan,orange,almond,lime}");
-@source inline("bg-{blue,red,green,purple,cyan,orange,almond,lime}/40");
+@source inline("border-{blue,red,green,purple,cyan,orange,almond,lime,gold,brown}");
+@source inline("bg-{blue,red,green,purple,cyan,orange,almond,lime,gold,brown}/40");
 
 
 @theme {
@@ -334,6 +334,17 @@
 .arcane-crimson {
     --arcane-color: var(--color-crimson);
     --arcane-rgb: 45, 1, 31;
+}
+
+.arcane-gold {
+    --arcane-color: var(--color-gold);
+    --arcane-rgb: 202, 144, 17;
+}
+
+/* Lighter than --color-brown: that one doesn't glow on dark leather. */
+.arcane-brown {
+    --arcane-color: var(--color-timber);
+    --arcane-rgb: 168, 113, 59;
 }
 .arcane-smoke {
     box-shadow:

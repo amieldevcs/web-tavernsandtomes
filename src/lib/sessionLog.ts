@@ -13,8 +13,8 @@ export function computePartyGold(start: number, events: SessionEvent[]): number 
   return Math.round(sum * 100) / 100
 }
 
-const itemList = (rows: LootItem[] | undefined) =>
-  (rows ?? []).map((i) => `${i.quantity && i.quantity > 1 ? `${i.quantity}× ` : ''}${i.name}`).join(', ')
+export const timesText = (item: LootItem) => (item.quantity && item.quantity > 1 ? `${item.quantity}× ` : '')
+const itemList = (rows: LootItem[] | undefined) => (rows ?? []).map((i) => timesText(i) + i.name).join(', ')
 
 // A dice roll, ready to show as:  🎲 Perception Roll: 15 (+2 = 17): Passed
 export interface RollLine {
@@ -47,20 +47,25 @@ export function describeRoll(event: Pick<SessionEvent, 'details'>): RollLine | n
 
 // Splits a line's details into what the log row shows:
 //   highlight = the "thing" next to the action badge (destination, items, spell, target…)
+//   items     = the same, one by one, when the highlight is items (each has its rarity's colour)
 //   suffix    = the rest of that sentence: " at Goblin for 20 dmg"
-//   parts     = the smaller detail line under it (gold, who got it…)
+//   parts     = the smaller detail line under it (who got it…)
+//   gold      = money gained or spent, green or red at the end of that line
 //   roll      = the dice roll, drawn on its own line (see describeRoll)
 // e.g. Gor'thar — [Attack] Goblin for 35 dmg
 //      Elowen — [Cast Spell] Fireball (lvl 3) at Goblin for 20 dmg
 export function describeEvent(event: Pick<SessionEvent, 'details'> & Partial<Pick<SessionEvent, 'log_action' | 'log_characters'>>): {
   highlight: string
+  items: LootItem[]
   suffix: string
   parts: string[]
+  gold: { text: string; spent: boolean } | null
   roll: RollLine | null
 } {
   const d = event.details ?? {}
 
-  const loot = itemList(d.loot) || itemList(d.items)
+  const rows = d.loot?.length ? d.loot : (d.items ?? [])
+  const loot = itemList(rows)
   const spell = d.spell?.name
     ? `${d.spell.name}${d.spell.level ? ` (lvl ${d.spell.level})` : d.spell.level === 0 ? ' (cantrip)' : ''}`
     : ''
@@ -97,10 +102,13 @@ export function describeEvent(event: Pick<SessionEvent, 'details'> & Partial<Pic
   const place = (name: string) => (name === WHOLE_PARTY ? 'the party inventory' : name)
   if (d.items?.length && d.from_name && d.from_name !== event.log_characters) parts.push(`from ${place(d.from_name)}`)
   if ((d.loot?.length || event.log_action === 'gave') && d.to_name && d.to_name !== event.log_characters) parts.push(`to ${place(d.to_name)}`)
-  if (d.gold_delta) parts.push(`${formatChange(Math.round(d.gold_delta * 100))}${d.gold_name ? ` (${d.gold_name})` : ''}`)
   if (d.recipient) parts.push(`received by ${d.recipient}`)
 
-  return { highlight, suffix, parts, roll: describeRoll(event) }
+  const gold = d.gold_delta
+    ? { text: `${formatChange(Math.round(d.gold_delta * 100))}${d.gold_name ? ` (${d.gold_name})` : ''}`, spent: d.gold_delta < 0 }
+    : null
+
+  return { highlight, items: usedKey === 'loot' ? rows : [], suffix, parts, gold, roll: describeRoll(event) }
 }
 
 // "attack" -> "Attack", "cast_spell" -> "Cast spell"

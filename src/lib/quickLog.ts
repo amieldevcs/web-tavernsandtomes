@@ -48,7 +48,7 @@ export type FieldGroup =
 export type CharacterMode = 'party' | 'required' | 'none'
 
 // Colours ArcaneButton and Badge both understand.
-export type ArcaneColor = 'blue' | 'red' | 'green' | 'purple' | 'cyan' | 'orange' | 'pearl' | 'lime'
+export type ArcaneColor = 'blue' | 'red' | 'green' | 'purple' | 'cyan' | 'orange' | 'pearl' | 'lime' | 'gold' | 'brown'
 
 export interface ActionOption {
   value: string // stored as log_action
@@ -94,7 +94,7 @@ export const QUICK_LOG_KINDS: Record<QuickLogKind, QuickLogKindConfig> = {
   loot: {
     label: 'Loot',
     icon: faToolbox,
-    color: 'purple',
+    color: 'gold',
     logType: 'loot',
     actions: [
       { value: 'looted', label: 'Looted', gold: 'gained', by: 'Looted by' },
@@ -113,7 +113,7 @@ export const QUICK_LOG_KINDS: Record<QuickLogKind, QuickLogKindConfig> = {
   items: {
     label: 'Items',
     icon: faHandHolding,
-    color: 'lime',
+    color: 'brown',
     logType: 'loot',
     actions: [
       { value: 'used', label: 'Used' },
@@ -128,7 +128,7 @@ export const QUICK_LOG_KINDS: Record<QuickLogKind, QuickLogKindConfig> = {
   skill_check: {
     label: 'Skill Check',
     icon: faDiceSix,
-    color: 'green',
+    color: 'purple',
     logType: 'general',
     fields: ['purpose', 'roll', 'outcome'],
     character: 'required',
@@ -550,11 +550,15 @@ export type RestAction = keyof typeof REST_ACTIONS
 
 // Milestone lines that get a lightly tinted background in the log, so rests and the start of
 // a fight stand out when scrolling, without drowning the text (see SessionLog.vue).
+// The end of a fight is darker still: see isCombatEnd.
 const TINTED_ACTIONS: string[] = ['short_rest', 'long_rest', COMBAT_START]
 
 export function isTinted(event: Pick<SessionEvent, 'log_action'>): boolean {
   return TINTED_ACTIONS.includes(event.log_action)
 }
+
+// Finished combat closes a whole chapter of the log, so it gets a dark red background.
+export const isCombatEnd = (event: Pick<SessionEvent, 'log_action'>) => event.log_action === COMBAT_END
 
 export function restPayload(action: RestAction): SessionEventPayload {
   return { log_type: 'rest', log_action: action, log_characters: WHOLE_PARTY }

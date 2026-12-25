@@ -217,7 +217,7 @@ const border = (key: string) => (errors.value[key] ? 'border-red' : 'border-gold
 <template>
   <form class="grid gap-6 lg:grid-cols-[3fr_2fr]" novalidate @submit.prevent="submit" @keydown.esc="editing && emit('cancelEdit')">
     <!-- Fields -->
-    <div ref="fieldsEl" class="grid content-start gap-x-4 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div ref="fieldsEl" class="grid content-start gap-x-4 gap-y-4 sm:grid-cols-2 xl:grid-cols-3" :class="{ 'lg:grid-cols-3': has('gold') }">
       <!-- Character: a plain dropdown of the party's characters (useParty) -->
       <div v-if="config.character !== 'none'">
         <label for="ql-character" :class="labelClass">{{ actionOption(form.kind, form.action)?.by ?? 'Character' }}</label>
@@ -235,6 +235,15 @@ const border = (key: string) => (errors.value[key] ? 'border-red' : 'border-gold
           <option v-for="option in config.actions" :key="option.value" :value="option.value">{{ option.label }}</option>
         </select>
         <p v-if="errors.action" class="mt-1 text-xs text-red" role="alert">{{ errors.action }}</p>
+      </div>
+
+      <!-- Whose money it is, right of the action -->
+      <div v-if="has('gold')">
+        <label for="ql-purse" :class="labelClass">Purse</label>
+        <select id="ql-purse" v-model="form.goldCharacter" :class="[inputClass, 'border-gold']">
+          <option :value="null">Party gold</option>
+          <option v-for="c in inventory.characters" :key="c.id" :value="c.id">{{ c.name }}</option>
+        </select>
       </div>
 
       <div v-if="has('destination')" class="sm:col-span-2 xl:col-span-1">
@@ -370,22 +379,13 @@ const border = (key: string) => (errors.value[key] ? 'border-red' : 'border-gold
         <p v-if="errors.to" class="mt-1 text-xs text-red" role="alert">{{ errors.to }}</p>
       </div>
 
-      <template v-if="has('gold')">
-        <div>
-          <MoneyInput id="ql-gold" v-model="form.gold" :label="goldLabel" />
-          <p v-if="errors.gold" class="mt-1 text-xs text-red" role="alert">{{ errors.gold }}</p>
-        </div>
-        <div>
-          <label for="ql-purse" :class="labelClass">Purse</label>
-          <select id="ql-purse" v-model="form.goldCharacter" :class="[inputClass, 'border-gold']">
-            <option :value="null">Party gold</option>
-            <option v-for="c in inventory.characters" :key="c.id" :value="c.id">{{ c.name }}</option>
-          </select>
-        </div>
-      </template>
+      <div v-if="has('gold')">
+        <MoneyInput id="ql-gold" v-model="form.gold" :label="goldLabel" />
+        <p v-if="errors.gold" class="mt-1 text-xs text-red" role="alert">{{ errors.gold }}</p>
+      </div>
 
       <!-- Notes: on every quick log. A single line, since it's one sentence. -->
-      <div class="sm:col-span-2 xl:col-span-3">
+      <div class="sm:col-span-2 xl:col-span-3" :class="{ 'lg:col-span-3': has('gold') }">
         <label for="ql-note" :class="labelClass">{{ config.noteLabel }}</label>
         <input id="ql-note" v-model="form.note" type="text" maxlength="5000" :placeholder="config.notePlaceholder" :class="[inputClass, border('note')]" />
         <p v-if="errors.note" class="mt-1 text-xs text-red" role="alert">{{ errors.note }}</p>

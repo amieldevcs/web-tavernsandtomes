@@ -10,7 +10,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
-**Current version: v0.8.3** (see [CHANGELOG.md](CHANGELOG.md)).
+**Current version: v0.8.4** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## ✨ What it does today
 
@@ -215,7 +215,7 @@ src/
 ## 🎨 House rules for the UI
 
 - **ArcaneButton** (dark leather with a faded colour and a diamond icon) is for **session, campaign and inventory actions**. **GlyphButton** (the light diamond rune) is for **app actions**, tabs, filters and the quick-log type switcher. Both have `active` and `size="sm"`.
-- The colour names (`red`, `blue`, `purple`, `green`, `cyan`, `orange`, `pearl`, `lime`…) map to `.arcane-*` classes in `src/assets/main.css`.
+- The colour names (`red`, `blue`, `purple`, `green`, `cyan`, `orange`, `pearl`, `lime`, `gold`, `brown`…) map to `.arcane-*` classes in `src/assets/main.css`.
 - Use plain `<select>` dropdowns in forms.
 - Scrollbars are themed globally (thin gold on dark brown, paper-edge inside parchment panels) at the bottom of `src/assets/main.css`, so don't restyle them per component.
 - Write controls are always behind `useSessionAccess()` / PanelTitle `roles`.
