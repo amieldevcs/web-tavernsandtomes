@@ -23,9 +23,9 @@ function buttons(component: typeof ActionsPanel | typeof PartyPanel, who: Who): 
 describe('campaign page buttons', () => {
   beforeEach(() => vi.clearAllMocks())
 
-  it('shows Log a Session and Add NPC to story writers only', () => {
-    expect(buttons(ActionsPanel, { is_story_writer: true })).toEqual(['Log a Session', 'Create Quest', 'Add NPC', 'Add Notes'])
-    for (const who of [{}, { is_dm: true }, { is_admin: true }]) expect(buttons(ActionsPanel, who)).toEqual(['Create Quest', 'Add Notes'])
+  it('shows Log a Session and Add NPC to story writers and admins only', () => {
+    for (const who of [{ is_story_writer: true }, { is_admin: true }]) expect(buttons(ActionsPanel, who)).toEqual(['Log a Session', 'Create Quest', 'Add NPC', 'Add Notes'])
+    for (const who of [{}, { is_dm: true }]) expect(buttons(ActionsPanel, who)).toEqual(['Create Quest', 'Add Notes'])
   })
 
   it('shows Add Guild to admins and story writers only', () => {

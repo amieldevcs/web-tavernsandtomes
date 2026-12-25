@@ -10,7 +10,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
-**Current version: v0.8.8** (see [CHANGELOG.md](CHANGELOG.md)).
+**Current version: v0.8.9** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## ✨ What it does today
 
@@ -37,7 +37,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 - Swap a weapon from **Utility/Offhand** into the right hand with one click, and search, filter and sort the bag.
 - Equip, attune, use, give, edit or remove an item with the icons on its card.
 - **Ledger**: every coin that came in or went out, for the party and each character. Purses keep the coins they were given: 100 silver only becomes 10 gold with **Exchange**, at a money changer.
-- The DM and story writers can edit an item's information for their campaign. Admins and story writers can add items and **homebrew** with a picture, and write in the ledger.
+- Admins, the DM and story writers can edit an item's information for their campaign. Admins and story writers can add items and **homebrew** with a picture, and write in the ledger.
 
 ### 📜 Game sessions
 - **Every session of the campaign**, newest first, with its number, title, date, party gold, an **In Progress / Done** status and a summary block. The summary is ready for an AI recap later.
@@ -94,7 +94,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-Versions 0.8.2 to 0.8.8 are a round of fixes after playing with it: who sees which button, colours in the session log and the loots, homebrew items that go in the right equipment slot with their own bonuses, and purses that keep the coins they were given. Next up are the dashboard, the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
+Versions 0.8.2 to 0.8.9 are a round of fixes after playing with it: who sees which button, colours in the session log and the loots, homebrew items that go in the right equipment slot with their own bonuses, and purses that keep the coins they were given. Next up are the dashboard, the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
 
 ## 🗺️ Roadmap / To-do
 

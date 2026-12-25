@@ -20,7 +20,8 @@ export function useCampaignRoles() {
         if (c.is_creator) set.add('creator')
         // is_story_writer isn't on the campaign; it comes from the cached members list.
         const me = campaign.members.find((m) => m.id === auth.user?.id)
-        if (me?.is_story_writer) set.add('story_writer')
+        // An admin sees everything a story writer does.
+        if (me?.is_story_writer || set.has('admin')) set.add('story_writer')
         return set
     })
 

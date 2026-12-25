@@ -6,7 +6,8 @@ import { faDragon } from '@fortawesome/free-solid-svg-icons'
 import IconHistoryEdu from '~icons/material-symbols/HistoryEdu'
 
 // The campaign page's side panel. Same look as the character sheet's (SheetSidebar.vue).
-// Logging sessions and adding NPCs is the story writer's job, so only they see those buttons.
+// Logging sessions and adding NPCs is the story writer's job, so only they and
+// admins (who count as story writers, see useCampaignRoles) see those buttons.
 const { canSee } = useCampaignRoles()
 const isStoryWriter = computed(() => canSee(['story_writer']))
 </script>

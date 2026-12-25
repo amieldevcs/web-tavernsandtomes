@@ -18,9 +18,8 @@ export function useSessionAccess() {
   )
   const canDelete = computed(() => !!campaign.current && (campaign.current.is_admin || !!me.value?.is_story_writer))
 
-  // Item information in the compendium: the DM and story writers. An admin who is neither can
-  // still give and remove items (canWrite).
-  const canEditItemInfo = computed(() => !!campaign.current && (campaign.current.is_dm || !!me.value?.is_story_writer))
+  // Item information in the compendium: the same people. An admin can do everything a story writer can.
+  const canEditItemInfo = canWrite
 
   // Adding items and homebrew by hand, and writing in the ledger. Not the DM, who hands out loot
   // and gold through the session log (CampaignPolicy::addItems and manageLedger).
