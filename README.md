@@ -10,7 +10,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
-**Current version: v0.6.0** (see [CHANGELOG.md](CHANGELOG.md)).
+**Current version: v0.7.0** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## ✨ What it does today
 
@@ -91,7 +91,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-The inventory: a page for the party's items, each character's equipment and the gold ledger, connected to the Loots panel and the session log. Next up is counting magic item bonuses on the character sheet.
+The Inventory pages and the connected Loots panel were finished in v0.7.0. Next up is counting magic item bonuses on the character sheet.
 
 ## 🗺️ Roadmap / To-do
 
