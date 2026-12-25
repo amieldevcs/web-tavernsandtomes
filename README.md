@@ -10,7 +10,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
-**Current version: v0.8.0** (see [CHANGELOG.md](CHANGELOG.md)).
+**Current version: v0.8.1** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## ✨ What it does today
 
@@ -94,7 +94,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-Campaign invitations were finished in v0.8.0: a page to accept or decline one, with or without an account, and a notification bell that tells the inviter when someone joined. The character inventory is still being polished: v0.7.1 brought a three-column layout, item names in the colour of their rarity, weapon swapping, and filters for the bag. Next up is counting magic item bonuses on the character sheet.
+Campaign invitations were finished in v0.8.0: a page to accept or decline one, with or without an account, and a notification bell that tells the inviter when someone joined. v0.8.1 is a cleanup release that removed unused components and all lint errors. The character inventory is still being polished: v0.7.1 brought a three-column layout, item names in the colour of their rarity, weapon swapping, and filters for the bag. Next up is counting magic item bonuses on the character sheet.
 
 ## 🗺️ Roadmap / To-do
 
@@ -124,6 +124,7 @@ Campaign invitations were finished in v0.8.0: a page to accept or decline one, w
 - [ ] **Hit points**: record damage and healing, so the party cards show who is hurt.
 - [ ] **Remove a member** from a campaign
 - [ ] **Spells** page
+- [ ] **Dashboard**: the player's name, the last session and recent activity in place of the sample text.
 
 ### Polish
 - [ ] Touch-friendly drag and drop for the log on tablets.
