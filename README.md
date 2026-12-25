@@ -10,7 +10,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
-**Current version: v0.8.6** (see [CHANGELOG.md](CHANGELOG.md)).
+**Current version: v0.8.7** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## ✨ What it does today
 
@@ -37,7 +37,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 - Swap a weapon from **Utility/Offhand** into the right hand with one click, and search, filter and sort the bag.
 - Equip, attune, use, give, edit or remove an item with the icons on its card.
 - **Ledger**: every coin that came in or went out, for the party and each character. Purses keep the coins they were given: 100 silver only becomes 10 gold with **Exchange**, at a money changer.
-- The DM and story writers can edit an item's information for their campaign, or add **homebrew** items with a picture.
+- The DM and story writers can edit an item's information for their campaign. Admins and story writers can add items and **homebrew** with a picture, and write in the ledger.
 
 ### 📜 Game sessions
 - **Every session of the campaign**, newest first, with its number, title, date, party gold, an **In Progress / Done** status and a summary block. The summary is ready for an AI recap later.

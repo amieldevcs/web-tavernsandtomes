@@ -38,7 +38,7 @@ const props = defineProps<{
 const emit = defineEmits<{ changed: [] }>()
 
 // Admin, story writer and DM. Whether somebody is a story writer is in the members list.
-const { canWrite: canManage } = useSessionAccess()
+const { canWrite: canManage, canAddItems, canEditLedger } = useSessionAccess()
 onMounted(() => useCampaignStore().loadMembers())
 const canWear = computed(() => props.isMine || canManage.value)
 
@@ -200,9 +200,9 @@ async function fill(item: OwnedItem) {
 
           <SheetPanel title="Inventory" icon="ammo-bag" class="bag">
             <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <ArcaneButton v-if="canManage" size="sm" label="Add item" icon="health-increase" @click="adding = true" />
+              <ArcaneButton v-if="canAddItems" size="sm" label="Add item" icon="health-increase" @click="adding = true" />
               <CoinPurse bare :coins="character.coins" :title="`${character.name}'s Gold`" class="ms-auto">
-                <button v-if="canWear" type="button" class="swap" aria-label="Spend or receive gold" title="Spend or receive gold" aria-haspopup="dialog" @click="money = true">
+                <button v-if="canEditLedger" type="button" class="swap" aria-label="Spend or receive gold" title="Spend or receive gold" aria-haspopup="dialog" @click="money = true">
                   <FontAwesomeIcon :icon="faPen" />
                 </button>
               </CoinPurse>
@@ -242,8 +242,8 @@ async function fill(item: OwnedItem) {
     <div v-if="fits.length" class="grid gap-2"><ItemRow v-for="i in fits" :key="i.id" :item="i" compact @open="fill(i)" /></div>
     <p v-else class="py-4 text-center text-sm">Nothing in the bag goes here.</p>
   </TavernDialog>
-  <AddItemDialog v-if="canManage" v-model:open="adding" :owner="character.id" @added="emit('changed')" />
-  <MoneyDialog v-if="canWear" v-model:open="money" :owner="character.id" :only-owner="!canManage" @changed="emit('changed')" />
+  <AddItemDialog v-if="canAddItems" v-model:open="adding" :owner="character.id" @added="emit('changed')" />
+  <MoneyDialog v-if="canEditLedger" v-model:open="money" :owner="character.id" @changed="emit('changed')" />
 </template>
 
 <style scoped>

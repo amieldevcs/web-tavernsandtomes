@@ -33,7 +33,7 @@ const props = withDefaults(defineProps<{ tab?: 'party' | 'characters' | 'ledger'
 const store = useInventoryStore()
 const campaign = useCampaignStore()
 const auth = useAuthStore()
-const { canWrite: canManage } = useSessionAccess()
+const { canWrite: canManage, canAddItems, canEditLedger } = useSessionAccess()
 const remove = useItemRemoval(changed)
 
 const TABS = [
@@ -84,8 +84,8 @@ function changed() {
 const settings = computed<PanelTitleSettings>(() => ({
   description: 'Everything the party owns, who carries it, and where the gold went.',
   buttons: [
-    { label: 'Add Item', variant: 'arcane', icon: 'health-increase', intent: 'success', onClick: () => (adding.value = true), roles: ['admin', 'dm', 'story_writer'] },
-    { label: 'Homebrew Item', variant: 'arcane', icon: 'forging', tone: 'purple', onClick: () => (homebrew.value = true), roles: ['admin', 'dm', 'story_writer'] },
+    { label: 'Add Item', variant: 'arcane', icon: 'health-increase', intent: 'success', onClick: () => (adding.value = true), roles: ['admin', 'story_writer'] },
+    { label: 'Homebrew Item', variant: 'arcane', icon: 'forging', tone: 'purple', onClick: () => (homebrew.value = true), roles: ['admin', 'story_writer'] },
   ],
 }))
 </script>
@@ -106,7 +106,7 @@ const settings = computed<PanelTitleSettings>(() => ({
 
     <div v-if="store.data" class="mb-4">
       <CoinPurse :coins="store.data.party_coins" title="Party Gold">
-        <ArcaneButton v-if="canManage" size="sm" label="Spend, receive or transfer" icon="gold-bar" @click="money = true" />
+        <ArcaneButton v-if="canEditLedger" size="sm" label="Spend, receive or transfer" icon="gold-bar" @click="money = true" />
       </CoinPurse>
     </div>
 
@@ -165,13 +165,13 @@ const settings = computed<PanelTitleSettings>(() => ({
       </template>
     </template>
 
-    <section v-else class="tome" aria-label="Ledger"><LedgerTable :can-manage="canManage" :version="ledgerVersion" @changed="changed" /></section>
+    <section v-else class="tome" aria-label="Ledger"><LedgerTable :can-manage="canEditLedger" :version="ledgerVersion" @changed="changed" /></section>
 
-    <template v-if="canManage">
+    <template v-if="canAddItems">
       <AddItemDialog v-model:open="adding" :owner="tab === 'characters' ? character?.id : null" @added="changed" />
       <ItemInfoDialog v-model:open="homebrew" :item-id="null" @saved="changed" />
-      <MoneyDialog v-model:open="money" @changed="changed" />
     </template>
+    <MoneyDialog v-if="canEditLedger" v-model:open="money" @changed="changed" />
   </template>
 </template>
 

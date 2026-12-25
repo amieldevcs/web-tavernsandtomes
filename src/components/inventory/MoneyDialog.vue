@@ -17,7 +17,6 @@ import type { GameSession } from '@/types/session'
 const open = defineModel<boolean>('open', { required: true })
 const props = defineProps<{
   owner?: number | null // the purse it starts with: a character's id, null = the party
-  onlyOwner?: boolean // a player: their own purse only
 }>()
 const emit = defineEmits<{ changed: [] }>()
 
@@ -39,7 +38,6 @@ const purses = computed(() => [
   { id: null as number | null, name: 'Party gold', coins: store.data?.party_coins ?? {} },
   ...store.characters.map((c) => ({ id: c.id as number | null, name: c.name, coins: c.coins })),
 ])
-const from = computed(() => purses.value.filter((p) => !props.onlyOwner || p.id === props.owner))
 const to = computed(() => purses.value.filter((p) => p.id !== form.value.owner))
 watch(() => form.value.owner, () => {
   if (form.value.to === form.value.owner) form.value.to = to.value[0]?.id ?? null
@@ -107,7 +105,7 @@ const MODES = [['spend', 'Spent'], ['gain', 'Received'], ['transfer', 'Transfer'
       <div>
         <label for="money-owner" class="tome-label">{{ mode === 'transfer' ? 'From' : 'Purse' }}</label>
         <select id="money-owner" v-model="form.owner" class="tome-input">
-          <option v-for="p in from" :key="p.id ?? 'party'" :value="p.id">{{ p.name }} ({{ formatCoins(p.coins) }})</option>
+          <option v-for="p in purses" :key="p.id ?? 'party'" :value="p.id">{{ p.name }} ({{ formatCoins(p.coins) }})</option>
         </select>
       </div>
       <div v-if="mode === 'transfer'">
@@ -155,7 +153,7 @@ const MODES = [['spend', 'Spent'], ['gain', 'Received'], ['transfer', 'Transfer'
       <p v-if="mode === 'exchange'" class="text-xs text-[#cdb994] sm:col-span-2">
         For a visit to a money changer. Coins never turn into bigger ones by themselves; paying does break a bigger coin when it has to.
       </p>
-      <p v-if="mode === 'spend' && !onlyOwner" class="text-xs text-[#cdb994] sm:col-span-2">
+      <p v-if="mode === 'spend'" class="text-xs text-[#cdb994] sm:col-span-2">
         This only changes the gold. To put what you bought in the inventory as well, log it as Purchased on the session page.
       </p>
 

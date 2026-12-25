@@ -8,6 +8,7 @@ import CharacterGear from '@/components/inventory/CharacterGear.vue'
 import ItemPicker from '@/components/inventory/ItemPicker.vue'
 import MoneyDialog from '@/components/inventory/MoneyDialog.vue'
 import MoneyInput from '@/components/inventory/MoneyInput.vue'
+import { useAuthStore } from '@/stores/auth'
 import { useCampaignStore } from '@/stores/campaign'
 import { useInventoryStore } from '@/stores/inventory'
 import type { CharacterItem } from '@/types/character'
@@ -27,12 +28,12 @@ beforeEach(() => {
   useCampaignStore().$patch({ current: { campaign_id: 'c1' } } as never)
 })
 
-describe('CharacterGear', () => {
-  const gear = (items: CharacterItem[], isMine = true) => mount(CharacterGear, {
-    props: { character: { id: 5, name: 'Gor', coins: { gp: 12, sp: 34 }, image: null }, items, limits, isMine },
-    global: { stubs: { RouterLink: true } },
-  })
+const gear = (items: CharacterItem[], isMine = true) => mount(CharacterGear, {
+  props: { character: { id: 5, name: 'Gor', coins: { gp: 12, sp: 34 }, image: null }, items, limits, isMine },
+  global: { stubs: { RouterLink: true } },
+})
 
+describe('CharacterGear', () => {
   it('has every slot, and a two-handed weapon fills both hands', () => {
     const maul = ownedItem({
       name: 'Maul', kind: 'weapon', slot: 'right_hand', is_equipped: true, weapon: { damage_dice: '2d6', two_handed_damage_dice: null, damage_type: 'Bludgeoning', properties: ['Two-Handed'] },
@@ -142,6 +143,24 @@ describe('AddItemDialog', () => {
     expect(patch).toHaveBeenCalledWith('/campaigns/c1/compendium/77', expect.anything())
     expect(vi.mocked(api.post).mock.lastCall).toEqual(['/campaigns/c1/inventory', expect.objectContaining({ item_id: 77, character_id: 5 })])
     expect(wrapper.emitted('added')).toHaveLength(1)
+  })
+})
+
+describe('who may add items and change the gold', () => {
+  const buttons = async (who: { is_admin?: boolean; is_dm?: boolean; is_story_writer?: boolean }) => {
+    useAuthStore().$patch({ user: { id: 1 } } as never)
+    useCampaignStore().$patch({
+      current: { campaign_id: 'c1', is_admin: !!who.is_admin, is_dm: !!who.is_dm },
+      members: [{ id: 1, name: 'Me', role: 'player', is_story_writer: !!who.is_story_writer, character: null }],
+    } as never)
+    const wrapper = gear([], true)
+    await flushPromises()
+    return ['Add item', 'Spend or receive gold'].filter((label) => wrapper.findAll('button').some((b) => b.text() === label || b.attributes('aria-label') === label))
+  }
+
+  it('is the admin and the story writer, not the DM or the player', async () => {
+    for (const who of [{ is_admin: true }, { is_story_writer: true }]) expect(await buttons(who)).toEqual(['Add item', 'Spend or receive gold'])
+    for (const who of [{}, { is_dm: true }]) expect(await buttons(who)).toEqual([])
   })
 })
 
