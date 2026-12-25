@@ -10,7 +10,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
-**Current version: v0.7.0** (see [CHANGELOG.md](CHANGELOG.md)).
+**Current version: v0.7.1** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## ✨ What it does today
 
@@ -92,7 +92,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-The Inventory pages and the connected Loots panel were finished in v0.7.0. The character inventory is now being polished: a three-column layout, item names in the colour of their rarity, and filters for the bag. Next up is counting magic item bonuses on the character sheet.
+The Inventory pages and the connected Loots panel were finished in v0.7.0. The character inventory is still being polished: v0.7.1 brought a three-column layout, item names in the colour of their rarity, weapon swapping, and filters for the bag. Next up is counting magic item bonuses on the character sheet.
 
 ## 🗺️ Roadmap / To-do
 
