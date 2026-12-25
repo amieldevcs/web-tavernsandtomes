@@ -11,7 +11,7 @@ import type { CharacterItem } from '@/types/character'
 import type { CatalogItem, ItemChoice } from '@/types/inventory'
 import { limits, ownedItem } from './factory'
 
-vi.mock('@/api/client', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn() } }))
+vi.mock('@/api/client', () => ({ default: { get: vi.fn<() => unknown>(), post: vi.fn<() => unknown>(), put: vi.fn<() => unknown>() } }))
 
 const catalog = (id: number, name: string, over: Partial<CatalogItem> = {}): CatalogItem => ({
   id, name, kind: 'weapon', category: 'weapon', rarity: null, is_magical: false, requires_attunement: false, is_magic_type: false,

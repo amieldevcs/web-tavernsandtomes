@@ -14,7 +14,7 @@ import type { CharacterItem, CharacterPayload, CharacterSheet } from '@/types/ch
 
 import { limits, ownedItem } from '@/components/inventory/__tests__/factory'
 
-vi.mock('@/api/client', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn() } }))
+vi.mock('@/api/client', () => ({ default: { get: vi.fn<() => unknown>(), post: vi.fn<() => unknown>(), put: vi.fn<() => unknown>() } }))
 
 const item = (id: number, name: string, quantity = 1) => ({ id, slug: name, name, quantity })
 const option = (key: string, rest = {}) => ({ option: key, allowed: true, gold: 0, items: [], packs: [], picks: [], ...rest })

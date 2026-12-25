@@ -7,8 +7,6 @@ import IconExpandMore from '~icons/material-symbols/ExpandMore'
 import IconCheck from '~icons/material-symbols/Check'
 import IconAdd from '~icons/material-symbols/Add'
 
-import { faDungeon } from '@fortawesome/free-solid-svg-icons'
-import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import RpgIcon from '../common/RpgIcon.vue'
 
 const store = useCampaignStore();

@@ -37,7 +37,7 @@ const layout = computed(() => {
   const list = store.toasts
   const n = list.length
   let offset = 0
-  const items: { toast: Toast; depth: number; style: Record<string, string | number> }[] = new Array(n)
+  const items: { toast: Toast; depth: number; style: Record<string, string | number> }[] = Array.from({ length: n })
   for (let i = n - 1; i >= 0; i--) {
     const t = list[i]!
     const depth = n - 1 - i

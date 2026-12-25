@@ -1,7 +1,7 @@
 <script setup lang="ts">
 
 import { reactive, ref } from 'vue'
-import { routeLocationKey, RouterLink, useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AuthCard from '@/components/auth/AuthCard.vue';
 import TextField from '@/components/auth/TextField.vue';
 import { useAuthStore } from '@/stores/auth';

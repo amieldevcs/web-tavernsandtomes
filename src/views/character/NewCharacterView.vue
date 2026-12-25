@@ -120,7 +120,8 @@ function setStepErrors(index: number, found: FieldErrors) {
 }
 
 function stepOwns(index: number, field: string): boolean {
-    return (steps[index]?.fields as readonly string[]).some((f) => field === f || field.startsWith(`${f}.`))
+    const fields: readonly string[] = steps[index]?.fields ?? []
+    return fields.some((f) => field === f || field.startsWith(`${f}.`))
 }
 
 // Free movement for now (Next and the step bar never block), so every step's layout can be

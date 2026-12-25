@@ -1,14 +1,12 @@
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { useRoute, RouterLink, type RouteLocationRaw } from 'vue-router'
+import { computed } from 'vue'
+import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import type { PropType } from 'vue'
 
 import RpgIcon from './RpgIcon.vue';
 import { ARCANE_COLORS, INTENTS, resolveArcaneColor, type ArcaneColor, type Intent } from '@/lib/intent'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-
-const route = useRoute()
 
 const props = defineProps({
     label: {
