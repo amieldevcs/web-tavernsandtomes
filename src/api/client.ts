@@ -8,8 +8,10 @@ if (!API_URL) {
   throw new Error('VITE_API_URL is not set. Add it to .env.local (see README).')
 }
 
-// Laravel's CSRF and auth route
-export const ROOT_URL = new URL(API_URL).origin // http://localhost
+// Laravel's CSRF and auth route: the API address without /api/v1.
+// Locally http://localhost, on Vercel /backend (vercel.json passes that on to the API,
+// so the browser sees one site and the login cookie works).
+export const ROOT_URL = API_URL.replace(/\/api\/v1\/?$/, '')
 export const rootUrl = (path: string) => `${ROOT_URL}${path}`
 
 const api = axios.create({

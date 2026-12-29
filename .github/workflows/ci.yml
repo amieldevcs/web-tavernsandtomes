@@ -1,0 +1,27 @@
+# Runs the checks on every pull request and every merge to main. Never deploys.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call: # lets release.yml run these same checks
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run type-check
+      - run: npx vitest run
+      - run: npm run build-only
+        env:
+          VITE_API_URL: /backend/api/v1

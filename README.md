@@ -10,7 +10,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
-**Current version: v0.8.10** (see [CHANGELOG.md](CHANGELOG.md)).
+**Current version: v0.8.11** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## ✨ What it does today
 
@@ -94,11 +94,12 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-Versions 0.8.2 to 0.8.10 are a round of fixes after playing with it: who sees which button, colours in the session log and the loots, homebrew items that go in the right equipment slot with their own bonuses, and purses that keep the coins they were given. Next up are the dashboard, the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
+Taverns & Tomes is going live. Version 0.8.11 prepares both apps for Vercel, with tests on every pull request and a new live version for every GitHub release. What's left is the first live release and permanent storage for uploaded pictures. After that come the dashboard, the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
 
 ## 🗺️ Roadmap / To-do
 
 ### Next up
+- [ ] **Picture storage**: show uploaded portraits, guild emblems and item images on the live site.
 - [ ] **Dashboard**: the player's name, the last session and recent activity in place of the sample text.
 - [ ] **Campaign dashboard**.
 - [ ] **User roles**: who may do what, from one table of roles.
@@ -193,6 +194,17 @@ Prefer Docker? `docker compose up` runs the dev server on **http://localhost:517
 | `npm run test:unit` | Vitest unit tests (watch mode) |
 | `npm run lint` | oxlint + ESLint (with `--fix`) |
 | `npm run format` | Prettier over `src/` |
+
+---
+
+## 🚢 Releasing
+
+Merging to `main` only runs the tests. A version goes live when its GitHub release is published:
+
+1. Publish the release in the **API** repo first (tag `vX.Y.Z` on `main`) and wait for it to turn green under **Actions**.
+2. Publish the same version in the **web** repo.
+
+On Vercel, `vercel.json` passes `/backend` on to the API, and `VITE_API_URL` is `/backend/api/v1`.
 
 ---
 
