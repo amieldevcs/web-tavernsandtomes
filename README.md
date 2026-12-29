@@ -10,7 +10,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
-**Current version: v0.8.11** (see [CHANGELOG.md](CHANGELOG.md)).
+**Current version: v0.8.12** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## ✨ What it does today
 
@@ -94,7 +94,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-Taverns & Tomes is going live. Version 0.8.11 prepares both apps for Vercel, with tests on every pull request and a new live version for every GitHub release. What's left is the first live release and permanent storage for uploaded pictures. After that come the dashboard, the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
+Taverns & Tomes is live on Vercel, with tests on every pull request and a new live version for every GitHub release. Version 0.8.12 fixes registering and logging in on the live site. What's left is permanent storage for uploaded pictures. After that come the dashboard, the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
 
 ## 🗺️ Roadmap / To-do
 
