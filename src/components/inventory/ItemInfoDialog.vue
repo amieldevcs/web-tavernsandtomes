@@ -89,8 +89,12 @@ async function run(action: () => Promise<unknown>, message: string) {
   }
 }
 
+// Same limit as the API (CompendiumController). Vercel refuses bigger requests without a clear message.
+const MAX_BYTES = 4 * 1024 * 1024
+
 function save() {
-  error.value = form.value.name.trim() ? equipmentError(form.value.equipment) : 'Give the item a name.'
+  error.value = !form.value.name.trim() ? 'Give the item a name.'
+    : (image.value?.size ?? 0) > MAX_BYTES ? 'That image is over 4 MB.' : equipmentError(form.value.equipment)
   if (error.value) return
   const id = campaign.current!.campaign_id
   run(async () => {
@@ -158,7 +162,7 @@ async function remove() {
           id="info-image" type="file" accept="image/png,image/jpeg,image/webp" class="tome-input"
           @change="image = ($event.target as HTMLInputElement).files?.[0] ?? null"
         />
-        <p class="mt-1 text-xs text-[#cdb994]">JPG, PNG or WebP, up to 5 MB. Without one it shows an icon.</p>
+        <p class="mt-1 text-xs text-[#cdb994]">JPG, PNG or WebP, up to 4 MB. Without one it shows an icon.</p>
       </div>
 
       <p v-if="error" class="tome-error sm:col-span-2 lg:col-span-4" role="alert">{{ error }}</p>

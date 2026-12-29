@@ -10,7 +10,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
-**Current version: v0.8.12** (see [CHANGELOG.md](CHANGELOG.md)).
+**Current version: v0.8.13** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## ✨ What it does today
 
@@ -94,12 +94,12 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-Taverns & Tomes is live on Vercel, with tests on every pull request and a new live version for every GitHub release. Version 0.8.12 fixes registering and logging in on the live site. What's left is permanent storage for uploaded pictures. After that come the dashboard, the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
+Taverns & Tomes is live on Vercel, with tests on every pull request and a new live version for every GitHub release. Version 0.8.13 keeps uploaded pictures on Cloudflare R2, so they show on the live site. Next come the dashboard, the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
 
 ## 🗺️ Roadmap / To-do
 
 ### Next up
-- [ ] **Picture storage**: show uploaded portraits, guild emblems and item images on the live site.
+- [x] **Picture storage**: show uploaded portraits, guild emblems and item images on the live site.
 - [ ] **Dashboard**: the player's name, the last session and recent activity in place of the sample text.
 - [ ] **Campaign dashboard**.
 - [ ] **User roles**: who may do what, from one table of roles.

@@ -22,7 +22,7 @@ const picker = ref<HTMLInputElement | null>(null)
 
 // Same limits as the API (CampaignGuildRequest), so a wrong file is refused when it's picked.
 const ACCEPT = 'image/jpeg,image/png,image/webp'
-const MAX_BYTES = 5 * 1024 * 1024
+const MAX_BYTES = 4 * 1024 * 1024
 
 // A temporary local URL for the picked file. It holds the file in memory until revoked.
 const preview = ref<string | null>(null)
@@ -45,7 +45,7 @@ function onPick(event: Event) {
     input.value = '' // so picking the same file again still fires "change"
     if (!picked) return
     const problem = !ACCEPT.split(',').includes(picked.type) ? 'Use a JPG, PNG or WebP image.'
-        : picked.size > MAX_BYTES ? 'That image is over 5 MB.' : null
+        : picked.size > MAX_BYTES ? 'That image is over 4 MB.' : null
     errors.value = problem ? { guild_emblem: [problem] } : {}
     if (!problem) setFile(picked)
 }
@@ -99,7 +99,7 @@ async function save() {
                 :aria-invalid="!!errors.guild_name"
                 class="block w-full border-0 border-b-2 border-paper-edge bg-transparent px-0 py-2 font-kings text-3xl text-ink focus:border-gold focus:ring-0 focus:outline-none"
             />
-            <p class="mt-1 text-xs text-almond">Emblem: JPG, PNG or WebP, up to 5 MB. Square works best.</p>
+            <p class="mt-1 text-xs text-almond">Emblem: JPG, PNG or WebP, up to 4 MB. Square works best.</p>
             <p v-if="errors.guild_name || errors.guild_emblem || message" class="mt-2 text-sm text-maroon" role="alert">
                 {{ errors.guild_name?.[0] ?? errors.guild_emblem?.[0] ?? message }}
             </p>

@@ -18,7 +18,7 @@ defineProps<{ errors: StepErrors; current?: Record<ImageField, string | null> }>
 // Same limits as the API (StoreCharacterRequest), checked here too so a wrong file is
 // refused the moment it's picked instead of after pressing Create.
 const ACCEPT = 'image/jpeg,image/png,image/webp'
-const MAX_BYTES = 5 * 1024 * 1024
+const MAX_BYTES = 2 * 1024 * 1024
 
 const fields: { key: ImageField; title: string; hint: string }[] = [
     { key: 'character_image', title: 'Character Image', hint: 'Full-body art. Portrait (3:4) works best.' },
@@ -65,7 +65,7 @@ function accept(key: ImageField, file: File) {
         return
     }
     if (file.size > MAX_BYTES) {
-        pickError.value[key] = 'That image is over 5 MB.'
+        pickError.value[key] = 'That image is over 2 MB.'
         return
     }
     pickError.value[key] = undefined
@@ -130,7 +130,7 @@ function remove(key: ImageField) {
     <section v-for="f in fields" :key="f.key" class="flex flex-col items-center gap-3 text-center">
         <div>
             <h4 class="font-tavern text-lg font-bold text-almond">{{ f.title }}</h4>
-            <p class="text-xs text-stone">{{ f.hint }} JPG, PNG or WebP, up to 5 MB. Optional.</p>
+            <p class="text-xs text-stone">{{ f.hint }} JPG, PNG or WebP, up to 2 MB. Optional.</p>
         </div>
 
         <!-- Preview + drop zone: tall rectangle for the character image, circle for the
