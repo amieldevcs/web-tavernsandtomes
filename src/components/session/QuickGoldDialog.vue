@@ -5,6 +5,7 @@ import TavernDialog from '@/components/common/TavernDialog.vue'
 import MoneyInput from '@/components/inventory/MoneyInput.vue'
 import { deriveCombat } from '@/lib/combat'
 import { parseApiError } from '@/lib/error'
+import { faPiggyBank } from '@fortawesome/free-solid-svg-icons'
 import { formatChange, formatCoins, formatMoney, type Coin } from '@/lib/money'
 import { goldPayload } from '@/lib/quickLog'
 import { useGameSessionStore } from '@/stores/gameSession'
@@ -70,7 +71,7 @@ async function save() {
       <p v-if="error" class="tome-error" role="alert">{{ error }}</p>
       <div class="flex justify-end">
         <ArcaneButton
-          type="submit" size="sm" icon="gold-bar" :arcane-color="(amount ?? 0) < 0 ? 'red' : 'shine'" :disabled="saving"
+          type="submit" size="sm" :icon="faPiggyBank" iconType="fontawesome" :arcane-color="(amount ?? 0) < 0 ? 'red' : 'shine'" :disabled="saving"
           :loading="saving" :label="saving ? 'Saving…' : (amount ?? 0) < 0 ? 'Subtract' : 'Add'"
         />
       </div>

@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import RpgIcon from '@/components/common/RpgIcon.vue'
-import { faCoins, faGem, faScroll } from '@fortawesome/free-solid-svg-icons'
+import { faGem, faPiggyBank, faScroll } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import Panel from '@/components/elements/Panel.vue'
 import { formatDate } from '@/lib/format'
@@ -66,18 +66,18 @@ const lootCount = computed(() => (props.session.loot ?? []).reduce((n, i) => n +
     </div>
 
     <div class="session-information flex flex-row flex-wrap gap-2 border-t-1 border-gold pt-5">
-      <div class="rounded-xl border-2 border-almond bg-timber px-2 py-1 text-[20px] text-cream" :title="`Party gold: ${session.party_gold} gp`">
-        <FontAwesomeIcon :icon="faCoins" />
+      <div class="rounded-xl border-2 border-almond bg-timber px-2 py-1 text-[20px] text-cream" :aria-label="`Party gold: ${session.party_gold} gp`" role="group">
+        <FontAwesomeIcon :icon="faPiggyBank" />
         <span class="ms-2 font-tavern">{{ session.party_gold }} gp</span>
         <span v-if="goldChange" class="ms-1 text-sm" :class="goldChange > 0 ? 'text-green' : 'text-orange'">
           ({{ goldChange > 0 ? '+' : '' }}{{ goldChange }})
         </span>
       </div>
-      <div class="rounded-xl border-2 border-almond bg-timber px-2 py-1 text-[20px] text-cream" :title="`Loot items: ${lootCount}`">
+      <div class="rounded-xl border-2 border-almond bg-timber px-2 py-1 text-[20px] text-cream" :aria-label="`Loot items: ${lootCount}`" role="group">
         <FontAwesomeIcon :icon="faGem" />
         <span class="ms-2 font-tavern">{{ lootCount }}</span>
       </div>
-      <div class="rounded-xl border-2 border-almond bg-timber px-2 py-1 text-[20px] text-cream" :title="`Log entries: ${session.events_count ?? 0}`">
+      <div class="rounded-xl border-2 border-almond bg-timber px-2 py-1 text-[20px] text-cream" :aria-label="`Log entries: ${session.events_count ?? 0}`" role="group">
         <FontAwesomeIcon :icon="faScroll" />
         <span class="ms-2 font-tavern">{{ session.events_count ?? 0 }}</span>
       </div>

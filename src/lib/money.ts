@@ -20,6 +20,8 @@ export const toCopper = (amount: number, coin: Coin): number => Math.round(amoun
 // so the coins can't be worked out from the worth (App\Services\Inventory\Coins).
 export type CoinCounts = Partial<Record<Coin, number>>
 
+export const COIN_COLORS: Record<Coin, string> = { ad: '#9be7ff', pp: '#dfe7ee', gp: '#f2be3a', ep: '#c9d39a', sp: '#b9bec4', cp: '#d08a5a' }
+
 // Biggest first, only the ones there are: [['gp', 12], ['sp', 5]].
 export const coinList = (coins: CoinCounts): [Coin, number][] =>
   [...COIN_KEYS].reverse().flatMap((coin): [Coin, number][] => (coins[coin] ? [[coin, coins[coin]]] : []))
@@ -36,7 +38,10 @@ export function formatCoins(coins: CoinCounts): string {
 
 // What an amount is worth: "1,234 gp 5 sp". Gold is the biggest coin here, because that's how
 // prices are talked about. `top` = the coin it was named in: 2.5 pp is "2 pp 5 gp".
-export function formatMoney(copper: number, top: Coin = 'gp'): string {
+export const formatMoney = (copper: number, top: Coin = 'gp'): string => (copper < 0 ? '−' : '') + formatCoins(moneyCoins(copper, top))
+
+// The same, coin by coin, for where each coin gets its own colour.
+export function moneyCoins(copper: number, top: Coin = 'gp'): CoinCounts {
   let rest = Math.abs(copper)
   const coins: CoinCounts = {}
   for (const coin of new Set<Coin>([top, 'gp', 'sp', 'cp'])) {
@@ -45,7 +50,17 @@ export function formatMoney(copper: number, top: Coin = 'gp'): string {
     if (count) coins[coin] = count
     rest -= count * COINS[coin].copper
   }
-  return (copper < 0 ? '−' : '') + formatCoins(coins)
+  return coins
+}
+
+// "15 gp", "2.5pp", "-5 sp", or only a number: the coin stays what it was. null = not an amount.
+export function readMoney(text: string): { amount: string; coin: Coin | null } | null {
+  const match = /^([-−]?\d*(?:[.,]\d*)?)\s*([a-z]*)$/i.exec(text.trim())
+  if (!match) return null
+  const coin = match[2]!.toLowerCase()
+  // Half a coin ("15 g") is still being typed.
+  if (coin && !COIN_KEYS.some((c) => c.startsWith(coin))) return null
+  return { amount: match[1]!.replace('−', '-').replace(',', '.'), coin: COIN_KEYS.find((c) => c === coin) ?? null }
 }
 
 export const formatChange = (copper: number, top: Coin = 'gp') => (copper > 0 ? '+' : '') + formatMoney(copper, top)

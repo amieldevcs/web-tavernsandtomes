@@ -10,6 +10,7 @@ import Panel from '@/components/elements/Panel.vue'
 import PanelTitle from '@/components/elements/PanelTitle.vue'
 import AddItemDialog from '@/components/inventory/AddItemDialog.vue'
 import CharacterGear from '@/components/inventory/CharacterGear.vue'
+import { faPiggyBank } from '@fortawesome/free-solid-svg-icons'
 import CoinPurse from '@/components/inventory/CoinPurse.vue'
 import ItemFilterBar from '@/components/inventory/ItemFilterBar.vue'
 import ItemInfoDialog from '@/components/inventory/ItemInfoDialog.vue'
@@ -109,7 +110,7 @@ const settings = computed<PanelTitleSettings>(() => ({
 
     <div v-if="store.data" ref="purse" class="party-gold mb-4">
       <CoinPurse every :coins="store.data.party_coins" title="Party Gold">
-        <ArcaneButton v-if="canEditLedger" size="sm" label="Spend, receive or transfer" icon="gold-bar" @click="money = true" />
+        <ArcaneButton v-if="canEditLedger" size="sm" label="Spend, receive or transfer" :icon="faPiggyBank" iconType="fontawesome" @click="money = true" />
       </CoinPurse>
     </div>
 
