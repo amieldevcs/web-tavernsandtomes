@@ -1,4 +1,4 @@
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { useLocalStorage } from '@vueuse/core'
 
@@ -11,10 +11,13 @@ export const useUiStore = defineStore('ui', () => {
     sidebarCollapsed.value = !sidebarCollapsed.value
   }
 
-  // md: prefixed so phones keep the slide-over sidebar and full-width content.
+  // Phones: the header and the bottom nav are out of the way (useHidingBars.ts).
+  const barsHidden = ref(false)
+
+  // md: prefixed so phones, which have the bottom nav instead of the sidebar, use the full width.
   // Full strings (not built from pieces) so Tailwind can find the classes in this file.
   const mainOffsetClass = computed(() => (sidebarCollapsed.value ? 'md:ml-24' : 'md:ml-[17vw]'))
   const headerOffsetClass = computed(() => (sidebarCollapsed.value ? 'md:start-24' : 'md:start-[17vw]'))
 
-  return { sidebarCollapsed, toggleSidebar, mainOffsetClass, headerOffsetClass }
+  return { barsHidden, sidebarCollapsed, toggleSidebar, mainOffsetClass, headerOffsetClass }
 })

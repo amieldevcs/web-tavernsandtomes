@@ -47,7 +47,7 @@ watch(
                     <p class="text-sm text-almond">{{ campaign.memberCount }} {{ campaign.memberCount === 1 ? 'member' : 'members' }}</p>
                 </div>
                 <GlyphButton
-                    v-if="canEditGuild" size="sm" intent="secondary" icon="shield"
+                    v-if="canEditGuild" size="sm" intent="secondary" icon="shield" phoneIcon
                     :label="hasGuild ? 'Edit Guild' : 'Add Guild'" @click="editing = true"
                 />
             </header>

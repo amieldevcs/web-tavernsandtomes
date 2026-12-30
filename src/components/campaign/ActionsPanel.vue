@@ -1,28 +1,43 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import GlyphButton from '@/components/common/GlyphButton.vue'
+import PageActions from '@/components/common/PageActions.vue'
 import { useCampaignRoles } from '@/composables/useCampaignRoles'
+import { useIsPhone } from '@/composables/useIsPhone'
+import type { PageAction } from '@/types/pageAction'
 import { faDragon } from '@fortawesome/free-solid-svg-icons'
 import IconHistoryEdu from '~icons/material-symbols/HistoryEdu'
 
 // The campaign page's side panel. Same look as the character sheet's (SheetSidebar.vue).
+// On phones there is no panel, but a round button that opens the same actions.
 // Logging sessions and adding NPCs is the story writer's job, so only they and
 // admins (who count as story writers, see useCampaignRoles) see those buttons.
 const { canSee } = useCampaignRoles()
 const isStoryWriter = computed(() => canSee(['story_writer']))
+const isPhone = useIsPhone()
+
+const actions = computed<PageAction[]>(() => [
+    ...(isStoryWriter.value ? [{ label: 'Log a Session', to: '/', intent: 'success' as const, icon: 'vial' }] : []),
+    { label: 'Create Quest', to: '/', intent: 'success', tone: 'blue', icon: faDragon, iconType: 'fontawesome' },
+    ...(isStoryWriter.value ? [{ label: 'Add NPC', icon: IconHistoryEdu, iconType: 'material' as const }] : []),
+    { label: 'Add Notes', tone: 'purple', icon: IconHistoryEdu, iconType: 'material' },
+])
 </script>
 
 <template>
-    <aside aria-labelledby="actions-title" class="relative rounded-lg border border-timber bg-dark-brown p-4 text-parchment shadow-[0_12px_32px_#09060463]">
+    <PageActions v-if="isPhone" :actions="actions" />
+    <aside v-else aria-labelledby="actions-title" class="relative rounded-lg border border-timber bg-dark-brown p-4 text-parchment shadow-[0_12px_32px_#09060463]">
         <div aria-hidden="true" class="pointer-events-none absolute inset-1.5 rounded border border-gold/30"></div>
 
         <h2 id="actions-title" class="relative text-center font-kings text-3xl leading-tight text-shine">Actions</h2>
 
         <ul class="relative mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1">
-            <li v-if="isStoryWriter"><GlyphButton to="/" label="Log a Session" intent="success" icon="vial" size="sm" class="action-button" /></li>
-            <li><GlyphButton to="/" label="Create Quest" intent="success" tone="blue" :icon="faDragon" iconType="fontawesome" size="sm" class="action-button" /></li>
-            <li v-if="isStoryWriter"><GlyphButton label="Add NPC" intent="secondary" :icon="IconHistoryEdu" iconType="material" size="sm" class="action-button" /></li>
-            <li><GlyphButton label="Add Notes" intent="secondary" tone="purple" :icon="IconHistoryEdu" iconType="material" size="sm" class="action-button" /></li>
+            <li v-for="a in actions" :key="a.label">
+                <GlyphButton
+                    :to="a.to" :label="a.label" :icon="a.icon" :iconType="a.iconType ?? 'rpg'" :intent="a.intent ?? 'secondary'" :tone="a.tone"
+                    size="sm" class="action-button" @click="a.onClick?.()"
+                />
+            </li>
         </ul>
     </aside>
 </template>

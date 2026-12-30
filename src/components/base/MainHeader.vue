@@ -6,48 +6,27 @@ import { useUiStore } from '@/stores/ui'
 
 const ui = useUiStore()
 
-
 </script>
 <template>
   <div>
-    <nav class="bg-element-base/98 border-b border-gold fixed end-0 top-0 start-0 z-20 transition-[inset] duration-300" :class="ui.headerOffsetClass">
+    <nav
+      id="main-header"
+      class="bg-element-base/98 border-b border-gold fixed end-0 top-0 start-0 z-20 transition-[inset,translate] duration-300"
+      :class="[ui.headerOffsetClass, { 'max-md:-translate-y-full': ui.barsHidden }]"
+      @focusin="ui.barsHidden = false"
+    >
       
-      <div class="mx-auto flex max-w-screen flex-wrap items-center justify-between px-5 py-4">
+      <div class="mx-auto flex max-w-screen items-center justify-between px-3 py-2 md:flex-wrap md:px-5 md:py-4">
         
         <!-- <a href="/" class="flex items-center space-x-3 rtl:space-x-reverse">
           <span class="font-display md:text-gold self-center text-xl font-semibold whitespace-nowrap"></span>
         </a> -->
-        <button
-          type="button"
-          class="text-body rounded-base hover:bg-neutral-secondary-soft hover:text-heading focus:ring-neutral-tertiary inline-flex h-10 w-10 items-center justify-center p-2 text-sm focus:ring-2 focus:outline-none md:hidden"
-          aria-controls="navbar-default"  
-          aria-expanded="false"
-        >
-          <span class="sr-only">Open main menu</span>
-          <svg
-            class="h-6 w-6"
-            aria-hidden="true"
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            fill="none"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-width="2"
-              d="M5 7h14M5 12h14M5 17h14"
-            />
-          </svg>
-        </button>
-
-        <div class="campaign-switcher-container block" id="campaign-switcher-container">
+        <div class="campaign-switcher-container min-w-0 max-md:me-auto" id="campaign-switcher-container">
           <CampaignSwitcher />
         </div>
 
 
-        <div class="search-bar relative order-last w-full sm:order-0 sm:ml-auto sm:2-[240px] lg:w-[285px] mx-3" id="search-bar">
+        <div class="search-bar relative hidden w-full md:block sm:ml-auto sm:2-[240px] lg:w-[285px] mx-3" id="search-bar">
           
           <label for="search" class="block mb-2.5 text-sm font-medium text-heading sr-only ">Search</label>
           <div class="relative">
