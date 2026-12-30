@@ -8,6 +8,8 @@ import IconHistoryEdu from '~icons/material-symbols/HistoryEdu'
 // The campaign page's side panel. Same look as the character sheet's (SheetSidebar.vue).
 // Logging sessions and adding NPCs is the story writer's job, so only they and
 // admins (who count as story writers, see useCampaignRoles) see those buttons.
+// Notes are written in the character's Diary. Disabled = the feature doesn't exist yet; the full
+// list is in NOT_WORKING_YET.md.
 const { canSee } = useCampaignRoles()
 const isStoryWriter = computed(() => canSee(['story_writer']))
 </script>
@@ -19,10 +21,10 @@ const isStoryWriter = computed(() => canSee(['story_writer']))
         <h2 id="actions-title" class="relative text-center font-kings text-3xl leading-tight text-shine">Actions</h2>
 
         <ul class="relative mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-1">
-            <li v-if="isStoryWriter"><GlyphButton to="/" label="Log a Session" intent="success" icon="vial" size="sm" class="action-button" /></li>
-            <li><GlyphButton to="/" label="Create Quest" intent="success" tone="blue" :icon="faDragon" iconType="fontawesome" size="sm" class="action-button" /></li>
-            <li v-if="isStoryWriter"><GlyphButton label="Add NPC" intent="secondary" :icon="IconHistoryEdu" iconType="material" size="sm" class="action-button" /></li>
-            <li><GlyphButton label="Add Notes" intent="secondary" tone="purple" :icon="IconHistoryEdu" iconType="material" size="sm" class="action-button" /></li>
+            <li v-if="isStoryWriter"><GlyphButton :to="{ name: 'game-sessions', query: { new: '1' } }" label="Log a Session" intent="success" icon="vial" size="sm" class="action-button" /></li>
+            <li><GlyphButton disabled title="Quests are coming soon" label="Create Quest" intent="success" tone="blue" :icon="faDragon" iconType="fontawesome" size="sm" class="action-button" /></li>
+            <li v-if="isStoryWriter"><GlyphButton disabled title="NPCs are coming soon" label="Add NPC" intent="secondary" :icon="IconHistoryEdu" iconType="material" size="sm" class="action-button" /></li>
+            <li><GlyphButton :to="{ name: 'character-diary' }" label="Add Notes" intent="secondary" tone="purple" :icon="IconHistoryEdu" iconType="material" size="sm" class="action-button" /></li>
         </ul>
     </aside>
 </template>

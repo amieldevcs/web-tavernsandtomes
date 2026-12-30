@@ -33,6 +33,7 @@ export interface PanelTitleButton {
     intent?: Intent
     tone?: string // one of the intent's tones, e.g. 'cyan' for secondary
     color?: ArcaneColor // explicit category colour; overrides intent/tone. Rarely needed.
+    loading?: boolean // busy: shows a turning ring and can't be pressed
     // Only these roles see the button. Leave out = everyone who can see the banner settings.
     roles?: PanelRole[]
 }

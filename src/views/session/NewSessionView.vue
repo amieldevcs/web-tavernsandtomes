@@ -126,6 +126,7 @@ const titleSettings = computed<PanelTitleSettings | undefined>(() => {
     if (isWriter.value && !isDone.value) {
         buttons.push({
             label: finishing.value ? 'Finishing…' : 'Finish Session',
+            loading: finishing.value,
             variant: 'arcane',
             icon: 'castle-flag',
             intent: 'warning',

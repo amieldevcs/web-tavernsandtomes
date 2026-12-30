@@ -1,120 +1,109 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-
-import { useCampaignStore } from '@/stores/campaign.ts';
-
-const campaignStore = useCampaignStore();
-const campaign = computed(() => campaignStore.current);
-
-import Separator from '../components/elements/Separator.vue'
-import Panel from "../components/elements/Panel.vue";
-import SessionTimeline from "../components/elements/SessionTimeline.vue";
-import RecentActivityTimeline from "../components/elements/RecentActivityTimeline.vue";
-import PanelTitle from "@/components/elements/PanelTitle.vue";
-
-import IconSportsBar from '~icons/material-symbols/SportsBar';
-import IconHistoryEdu from '~icons/material-symbols/HistoryEdu';
-import RpgIcon from '@/components/common/RpgIcon.vue';
-import { faDragon, faFeather } from '@fortawesome/free-solid-svg-icons'
+import { computed, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { faDragon, faFeather } from '@fortawesome/free-solid-svg-icons'
+import IconSportsBar from '~icons/material-symbols/SportsBar'
+import dashboardImage from '@/assets/icons/sign-gold.png'
+import { listSessions } from '@/api/sessions'
+import PartyMembers from '@/components/campaign/PartyMembers.vue'
+import CreateCharacterPanel from '@/components/characters/CreateCharacterPanel.vue'
+import RpgIcon from '@/components/common/RpgIcon.vue'
+import Panel from '@/components/elements/Panel.vue'
+import PanelTitle from '@/components/elements/PanelTitle.vue'
+import Separator from '@/components/elements/Separator.vue'
+import { usePlayerIdentity } from '@/composables/usePlayerIdentity'
+import { useRuleset } from '@/composables/useRuleset'
+import { formatDate } from '@/lib/format'
+import { useCampaignStore } from '@/stores/campaign'
+import type { GameSession } from '@/types/session'
 
-import dashboardImage from "@/assets/icons/sign-gold.png";
-import PartyMembers from '@/components/campaign/PartyMembers.vue';
-import CreateCharacterPanel from '@/components/characters/CreateCharacterPanel.vue';
+const campaignStore = useCampaignStore()
+const campaign = computed(() => campaignStore.current)
+// The character's name once there is one in this campaign, the account's until then.
+const { displayName } = usePlayerIdentity()
+const { ruleset } = useRuleset()
 
-const adventurer = ref('Adventurer');
-// Real party size from the campaign store (falls back to members_count until loaded).
-const playerCount = computed(() => campaignStore.memberCount);
+const lastSession = ref<GameSession | null>(null)
+const sessionState = ref<'loading' | 'ready' | 'failed'>('loading')
+let request = 0
 
+async function loadLastSession() {
+  // Ignores the answer for a campaign the user already switched away from.
+  const id = campaign.value?.campaign_id
+  const requestId = ++request
+  lastSession.value = null
+  if (!id) return
+  sessionState.value = 'loading'
+  try {
+    const [newest] = await listSessions(id) // the API sorts newest first
+    if (requestId !== request) return
+    lastSession.value = newest ?? null
+    sessionState.value = 'ready'
+  } catch {
+    if (requestId === request) sessionState.value = 'failed'
+  }
+}
+watch(() => campaign.value?.campaign_id, loadLastSession, { immediate: true })
+
+const lastSessionLabel = computed(() => {
+  const s = lastSession.value
+  return s ? `Last: ${formatDate(s.session_date) || `Session ${s.session_number}`}` : ''
+})
 </script>
+
 <template>
+  <div class="mb-5">
+    <PanelTitle :img-src="dashboardImage" :title="`Welcome Back, ${displayName || 'Adventurer'}`" sub-title="Tavern Hearth" />
+  </div>
 
-    <div class="mb-5">
-        <PanelTitle :img-src="dashboardImage" :title="`Welcome Back, ${adventurer}`"  subTitle="Tavern Hearth" />
-    </div>
+  <Panel v-if="!campaign" class="text-center">
+    <p class="py-8">You are not in a campaign yet. <RouterLink :to="{ name: 'campaign-new' }" class="font-bold underline">Start one.</RouterLink></p>
+  </Panel>
 
+  <div v-else class="grid gap-5">
     <!-- Only renders when the user has no character in the current campaign. -->
-    <div v-if="campaignStore.hasCampaign && !campaignStore.hasCharacter" class="mb-5">
-        <CreateCharacterPanel />
-    </div>
+    <CreateCharacterPanel />
 
-    <div class="flex flex-row mb-5">
-        <div class="w-[100%]">
-            <Panel>
-                <div class="text-[28px] font-bold font-tavern text-almond flex"><IconSportsBar /> 
-                    <div class="ms-2">Your Current Campaign</div>
-                </div>
+    <Panel>
+      <h2 class="flex items-center gap-2 font-tavern text-[28px] font-bold text-almond"><IconSportsBar aria-hidden="true" /> Your Current Campaign</h2>
+      <Separator padding="px-2 py-1" />
 
-                <Separator padding="px-2 py-1"/>
-                
-                <!-- Campaign Settings -->
-                <div class="mt-3 text-leather">
-                    <div class="flex flex-row mb-3 gap-5">
-                        <div class="basis-2/3">
-                            <!-- <img src="@/assets/app/img-placeholder.jpg" alt="Campaign Placeholder" class="rounded-lg size-36"> -->
-                            <h3 class="text-[28px] font-tavern">{{ campaign?.campaign_name }}</h3>
-                            <p class="font-island text-[30px] max-w-[600px] leading-8">
-                                {{ campaign?.description }}
-                            </p>
-                        </div>
-                        <div class="basis-1/3">
-                            <div class="flex items-center justify-between">
-                                <a href="#" class="flex flex-col items-center gap-2">
-                                    <span class="text-[25px] text-gold"><RpgIcon name="helmet"/></span>{{ playerCount }} {{ playerCount === 1 ? 'Player' : 'Players' }}
-                                </a>
-
-                                <a href="#" class="flex flex-col items-center gap-2">
-                                    <span class="text-[25px] text-gold"><FontAwesomeIcon :icon="faDragon" /></span> D&D 5e 2014
-                                </a>
-
-                                <a href="#" class="flex flex-col items-center gap-2">
-                                    <span class="text-[25px] text-gold"><FontAwesomeIcon :icon="faFeather" /></span>Last: Nov 29, 2026
-                                </a>
-
-                            </div>
-                            <!-- end flex -->
-                        </div>
-                        <!-- end basis -->
-                    </div>
-                    <!-- end flex -->
-
-                    <div v-if="campaign" class="mt-2">
-                        <PartyMembers />
-                    </div>
-                </div>
-                <!-- end campaign settings -->
-
-            </Panel>
-        </div>
-    </div>
-
-
-    <div class="flex flex-row gap-5">
-        <div class="basis-1/2">
-
-            <Panel>
-                <div class="text-[24px] font-tavern text-almond flex">
-                    <IconHistoryEdu /> <div class="ms-2">Recent Notes</div>
-                </div>
-                
-                <!-- <Separator padding="px-2 py-1"/> -->
-
-                <RecentActivityTimeline />
-
-            </Panel>
+      <div class="mt-3 grid gap-5 text-leather lg:grid-cols-[3fr_2fr]">
+        <div class="min-w-0">
+          <h3 class="font-tavern text-[28px] break-words">{{ campaign.campaign_name }}</h3>
+          <p class="max-w-[600px] font-island text-[30px] leading-8 break-words">{{ campaign.description }}</p>
         </div>
 
-        <div class="basis-1/2">
-            <Panel>
-                <div class="text-[24px] font-tavern text-almond flex"><IconHistoryEdu /> <div class="ms-2">The Chronicles</div></div>
-                <!-- <Separator padding="px-2 py-1"/> -->
+        <ul class="flex flex-wrap items-start justify-around gap-4 text-center">
+          <li>
+            <RouterLink :to="{ name: 'campaign' }" class="fact is-link">
+              <RpgIcon name="helmet" class="icon" />
+              {{ campaignStore.memberCount }} {{ campaignStore.memberCount === 1 ? 'Member' : 'Members' }}
+            </RouterLink>
+          </li>
+          <li class="fact"><FontAwesomeIcon :icon="faDragon" class="icon" /> D&D 5e {{ ruleset }}</li>
+          <li>
+            <RouterLink v-if="lastSession" :to="{ name: 'game-session', params: { id: lastSession.session_id } }" class="fact is-link">
+              <FontAwesomeIcon :icon="faFeather" class="icon" /> {{ lastSessionLabel }}
+            </RouterLink>
+            <span v-else class="fact" role="status">
+              <FontAwesomeIcon :icon="faFeather" class="icon" />
+              <template v-if="sessionState === 'loading'">Looking up…</template>
+              <button v-else-if="sessionState === 'failed'" type="button" class="underline" @click="loadLastSession">Could not load. Try again</button>
+              <template v-else>No sessions yet</template>
+            </span>
+          </li>
+        </ul>
+      </div>
+    </Panel>
 
-                <SessionTimeline />
-
-            </Panel>
-        </div>
-    </div>
-    
+    <PartyMembers />
+  </div>
 </template>
 
-<style></style>
+<style scoped>
+.fact { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+.fact .icon { height: 25px; font-size: 25px; line-height: 1; color: var(--color-gold); }
+.is-link:hover, .is-link:focus-visible { color: var(--color-maroon); text-decoration: underline; }
+</style>

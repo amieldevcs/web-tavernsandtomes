@@ -11,12 +11,12 @@ import { useUiStore } from '@/stores/ui'
 import { usePlayerIdentity } from '@/composables/usePlayerIdentity'
 import PlayerAvatar from '../common/PlayerAvatar.vue'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { computed, ref } from 'vue'
+import { computed, watch } from 'vue'
 import { useCampaignStore } from '@/stores/campaign.ts'
 import Separator from '../elements/Separator.vue'
 import { useAuthStore } from '@/stores/auth.ts'
 import SidebarNav from '../common/SidebarNav.vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useSessionDraftStore } from '@/stores/sessionDraft'
 
 type SidebarLink = {
@@ -29,7 +29,6 @@ type SidebarLink = {
 
 type SidebarSection = { title: string; links: SidebarLink[] }
 
-const isOpen = ref(false)
 const sidebarIcons = import.meta.glob<string>('/src/assets/icons/*.png', {
   eager: true,
   import: 'default',
@@ -41,6 +40,10 @@ const campaignStore = useCampaignStore()
 const sessionDraft = useSessionDraftStore()
 const router = useRouter()
 const ui = useUiStore()
+
+// On phones the menu lies over the page: close it once a link was followed.
+const route = useRoute()
+watch(() => route.fullPath, () => { ui.sidebarOpen = false })
 
 // Collapsing is a desktop thing: on phones the sidebar is a slide-over menu and always
 // shows its labels. md = 768px, the same breakpoint the layout uses.
@@ -96,25 +99,25 @@ const navigationSections = computed<SidebarSection[]>(() => [
   <button
     type="button"
     class="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 rounded-lg bg-gold px-4 py-3 text-sm font-medium text-ink shadow-lg md:hidden"
-    :aria-expanded="isOpen"
+    :aria-expanded="ui.sidebarOpen"
     aria-controls="dashboard-sidebar"
-    @click="isOpen = !isOpen"
+    @click="ui.sidebarOpen = !ui.sidebarOpen"
   >
-    <FontAwesomeIcon :icon="isOpen ? faXmark : faBars" class="h-5 w-5" aria-hidden="true" />
-    <span>{{ isOpen ? 'Close menu' : 'Menu' }}</span>
+    <FontAwesomeIcon :icon="ui.sidebarOpen ? faXmark : faBars" class="h-5 w-5" aria-hidden="true" />
+    <span>{{ ui.sidebarOpen ? 'Close menu' : 'Menu' }}</span>
   </button>
 
   <div
-    v-if="isOpen"
+    v-if="ui.sidebarOpen"
     class="fixed inset-x-0 top-16 bottom-0 z-20 bg-black/60 md:hidden"
     aria-hidden="true"
-    @click="isOpen = false"
+    @click="ui.sidebarOpen = false"
   />
 
   <aside
     id="dashboard-sidebar"
     class="fixed top-0 bottom-0 left-0 z-30 border-r border-gold bg-element-base transition-[translate,width] duration-300 md:translate-x-0"
-    :class="[isOpen ? 'translate-x-0' : '-translate-x-full', collapsed ? 'w-24' : 'w-[17vw]']"
+    :class="[ui.sidebarOpen ? 'translate-x-0' : '-translate-x-full', collapsed ? 'w-24' : 'w-72 md:w-[17vw]']"
     aria-label="Dashboard sidebar"
   >
     <!-- Collapse / expand: a small gold tab on the sidebar's right edge (desktop only). -->
@@ -145,7 +148,7 @@ const navigationSections = computed<SidebarSection[]>(() => [
             T<span class="font-playfair text-gold">&</span>T
           </span>
           <div v-else>
-            <span class="block self-center font-tavern text-[22px] font-semibold whitespace-nowrap md:text-cream">Taverns<span class="font-playfair text-gold">&</span>Tomes</span>
+            <span class="block self-center font-tavern text-[22px] font-semibold whitespace-nowrap text-cream">Taverns<span class="font-playfair text-gold">&</span>Tomes</span>
             <span class="font-playfair font-bold text-gold">Campaign Dashboard</span>
           </div>
         </RouterLink>
@@ -175,8 +178,8 @@ const navigationSections = computed<SidebarSection[]>(() => [
         <div v-if="auth.user" class="mt-auto">
           <p v-if="!collapsed" class="mb-2 px-2 text-xs font-bold tracking-[.21em] text-stone uppercase">Seated as</p>
           <Tooltip :text="displayName" placement="right" :disabled="!collapsed" class="block">
-            <button
-              type="button"
+            <RouterLink
+              :to="{ name: 'characters' }"
               class="flex w-full items-center gap-2.5 text-left"
               :class="collapsed ? 'justify-center py-2' : 'parchment-sheet min-h-[62px] rounded-xl border border-paper-edge bg-parchment p-2.5'"
               :aria-label="collapsed ? `Seated as ${displayName}` : undefined"
@@ -186,7 +189,7 @@ const navigationSections = computed<SidebarSection[]>(() => [
                 <span class="block truncate text-sm font-semibold">{{ displayName }}</span>
                 <span class="block text-sm text-paper-muted">{{ roleLabel }}</span>
               </span>
-            </button>
+            </RouterLink>
           </Tooltip>
         </div>
       </div>

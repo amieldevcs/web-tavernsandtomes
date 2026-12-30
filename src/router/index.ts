@@ -91,7 +91,7 @@ const appRoutes: RouteRecordRaw[] = ([
     component: () => import('@/views/inventory/InventoryView.vue'),
     props: (route) => ({ tab: route.params.tab || 'party' }),
   },
-  { path: '/character-sheets', name: 'character-sheets', component: DashboardHome },
+  { path: '/character-sheets', redirect: { name: 'characters' } },
   // Which tabs there are depends on the class, see spellTabs() in lib/spells.ts.
   {
     path: '/spells/:tab(prepared|gained|learn)?',
