@@ -1,21 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import CoinIcon from '@/components/common/CoinIcon.vue'
-import { COINS, coinList, formatCoins, type Coin, type CoinCounts } from '@/lib/money'
+import { coinList, formatCoins, type Coin, type CoinCounts } from '@/lib/money'
 
 // The coins in a purse, on dark leather. Below zero (the log spent more than the party had) it's red.
 const props = defineProps<{
   coins: CoinCounts
   title: string
   bare?: boolean // only the coins, on parchment; the title is still read out
-  every?: boolean // also the coins there are none of (not the astral diamond, which few tables use)
 }>()
 
-// Always gold; the others only when there are any, or with `every`.
+// Only the coins there are. An empty purse has 0 gold.
 const shown = computed(() => {
-  const always: Coin[] = props.every ? ['pp', 'gp', 'ep', 'sp', 'cp'] : ['gp']
-  const none = always.filter((coin) => !props.coins[coin]).map((coin): [Coin, number] => [coin, 0])
-  return [...coinList(props.coins), ...none].sort(([a], [b]) => COINS[b].copper - COINS[a].copper)
+  const coins = coinList(props.coins)
+  return coins.length ? coins : [['gp', 0] as [Coin, number]]
 })
 const isShort = computed(() => shown.value.some(([, count]) => count < 0))
 </script>
