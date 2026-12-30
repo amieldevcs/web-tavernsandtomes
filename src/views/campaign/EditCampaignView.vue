@@ -116,7 +116,7 @@ const labelClass = 'absolute text-body font-tavern font-bold text-stone duration
                         type="submit"
                         class="ms-auto"
                         :disabled="saving"
-                        :label="saving ? 'Saving…' : 'Save Changes'"
+                        :loading="saving" :label="saving ? 'Saving…' : 'Save Changes'"
                         intent="success"
                         iconType="material"
                         :icon="IconSave"

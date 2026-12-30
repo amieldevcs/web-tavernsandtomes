@@ -193,7 +193,7 @@ watch(() => props.token, () => {
                     <TextField id="invite-password" label="Password" type="password" autocomplete="current-password"
                         v-model="form.password" :errors="errors.password?.[0]" required />
                     <GlyphButton type="submit" class="w-full" :disabled="busy"
-                        :label="busy ? 'Signing in…' : 'Sign in'"
+                        :loading="busy" :label="busy ? 'Signing in…' : 'Sign in'"
                         intent="success" tone="blue" iconType="material" :icon="IconLogin" />
                 </form>
 
@@ -208,7 +208,7 @@ watch(() => props.token, () => {
                     <TextField id="invite-confirm-password" label="Confirm password" type="password"
                         autocomplete="new-password" v-model="form.password_confirmation" required />
                     <GlyphButton type="submit" class="w-full" :disabled="busy"
-                        :label="busy ? 'Joining…' : 'Create account & join'"
+                        :loading="busy" :label="busy ? 'Joining…' : 'Create account & join'"
                         intent="success" tone="blue" iconType="material" :icon="IconPersonAdd" />
                 </form>
 
@@ -217,7 +217,7 @@ watch(() => props.token, () => {
                         You are signed in as <strong class="break-words">{{ auth.user?.email }}</strong>, but this
                         invitation is for someone else. Sign out to answer it with the right account.
                     </p>
-                    <GlyphButton class="w-full" :disabled="busy" label="Sign out" intent="secondary" @click="switchAccount" />
+                    <GlyphButton class="w-full" :disabled="busy" :loading="busy" label="Sign out" intent="secondary" @click="switchAccount" />
                 </template>
 
                 <template v-else-if="step === 'verify'">
@@ -225,12 +225,12 @@ watch(() => props.token, () => {
                         Verify your email address first. Open the link we sent you, then come back to this page.
                     </p>
                     <p v-if="linkSent" class="mb-4 text-sm text-blue" role="status">A new link is on its way.</p>
-                    <GlyphButton class="w-full" :disabled="busy" label="Resend verification email" intent="secondary"
+                    <GlyphButton class="w-full" :disabled="busy" :loading="busy" label="Resend verification email" intent="secondary"
                         @click="resendVerification" />
                 </template>
 
                 <div v-else class="flex flex-col items-center gap-4">
-                    <GlyphButton class="w-full" :disabled="busy" label="Accept invitation"
+                    <GlyphButton class="w-full" :disabled="busy" :loading="busy" label="Accept invitation"
                         intent="success" iconType="material" :icon="IconCheck" @click="accept" />
                     <button type="button" class="cursor-pointer text-sm underline disabled:opacity-60" :disabled="busy"
                         @click="decline">

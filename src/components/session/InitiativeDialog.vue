@@ -107,7 +107,7 @@ async function save() {
         <ArcaneButton type="button" label="Cancel" intent="secondary" :icon="faXmark" iconType="fontawesome" @click="open = false" />
         <GlyphButton
           type="submit"
-          :label="saving ? 'Starting…' : 'Start Combat'"
+          :loading="saving" :label="saving ? 'Starting…' : 'Start Combat'"
           intent="danger"
           icon="crossed-swords"
           iconType="rpg"

@@ -171,7 +171,7 @@ async function remove() {
           v-if="item && item.origin !== 'shared'" size="sm" intent="danger" :icon="item.origin === 'edited' ? 'recycle' : 'cancel'" :disabled="saving"
           :label="item.origin === 'edited' ? 'Back to the original' : 'Delete from compendium'" @click="remove"
         />
-        <ArcaneButton type="submit" size="sm" icon="quill-ink" :label="saving ? 'Saving…' : 'Save Item'" :disabled="saving" class="ms-auto" />
+        <ArcaneButton type="submit" size="sm" icon="quill-ink" :loading="saving" :label="saving ? 'Saving…' : 'Save Item'" :disabled="saving" class="ms-auto" />
       </div>
     </form>
   </TavernDialog>

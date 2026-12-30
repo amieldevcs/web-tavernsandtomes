@@ -71,7 +71,7 @@ async function save() {
       <div class="flex justify-end">
         <ArcaneButton
           type="submit" size="sm" icon="gold-bar" :arcane-color="(amount ?? 0) < 0 ? 'red' : 'shine'" :disabled="saving"
-          :label="saving ? 'Saving…' : (amount ?? 0) < 0 ? 'Subtract' : 'Add'"
+          :loading="saving" :label="saving ? 'Saving…' : (amount ?? 0) < 0 ? 'Subtract' : 'Add'"
         />
       </div>
     </form>

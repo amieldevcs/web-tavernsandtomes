@@ -136,7 +136,7 @@ async function rest(action: RestAction) {
                 <span v-if="combat.active" class="font-tavern text-lg text-cream">Round {{ combat.round }}</span>
                 <GlyphButton
                     size="sm"
-                    :label="resting === 'short_rest' ? 'Resting…' : 'Short Rest'"
+                    :loading="resting === 'short_rest'" :label="resting === 'short_rest' ? 'Resting…' : 'Short Rest'"
                     iconType="rpg"
                     icon="vial"
                     intent="success"
@@ -147,7 +147,7 @@ async function rest(action: RestAction) {
                 />
                 <GlyphButton
                     size="sm"
-                    :label="resting === 'long_rest' ? 'Resting…' : 'Long Rest'"
+                    :loading="resting === 'long_rest'" :label="resting === 'long_rest' ? 'Resting…' : 'Long Rest'"
                     iconType="rpg"
                     icon="campfire"
                     intent="success"
@@ -171,7 +171,7 @@ async function rest(action: RestAction) {
                     v-else
                     type="button"
                     size="sm"
-                    :label="finishing ? 'Finishing…' : 'Finish Combat'"
+                    :loading="finishing" :label="finishing ? 'Finishing…' : 'Finish Combat'"
                     iconType="fontawesome"
                     :icon="faFlagCheckered"
                     intent="danger"

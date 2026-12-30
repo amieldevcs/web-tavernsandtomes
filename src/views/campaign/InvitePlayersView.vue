@@ -65,7 +65,7 @@ const skipReason: Record<string, string> = { already_member: 'already in the cam
             <div class="flex">
                 <GlyphButton
                     class="ms-auto"
-                    :label="sending ? 'Sending…' : 'Send Invitations'"
+                    :loading="sending" :label="sending ? 'Sending…' : 'Send Invitations'"
                     intent="secondary" tone="cyan"
                     iconType="material"
                     :icon="IconSend"

@@ -89,7 +89,7 @@ async function save() {
       </div>
       <p v-if="error" class="tome-error" role="alert">{{ error }}</p>
       <div class="flex justify-end">
-        <ArcaneButton type="submit" size="sm" icon="quill-ink" :label="saving ? 'Saving…' : 'Save'" :disabled="saving" />
+        <ArcaneButton type="submit" size="sm" icon="quill-ink" :loading="saving" :label="saving ? 'Saving…' : 'Save'" :disabled="saving" />
       </div>
     </form>
   </TavernDialog>

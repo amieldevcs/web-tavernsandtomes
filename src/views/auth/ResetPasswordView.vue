@@ -59,7 +59,7 @@ async function submit() {
                 <TextField id="password_confirmation" label="Confirm new password" type="password"
                     autocomplete="new-password" v-model="form.password_confirmation" required />
                 <GlyphButton type="submit" :disabled="loading" class="w-full"
-                    :label="loading ? 'Saving…' : 'Update password'"
+                    :loading="loading" :label="loading ? 'Saving…' : 'Update password'"
                     intent="success" tone="blue" iconType="material" :icon="IconLockReset" />
             </form>
 

@@ -414,7 +414,7 @@ const border = (key: string) => (errors.value[key] ? 'border-red' : 'border-gold
         <GlyphButton
           type="submit"
           size="sm"
-          :label="saving ? 'Saving…' : editing ? 'Save Entry' : '+ Add Entry'"
+          :loading="saving" :label="saving ? 'Saving…' : editing ? 'Save Entry' : '+ Add Entry'"
           intent="success"
           :icon="faFeatherPointed"
           iconType="fontawesome"

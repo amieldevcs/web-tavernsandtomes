@@ -120,7 +120,7 @@ async function submit() {
                     type="submit"
                     class="ms-auto"
                     :disabled="loading"
-                    :label="loading ? (created ? 'Sending invites…' : 'Creating…') : (inviteFailed ? 'Retry invitations' : 'Create Campaign')"
+                    :loading="loading" :label="loading ? (created ? 'Sending invites…' : 'Creating…') : (inviteFailed ? 'Retry invitations' : 'Create Campaign')"
                     intent="success"
                     iconType="fontawesome"
                     :icon="faPenClip"

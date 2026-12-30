@@ -3,8 +3,10 @@
 import { computed } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import type { PropType } from 'vue'
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 
 import RpgIcon from './RpgIcon.vue';
+import LoadingSpinner from './LoadingSpinner.vue'
 import { ARCANE_COLORS, INTENTS, resolveArcaneColor, type ArcaneColor, type Intent } from '@/lib/intent'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
@@ -60,6 +62,11 @@ const props = defineProps({
         type: Boolean,
         default: false
     },
+    // Busy: a turning ring takes the icon's place. Pair it with :disabled, so it can't be pressed twice.
+    loading: {
+        type: Boolean,
+        default: false
+    },
     // 'sm' = compact version for toolbars.
     size: {
         type: String,
@@ -85,14 +92,16 @@ const arcaneClass = computed(() => [
         v-bind="to ? {to: to} : ''" 
         :type="type"
         :class="['glyph-button', ...arcaneClass]"
+        :aria-busy="loading || undefined"
         @click="emit('click', $event)"
     >
         <!-- Floating Icon -->
-        <div class="glyph-icon" v-if="icon">
+        <div class="glyph-icon" v-if="icon || loading">
+            <LoadingSpinner v-if="loading" class="relative z-5 text-cream" />
 
             <!-- RPG / Game Icons -->
             <RpgIcon
-                v-if="iconType === 'rpg'"
+                v-else-if="iconType === 'rpg'"
                 :name="icon as string"
                 class="block relative z-5 text-[40px] me-3 text-cream leading-0"
             />
@@ -100,7 +109,7 @@ const arcaneClass = computed(() => [
                 <!-- Font Awesome -->
             <FontAwesomeIcon
                 v-else-if="iconType === 'fontawesome'"
-                :icon="icon"
+                :icon="icon as IconDefinition"
                 class="block relative z-5 text-[20px] me-3 text-cream leading-0"
             />
 
@@ -244,7 +253,7 @@ const arcaneClass = computed(() => [
 
 /* Icon activates first */
 .glyph-button.is-active .glyph-icon::before,
-.glyph-button:hover .glyph-icon::before {
+.glyph-button:hover:not(:disabled) .glyph-icon::before {
     border-color: var(--color-gold);
     left: 0px;
     height: 30px;
@@ -252,7 +261,7 @@ const arcaneClass = computed(() => [
     transform: rotate(90deg);
 }
 .glyph-button.is-active .glyph-icon::after,
-.glyph-button:hover .glyph-icon::after {
+.glyph-button:hover:not(:disabled) .glyph-icon::after {
     border-color: var(--color-gold);
     left: 0px;
     transform: rotate(130deg);
@@ -265,7 +274,7 @@ const arcaneClass = computed(() => [
 
 /* Progressive text activation */
 .glyph-button.is-active .glyph-letter,
-.glyph-button:hover .glyph-letter {
+.glyph-button:hover:not(:disabled) .glyph-letter {
     color: var(--arcane-color);
 
     text-shadow:
@@ -281,6 +290,16 @@ const arcaneClass = computed(() => [
 .glyph-button:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+}
+
+/* Busy: not dimmed, and only the turning ring, so it's clear that something is happening. */
+.glyph-button[aria-busy] {
+    opacity: 1;
+    cursor: wait;
+}
+.glyph-button[aria-busy] .glyph-icon::before,
+.glyph-button[aria-busy] .glyph-icon::after {
+    opacity: 0;
 }
 
 /* Small version */
@@ -304,9 +323,9 @@ const arcaneClass = computed(() => [
     left: 2px;
 }
 .glyph-button.is-sm.is-active .glyph-icon::before,
-.glyph-button.is-sm:hover .glyph-icon::before,
+.glyph-button.is-sm:hover:not(:disabled) .glyph-icon::before,
 .glyph-button.is-sm.is-active .glyph-icon::after,
-.glyph-button.is-sm:hover .glyph-icon::after {
+.glyph-button.is-sm:hover:not(:disabled) .glyph-icon::after {
     left: 0px;
     height: 20px;
     width: 20px;

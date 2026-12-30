@@ -170,7 +170,7 @@ async function add() {
           <option v-for="c in inventory.characters" :key="c.id" :value="c.id">{{ c.name }}</option>
         </select>
         <MoneyInput id="loot-amount" v-model="form.amount" label="Worth, each" hide-label placeholder="Worth" class="w-40" />
-        <GlyphButton type="submit" size="sm" icon="gem" :label="saving ? 'Adding…' : 'Add'" :disabled="saving" />
+        <GlyphButton type="submit" size="sm" icon="gem" :loading="saving" :label="saving ? 'Adding…' : 'Add'" :disabled="saving" />
       </div>
       <p v-if="error" class="text-sm text-red-700" role="alert">{{ error }}</p>
     </form>

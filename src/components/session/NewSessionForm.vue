@@ -189,7 +189,7 @@ async function submit() {
       <GlyphButton
         type="submit"
         :disabled="saving"
-        :label="saving ? 'Saving…' : 'Continue'"
+        :loading="saving" :label="saving ? 'Saving…' : 'Continue'"
         intent="success"
         iconType="material"
         :icon="IconArrowForward"

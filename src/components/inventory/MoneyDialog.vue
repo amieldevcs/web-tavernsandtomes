@@ -159,7 +159,7 @@ const MODES = [['spend', 'Spent'], ['gain', 'Received'], ['transfer', 'Transfer'
 
       <p v-if="error" class="tome-error sm:col-span-2" role="alert">{{ error }}</p>
       <div class="flex justify-end sm:col-span-2">
-        <ArcaneButton type="submit" size="sm" icon="gold-bar" :label="saving ? 'Saving…' : 'Save'" :disabled="saving" />
+        <ArcaneButton type="submit" size="sm" icon="gold-bar" :loading="saving" :label="saving ? 'Saving…' : 'Save'" :disabled="saving" />
       </div>
     </form>
   </TavernDialog>
