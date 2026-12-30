@@ -59,6 +59,9 @@ async function submit() {
     const max_hit_points = draft.value === '' ? null : draft.value
     if (await save(() => updateCharacter(props.character.id, { max_hit_points }), 'Maximum hit points saved')) close()
 }
+
+// For the round button on phones (SheetAbilities.vue).
+defineExpose({ edit, canEdit: computed(() => editable.value && highest.value !== null) })
 </script>
 
 <template>

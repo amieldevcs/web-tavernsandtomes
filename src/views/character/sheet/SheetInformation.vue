@@ -1,14 +1,18 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import GlyphButton from '@/components/common/GlyphButton.vue'
+import PageActions from '@/components/common/PageActions.vue'
 import CharacterPortrait from '@/components/characters/sheet/CharacterPortrait.vue'
 import ClassLevelsPanel from '@/components/characters/sheet/ClassLevelsPanel.vue'
 import PicturesForm from '@/components/characters/sheet/PicturesForm.vue'
 import RecordForm from '@/components/characters/sheet/RecordForm.vue'
 import SheetPanel from '@/components/characters/sheet/SheetPanel.vue'
 import Separator2 from '@/components/elements/Separator2.vue'
+import { useIsPhone } from '@/composables/useIsPhone'
 import { useSheetEditable } from '@/composables/useSheetEditor'
 import { classNames, spokenLanguages } from '@/lib/characterSheet'
+import { reveal } from '@/lib/reveal'
+import type { PageAction } from '@/types/pageAction'
 import type { CharacterSheet } from '@/types/character'
 
 // Section 1: who the character is.
@@ -26,18 +30,28 @@ const languages = computed(() => spokenLanguages(props.character))
 const editable = useSheetEditable()
 const editingRecord = ref(false)
 const editingPictures = ref(false)
+
+// The round button on phones. Not over an open form.
+const isPhone = useIsPhone()
+const recordPanel = ref<InstanceType<typeof SheetPanel> | null>(null)
+const picturesPanel = ref<InstanceType<typeof SheetPanel> | null>(null)
+const actions = computed<PageAction[]>(() => (editable.value && !editingRecord.value && !editingPictures.value ? [
+    { label: 'Edit Record', icon: 'quill-ink', onClick: async () => { editingRecord.value = true; await reveal(recordPanel.value) } },
+    { label: 'Change Pictures', icon: 'helmet', tone: 'purple', onClick: async () => { editingPictures.value = true; await nextTick(); await reveal(picturesPanel.value) } },
+] : []))
 </script>
 
 <template>
+    <PageActions v-if="isPhone" :actions="actions" />
     <div class="grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <SheetPanel v-if="editingPictures" title="Pictures" icon="helmet" class="md:col-span-2">
+        <SheetPanel v-if="editingPictures" ref="picturesPanel" title="Pictures" icon="helmet" class="md:col-span-2">
             <PicturesForm :character="character" @done="editingPictures = false" />
         </SheetPanel>
 
         <div>
             <CharacterPortrait :src="character.character_image_url" :name="character.character_name" />
             <div v-if="editable && !editingPictures" class="mt-6 text-center">
-                <GlyphButton label="Change Pictures" size="sm" intent="secondary" icon="quill-ink" @click="editingPictures = true" />
+                <GlyphButton label="Change Pictures" size="sm" intent="secondary" icon="quill-ink" phoneIcon @click="editingPictures = true" />
             </div>
         </div>
 
@@ -50,7 +64,7 @@ const editingPictures = ref(false)
                 <Separator2 padding="pt-2 pb-4" />
             </header>
 
-            <SheetPanel title="Character Record" icon="scroll-unfurled">
+            <SheetPanel ref="recordPanel" title="Character Record" icon="scroll-unfurled">
                 <RecordForm v-if="editingRecord" :character="character" @done="editingRecord = false" />
                 <template v-else>
                 <dl class="divide-y divide-paper-edge/50">
@@ -67,7 +81,7 @@ const editingPictures = ref(false)
                     </div>
                 </dl>
                 <div v-if="editable" class="mt-3 flex justify-end">
-                    <GlyphButton label="Edit Record" size="sm" intent="secondary" icon="quill-ink" @click="editingRecord = true" />
+                    <GlyphButton label="Edit Record" size="sm" intent="secondary" icon="quill-ink" phoneIcon @click="editingRecord = true" />
                 </div>
                 </template>
             </SheetPanel>

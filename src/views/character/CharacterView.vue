@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { RouterView, useRouter } from 'vue-router'
+import { RouterView, useRoute, useRouter } from 'vue-router'
 import GlyphButton from '@/components/common/GlyphButton.vue'
 import SheetSidebar from '@/components/characters/sheet/SheetSidebar.vue'
 import { fetchCharacterSheet } from '@/api/characters'
 import { provideSheetEditor } from '@/composables/useSheetEditor'
+import { useIsPhone } from '@/composables/useIsPhone'
+import { useSwipe } from '@/composables/useSwipe'
+import { PARTY_SHEET_SECTIONS, SHEET_SECTIONS } from '@/lib/characterSheet'
 import { parseApiError } from '@/lib/error'
 import { useCampaignStore } from '@/stores/campaign'
 import type { CharacterSheet } from '@/types/character'
@@ -63,11 +66,23 @@ watch(
         if (props.characterId !== undefined && campaign.hasCampaign) router.replace({ name: 'campaign' })
     },
 )
+
+// Phones: swipe to the next or previous section, in the order of the buttons (SheetSidebar.vue).
+const isPhone = useIsPhone()
+const route = useRoute()
+const sheet = ref<HTMLElement | null>(null)
+useSwipe(sheet, (step) => {
+    // An open form (it has a save button) would lose what was typed.
+    if (!isPhone.value || sheet.value?.querySelector('form [type="submit"]')) return
+    const sections = props.characterId === undefined ? SHEET_SECTIONS : PARTY_SHEET_SECTIONS
+    const next = sections[sections.findIndex((s) => s.route === route.name) + step]
+    if (next) router.push({ name: next.route })
+})
 </script>
 
 <template>
     <div v-if="character" class="grid grid-cols-1 items-start gap-6 xl:grid-cols-4">
-        <div class="sheet-frame parchment-sheet min-w-0 xl:col-span-3">
+        <div ref="sheet" data-motion class="sheet-frame parchment-sheet min-w-0 xl:col-span-3">
             <!-- key: a different character starts every section fresh (the diary's open form...) -->
             <RouterView v-slot="{ Component }">
                 <component :is="Component" :key="character.id" :character="character" />
@@ -101,10 +116,10 @@ watch(
     border-radius: 4px;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 767.98px) {
     .sheet-frame {
-        border-width: 24px;
-        border-image-width: 24px;
+        border-width: 13px;
+        border-image-width: 13px;
     }
 }
 </style>
