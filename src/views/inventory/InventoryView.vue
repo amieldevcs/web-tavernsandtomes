@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useMediaQuery } from '@vueuse/core'
 import { RouterLink } from 'vue-router'
 import inventoryImage from '@/assets/icons/armor-gold.png'
 import ArcaneButton from '@/components/common/ArcaneButton.vue'
 import GlyphButton from '@/components/common/GlyphButton.vue'
 import RpgIcon from '@/components/common/RpgIcon.vue'
-import TavernDialog from '@/components/common/TavernDialog.vue'
 import Panel from '@/components/elements/Panel.vue'
 import PanelTitle from '@/components/elements/PanelTitle.vue'
 import AddItemDialog from '@/components/inventory/AddItemDialog.vue'
@@ -18,9 +16,10 @@ import ItemPanel from '@/components/inventory/ItemPanel.vue'
 import ItemRow from '@/components/inventory/ItemRow.vue'
 import LedgerTable from '@/components/inventory/LedgerTable.vue'
 import MoneyDialog from '@/components/inventory/MoneyDialog.vue'
+import ListWithCard from '@/components/tome/ListWithCard.vue'
 import { useItemRemoval } from '@/composables/useItemRemoval'
 import { useSessionAccess } from '@/composables/useSessionAccess'
-import { emptyFilters, filterItems, totalQuantity } from '@/lib/items'
+import { emptyFilters, filterItems, groupItems, totalQuantity } from '@/lib/items'
 import { formatMoney } from '@/lib/money'
 import { useAuthStore } from '@/stores/auth'
 import { useCampaignStore } from '@/stores/campaign'
@@ -28,7 +27,7 @@ import { useInventoryStore } from '@/stores/inventory'
 import type { PanelTitleSettings } from '@/types/panelTitle'
 
 // Inventory: what the party owns (the masterlist), what each character has, and the ledger.
-const props = withDefaults(defineProps<{ tab?: 'party' | 'characters' | 'ledger' }>(), { tab: 'party' })
+withDefaults(defineProps<{ tab?: 'party' | 'characters' | 'ledger' }>(), { tab: 'party' })
 
 const store = useInventoryStore()
 const campaign = useCampaignStore()
@@ -58,6 +57,8 @@ watch(() => campaign.current?.campaign_id, () => {
 }, { immediate: true })
 
 const shown = computed(() => filterItems(store.items, filters.value))
+// By kind, unless a kind or an order was chosen: "rarest first" is about everything together.
+const groups = computed(() => (filters.value.group === 'all' && filters.value.sort === 'name' ? groupItems(shown.value) : [{ label: '', items: shown.value }]))
 const filtered = computed(() => JSON.stringify(filters.value) !== JSON.stringify(emptyFilters()))
 const tags = computed(() => [...new Set(store.items.flatMap((i) => i.tags))].sort())
 const worth = computed(() => shown.value.reduce((sum, i) => sum + (i.own_value_cp ?? 0) * i.quantity, 0))
@@ -71,10 +72,6 @@ const character = computed(() =>
 // The full picture is only in the members list.
 const artOf = (id: number) => campaign.members.find((m) => m.character?.id === id)?.character?.character_image_url ?? null
 const isMine = (id: number | null) => id !== null && id === campaign.current?.my_character_id
-
-// The card sits beside the list when there is room, and opens over it otherwise.
-const isWide = useMediaQuery('(min-width: 1280px)')
-const cardOpen = computed({ get: () => !isWide.value && props.tab === 'party' && !!selected.value, set: (v) => { if (!v) selectedId.value = null } })
 
 function changed() {
   store.load()
@@ -116,34 +113,29 @@ const settings = computed<PanelTitleSettings>(() => ({
     </div>
 
     <!-- Party: the masterlist -->
-    <div v-else-if="tab === 'party'" class="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[minmax(0,1fr)_24rem]">
-      <section class="tome" aria-label="Items">
-        <ItemFilterBar v-model="filters" :characters="store.characters" :tags="tags" />
+    <ListWithCard v-else-if="tab === 'party'" label="Items" title="Item" :selected="!!selected" hint="Choose an item to read about it." @close="selectedId = null">
+      <ItemFilterBar v-model="filters" :characters="store.characters" :tags="tags" />
 
-        <p class="mb-2 flex flex-wrap justify-between gap-2 text-sm text-[#cdb994]" role="status">
-          <span>{{ totalQuantity(shown) }} items in {{ shown.length }} stacks<template v-if="worth">, loot worth {{ formatMoney(worth) }}</template></span>
-          <button v-if="filtered" type="button" class="underline" @click="filters = emptyFilters()">Clear filters</button>
-        </p>
+      <p class="mb-2 flex flex-wrap justify-between gap-2 text-sm text-[#cdb994]" role="status">
+        <span>{{ totalQuantity(shown) }} items in {{ shown.length }} stacks<template v-if="worth">, loot worth {{ formatMoney(worth) }}</template></span>
+        <button v-if="filtered" type="button" class="underline" @click="filters = emptyFilters()">Clear filters</button>
+      </p>
 
-        <div v-if="shown.length" class="grid gap-1.5">
+      <template v-for="g in groups" :key="g.label">
+        <h3 v-if="g.label" class="tome-heading">{{ g.label }} <small>{{ g.items.length }}</small></h3>
+        <div class="grid gap-1.5">
           <ItemRow
-            v-for="i in shown" :key="i.id" :item="i" :owner="nameOf(i.character_id)" :selected="i.id === selectedId" :removable="canManage"
+            v-for="i in g.items" :key="i.id" :item="i" :owner="nameOf(i.character_id)" :selected="i.id === selectedId" :removable="canManage"
             @open="selectedId = i.id === selectedId ? null : i.id" @remove="remove(i)"
           />
         </div>
-        <p v-else class="py-10 text-center text-[#cdb994]">{{ filtered ? 'Nothing matches these filters.' : 'Nobody owns anything yet.' }}</p>
-      </section>
+      </template>
+      <p v-if="!shown.length" class="py-10 text-center text-[#cdb994]">{{ filtered ? 'Nothing matches these filters.' : 'Nobody owns anything yet.' }}</p>
 
-      <aside v-if="isWide" class="sticky top-24 max-h-[calc(100dvh-11rem)] overflow-y-auto rounded-[10px]" aria-label="Selected item">
+      <template #card>
         <ItemPanel v-if="selected" :item="selected" :owner="nameOf(selected.character_id) ?? 'Party inventory'" :can-wear="canManage || isMine(selected.character_id)" :can-manage="canManage" @changed="changed" />
-        <div v-else class="tome grid min-h-72 place-items-center text-center text-[#cdb994]">
-          <div><RpgIcon name="book" class="text-6xl text-gold/60" /><p class="mt-3">Choose an item to read about it.</p></div>
-        </div>
-      </aside>
-      <TavernDialog v-model:open="cardOpen" title="Item" size="sm">
-        <ItemPanel v-if="selected" :item="selected" :owner="nameOf(selected.character_id) ?? 'Party inventory'" :can-wear="canManage || isMine(selected.character_id)" :can-manage="canManage" @changed="changed" />
-      </TavernDialog>
-    </div>
+      </template>
+    </ListWithCard>
 
     <!-- Characters: what each of them wears and carries -->
     <template v-else-if="tab === 'characters'">
@@ -174,15 +166,3 @@ const settings = computed<PanelTitleSettings>(() => ({
     <MoneyDialog v-if="canEditLedger" v-model:open="money" @changed="changed" />
   </template>
 </template>
-
-<style scoped>
-.tome {
-  border: 1px solid var(--color-timber);
-  border-radius: 8px;
-  outline: 1px solid #ca901140;
-  outline-offset: -6px;
-  background: radial-gradient(at 50% 0, #3b2618, transparent 60%), var(--color-dark-brown);
-  padding: 1.1rem;
-  color: var(--color-parchment);
-}
-</style>

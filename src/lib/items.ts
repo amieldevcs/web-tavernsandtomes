@@ -251,3 +251,10 @@ export function filterItems(items: OwnedItem[], f: ItemFilters): OwnedItem[] {
     .filter(matches)
     .sort(sorts[f.sort])
 }
+
+// The list under headings. Every item is in exactly one of these ('consumable' overlaps, so not that).
+export function groupItems(items: OwnedItem[]): { label: string; items: OwnedItem[] }[] {
+  return (['weapon', 'armor', 'accessory', 'potion', 'other'] as const)
+    .map((key) => ({ label: GROUPS[key].label, items: items.filter(GROUPS[key].test) }))
+    .filter((g) => g.items.length)
+}

@@ -439,6 +439,19 @@ html,
     initial-value: 0deg;
 }
 
+/* Spells: the same three colours, by school (lib/spells.ts > spellClass()). They use the names of
+   the items, so rows, cards and pictures work for both. */
+.spell-abjuration { --rarity: #e4dccf; --rarity-text: #fbf6ec; } /* pearl */
+.spell-conjuration { --rarity: #2f86f0; --rarity-text: #8cc0ff; } /* blue */
+.spell-divination { --rarity: #aee81f; --rarity-text: #d8ff7a; } /* lime */
+.spell-enchantment { --rarity: #239a48; --rarity-text: #6fd98d; } /* green, darker than the lime */
+.spell-evocation { --rarity: #e32222; --rarity-text: #ff857c; } /* red */
+.spell-illusion { --rarity: #a04ff2; --rarity-text: #d0a6ff; } /* purple */
+.spell-transmutation { --rarity: #ff9a24; --rarity-text: var(--color-shine); } /* orange and shine */
+/* Black, like the one-of-a-kind items: black behind the row, and a grey line and name so they can
+   still be seen on dark leather. */
+.spell-necromancy { --rarity: #77717f; --rarity-text: #bdb7c6; --rarity-fill: #000; --rarity-strength: 92%; }
+
 /* A strip of dark leather that glows in the item's colour from the left. */
 .item-leather {
     background:
@@ -492,3 +505,62 @@ html,
 .tome-button.is-danger { border-color: #a8372e; color: #ffb3aa; }
 .tome-button.is-danger:hover:not(:disabled) { background: #5b1a17; box-shadow: 0 0 10px #f1453466; }
 .tome-error { font-size: 0.85rem; color: #ff9d92; }
+
+/* A page of the tome: the dark leather that lists of items and spells lie on. */
+.tome {
+    border: 1px solid var(--color-timber);
+    border-radius: 8px;
+    outline: 1px solid #ca901140;
+    outline-offset: -6px;
+    background: radial-gradient(at 50% 0, #3b2618, transparent 60%), var(--color-dark-brown);
+    padding: 1.1rem;
+    color: var(--color-parchment);
+}
+/* The heading of a group in such a list: "Weapons 4", "1st level 6". */
+.tome-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 1rem 0 0.4rem;
+    font-family: var(--font-tavern);
+    font-size: 1.1rem;
+    color: var(--color-shine);
+}
+.tome-heading:first-child { margin-top: 0; }
+.tome-heading::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, #ca901199, transparent); }
+.tome-heading small { font-family: inherit; font-size: 0.85rem; color: #cdb994; }
+
+/* A small square button at the end of a row. */
+.tome-small {
+    display: grid;
+    flex: none;
+    width: 1.6rem;
+    height: 1.6rem;
+    margin-right: 0.6rem;
+    place-items: center;
+    border: 1px solid #6a553a;
+    border-radius: 3px;
+    color: #cdb994;
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+.tome-small:hover, .tome-small:focus-visible { border-color: var(--color-gold); background: #5a3a22; color: var(--color-shine); }
+.tome-small.is-danger:hover, .tome-small.is-danger:focus-visible { border-color: #f14534; background: #5b1a17; color: #ffd4ce; }
+.tome-small:disabled { opacity: 0.5; cursor: wait; }
+
+.tome-tag {
+  border: 1px solid;
+  border-radius: 3px;
+  padding: 0 0.4rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.55;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+.tome-tag.magic { border-color: #a55cf0; background: #351c4d; color: #dcbcff; }
+.tome-tag.attuned { border-color: #51d8fe; background: #0f3b4a; color: #a5ebff; box-shadow: 0 0 6px #51d8fe66; }
+.tome-tag.needs { border-color: #4c7d8d; background: #14262d; color: #a9cdd9; }
+.tome-tag.quest { border-color: var(--color-gold); background: #4a3408; color: var(--color-shine); }
+.tome-tag.plain { border-color: #6a553a; background: #2b1c12; color: #dccbb0; }
+.tome-tag.ready { border-color: #55f4c7; background: #10392f; color: #a9f7de; }

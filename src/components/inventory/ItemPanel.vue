@@ -3,15 +3,14 @@ import { computed, ref, watch } from 'vue'
 import {
   faHandHolding, faPen, faShieldHalved, faTrash, faWandMagicSparkles, faWineBottle, faXmark,
 } from '@fortawesome/free-solid-svg-icons'
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import ArcaneButton from '@/components/common/ArcaneButton.vue'
 import TavernDialog from '@/components/common/TavernDialog.vue'
+import TomeActions, { type TomeAction } from '@/components/tome/TomeActions.vue'
 import EditItemDialog from './EditItemDialog.vue'
 import ItemCard from './ItemCard.vue'
 import { moveItem, setAttuned, setSlot, useUp } from '@/api/inventory'
 import { useItemRemoval } from '@/composables/useItemRemoval'
 import { parseApiError } from '@/lib/error'
-import type { ArcaneColor } from '@/lib/intent'
 import { SLOT_INFO, isUsable } from '@/lib/items'
 import { useInventoryStore } from '@/stores/inventory'
 import { useToastStore } from '@/stores/toast'
@@ -72,44 +71,32 @@ function ask(what: 'equip' | 'give') {
   if (!store.data) store.load() // on the character sheet nobody loaded the party yet
 }
 
-interface Action { key: string; label: string; icon: IconDefinition; color: ArcaneColor; run: () => unknown }
-const groups = computed<Action[][]>(() => {
+const groups = computed(() => {
   const i = props.item
   const worn = props.canWear && i.character_id !== null
-  return [
-    [
-      ...(worn && i.is_equipped ? [{ key: 'unequip', label: 'Unequip', icon: faXmark, color: 'orange' as const, run: () => equip(null) }] : []),
-      // One place it can go: nothing to ask.
-      ...(worn && !i.is_equipped && i.slots.length
-        ? [{ key: 'equip', label: 'Equip', icon: faShieldHalved, color: 'shine' as const, run: () => (i.slots.length === 1 ? equip(i.slots[0]!) : ask('equip')) }] : []),
-      ...(worn && (i.requires_attunement || i.is_attuned) ? [{
-        key: 'attune', label: i.is_attuned ? 'End attunement' : 'Attune', icon: faWandMagicSparkles, color: 'blue' as const,
-        run: () => run(() => setAttuned(id(), !i.is_attuned), i.is_attuned ? 'Attunement ended' : 'Attuned'),
-      }] : []),
-      ...(props.canWear && isUsable(i) ? [{ key: 'use', label: 'Use one', icon: faWineBottle, color: 'green' as const, run: () => run(() => useUp(id()), 'Used') }] : []),
-    ],
-    props.canManage ? [
-      { key: 'give', label: 'Give to…', icon: faHandHolding, color: 'purple', run: () => ask('give') },
-      { key: 'edit', label: 'Edit', icon: faPen, color: 'cyan', run: () => (editing.value = true) },
-      { key: 'remove', label: 'Remove', icon: faTrash, color: 'red', run: () => remove(i) },
-    ] : [],
-  ].filter((g) => g.length) as Action[][]
+  const use: TomeAction[] = [
+    ...(worn && i.is_equipped ? [{ key: 'unequip', label: 'Unequip', icon: faXmark, color: 'orange' as const, run: () => equip(null) }] : []),
+    // One place it can go: nothing to ask.
+    ...(worn && !i.is_equipped && i.slots.length
+      ? [{ key: 'equip', label: 'Equip', icon: faShieldHalved, color: 'shine' as const, run: () => (i.slots.length === 1 ? equip(i.slots[0]!) : ask('equip')) }] : []),
+    ...(worn && (i.requires_attunement || i.is_attuned) ? [{
+      key: 'attune', label: i.is_attuned ? 'End attunement' : 'Attune', icon: faWandMagicSparkles, color: 'blue' as const, active: i.is_attuned,
+      run: () => run(() => setAttuned(id(), !i.is_attuned), i.is_attuned ? 'Attunement ended' : 'Attuned'),
+    }] : []),
+    ...(props.canWear && isUsable(i) ? [{ key: 'use', label: 'Use one', icon: faWineBottle, color: 'green' as const, run: () => run(() => useUp(id()), 'Used') }] : []),
+  ]
+  const manage: TomeAction[] = props.canManage ? [
+    { key: 'give', label: 'Give to…', icon: faHandHolding, color: 'purple', run: () => ask('give') },
+    { key: 'edit', label: 'Edit', icon: faPen, color: 'cyan', run: () => (editing.value = true) },
+    { key: 'remove', label: 'Remove', icon: faTrash, color: 'red', run: () => remove(i) },
+  ] : []
+  return [{ label: 'Use this item', actions: use }, { label: 'Manage this item', actions: manage }].filter((g) => g.actions.length)
 })
 </script>
 
 <template>
   <ItemCard :item="item" :owner="owner">
-    <div v-if="groups.length" class="actions">
-      <div v-for="(group, n) in groups" :key="n" class="group" role="group" :aria-label="n === 0 && canWear ? 'Use this item' : 'Manage this item'">
-        <span v-for="a in group" :key="a.key" class="action">
-          <ArcaneButton
-            label="" size="sm" :icon="a.icon" icon-type="fontawesome" :arcane-color="a.color" :aria-label="a.label" :disabled="saving"
-            :active="a.key === 'attune' && item.is_attuned" @click="a.run()"
-          />
-          <span class="tip" aria-hidden="true">{{ a.label }}</span>
-        </span>
-      </div>
-    </div>
+    <TomeActions :groups="groups" :disabled="saving" />
     <p v-if="error && !asking" class="tome-error text-center" role="alert">{{ error }}</p>
 
     <TavernDialog v-model:open="askOpen" :title="asking === 'give' ? 'Give to' : 'Equip where?'" size="sm">
@@ -133,29 +120,3 @@ const groups = computed<Action[][]>(() => {
     <EditItemDialog v-if="canManage" v-model:open="editing" :item="item" @changed="emit('changed')" />
   </ItemCard>
 </template>
-
-<style scoped>
-.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem 0; }
-.group { display: flex; gap: 0.4rem; padding: 0 0.8rem; }
-.group + .group { border-left: 1px solid #ca901166; }
-.action { position: relative; }
-.tip {
-  position: absolute;
-  bottom: calc(100% + 6px);
-  left: 50%;
-  z-index: 3;
-  border: 1px solid var(--color-gold);
-  border-radius: 3px;
-  background: var(--color-leather);
-  padding: 0.1rem 0.5rem;
-  color: var(--color-cream);
-  font-family: var(--font-tavern);
-  font-size: 0.85rem;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateX(-50%);
-  transition: opacity 0.15s;
-}
-.action:hover .tip, .action:focus-within .tip { opacity: 1; }
-</style>

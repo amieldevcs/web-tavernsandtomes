@@ -10,7 +10,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
-**Current version: v0.8.13** (see [CHANGELOG.md](CHANGELOG.md)).
+**Current version: v0.9.0** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## ✨ What it does today
 
@@ -38,6 +38,13 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 - Equip, attune, use, give, edit or remove an item with the icons on its card.
 - **Ledger**: every coin that came in or went out, for the party and each character. Purses keep the coins they were given: 100 silver only becomes 10 gold with **Exchange**, at a money changer.
 - Admins, the DM and story writers can edit an item's information for their campaign. Admins and story writers can add items and **homebrew** with a picture, and write in the ledger.
+
+### ✨ Spells
+- Lists that fit your class: **Spells Known**, a wizard's **Spellbook**, **Prepared**, what your subclass gives (Domain, Circle, Oath, Patron…) and **Learn Spells**.
+- Your **spell save DC**, **spell attack**, spell counts and slots stay in view while you scroll, with how each number is made up.
+- **Spell slots** are little flames. Click one to use it and it goes out; click again, or **Restore all**, to light it again.
+- Each spell has a card in the colour of its school, with its casting time, range, components, damage for the slot you pick, and description. Prepared spells have a bright edge in the list.
+- Look at your party members' spells, read-only.
 
 ### 📜 Game sessions
 - **Every session of the campaign**, newest first, with its number, title, date, party gold, an **In Progress / Done** status and a summary block. The summary is ready for an AI recap later.
@@ -94,7 +101,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-Taverns & Tomes is live on Vercel, with tests on every pull request and a new live version for every GitHub release. Version 0.8.13 keeps uploaded pictures on Cloudflare R2, so they show on the live site. Next come the dashboard, the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
+Taverns & Tomes is live on Vercel, with tests on every pull request and a new live version for every GitHub release. Version 0.9.0 adds spells: what each character knows and has prepared, with their spell slots, save DC and attack. Next come the dashboard, the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
 
 ## 🗺️ Roadmap / To-do
 
@@ -131,7 +138,9 @@ Taverns & Tomes is live on Vercel, with tests on every pull request and a new li
 - [ ] **Class saving throws**: tick the saving throws a class is proficient in automatically.
 - [ ] **Hit points**: record damage and healing, so the party cards show who is hurt.
 - [ ] **Remove a member** from a campaign
-- [ ] **Spells** page
+- [x] **Spells** page
+- [ ] **More spells**: from setting books, and those that feats, races and invocations give.
+- [ ] **Casting a spell** uses its slot, from the Spells page and the session's Cast Spell log.
 
 ### Polish
 - [ ] Touch-friendly drag and drop for the log on tablets.
@@ -218,9 +227,11 @@ src/
 │   ├── elements/   # Panel, PanelTitle, Separator…
 │   ├── campaign/   # PartyMembers, invitations…
 │   ├── inventory/  # ItemCard, ItemPanel, CharacterGear, LedgerTable, ItemPicker…
+│   ├── spells/     # SpellRow, SpellCard, SpellStats, SpellSlot, SpellFilterBar…
+│   ├── tome/       # The rows, cards and layout that inventory and spells share
 │   └── session/    # SessionToolbar (quick logs), QuickLogPanel, SessionLog, SessionLogWindow, InitiativeDialog…
-├── composables/    # useSessionAccess, useCampaignRoles
-├── lib/            # Pure logic + its tests: quickLog, combat, initiative, sessionLog, characters, items, money
+├── composables/    # useSessionAccess, useCampaignRoles, useSpells
+├── lib/            # Pure logic + its tests: quickLog, combat, initiative, sessionLog, characters, items, spells, money
 ├── stores/         # Pinia: auth, campaign, gameSession, inventory, sessionDraft
 ├── types/          # Shared TypeScript types matching the API resources
 └── views/          # Pages (session/GameSessionView, session/NewSessionView…)
