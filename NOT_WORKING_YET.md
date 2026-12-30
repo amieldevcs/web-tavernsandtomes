@@ -18,10 +18,15 @@ built: connect its control, and take it off this list.
 
 | Where | Control | What happens |
 |---|---|---|
-| Session page | Characters Present | The choice is gone after a reload: the API can't save it yet |
 | Session page | Forgotten Realms and Real world location | Changes made here are not saved. What was typed in the New Session form is |
 | Game Sessions | Session Summary | Shows lorem ipsum when a session has no summary, and there is no field to write one |
 | `/about` | The page itself | Empty. Nothing links to it |
+
+## Ideas for later
+
+| Where | Idea | Now |
+|---|---|---|
+| Campaign settings (DM) | Enemy initiative: one roll for each monster, or one for a group of identical ones (the rulebook's way) | Always one for each |
 
 ## Connected on 2026-12-30
 
@@ -34,3 +39,4 @@ built: connect its control, and take it off this list.
 | Sidebar | "Seated as" card | Your character sheet |
 | Header on phones | Menu button | Opens the sidebar |
 | `/character-sheets` | Old address | Your character sheet (it showed the dashboard) |
+| New Session form | Characters Present | Moved here from the session page, and saved with the session |
