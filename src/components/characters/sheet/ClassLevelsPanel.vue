@@ -163,7 +163,7 @@ const problem = computed(() => Object.values(errors.value)[0]?.[0] ?? message.va
                     <span v-if="total !== character.level" class="ms-2 font-sans text-xs font-normal text-almond">was {{ character.level }}</span>
                 </p>
                 <GlyphButton
-                    v-if="editable" label="Multi-class" size="sm" intent="secondary" icon="crossed-swords"
+                    v-if="editable" label="Multi-class" size="sm" intent="secondary" icon="crossed-swords" phoneIcon
                     :disabled="total >= MAX_LEVEL || !classes.length" @click="addClass"
                 />
             </div>

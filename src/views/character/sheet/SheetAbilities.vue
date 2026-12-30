@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import GlyphButton from '@/components/common/GlyphButton.vue'
+import PageActions from '@/components/common/PageActions.vue'
 import AbilitiesForm from '@/components/characters/sheet/AbilitiesForm.vue'
 import AbilityBlock from '@/components/characters/sheet/AbilityBlock.vue'
 import HitPointsPanel from '@/components/characters/sheet/HitPointsPanel.vue'
 import SheetHeading from '@/components/characters/sheet/SheetHeading.vue'
 import SheetPanel from '@/components/characters/sheet/SheetPanel.vue'
+import { useIsPhone } from '@/composables/useIsPhone'
 import { useSheetEditable } from '@/composables/useSheetEditor'
 import { ABILITIES, abilityModifier, formatModifier } from '@/lib/abilities'
 import { armorClass, classNames, hitDice, passivePerception } from '@/lib/characterSheet'
+import { reveal } from '@/lib/reveal'
+import type { PageAction } from '@/types/pageAction'
 import type { CharacterSheet } from '@/types/character'
 
 // Section 2: abilities in one column, combat numbers in the other. Scores, saving throws and skills
@@ -18,6 +22,15 @@ const props = defineProps<{ character: CharacterSheet }>()
 
 const editable = useSheetEditable()
 const editing = ref(false)
+
+// The round button on phones. Not over an open form.
+const isPhone = useIsPhone()
+const abilitiesPanel = ref<InstanceType<typeof SheetPanel> | null>(null)
+const hitPoints = ref<InstanceType<typeof HitPointsPanel> | null>(null)
+const actions = computed<PageAction[]>(() => (editable.value && !editing.value ? [
+    { label: 'Edit Abilities', icon: 'quill-ink', onClick: () => { editing.value = true; reveal(abilitiesPanel.value) } },
+    ...(hitPoints.value?.canEdit ? [{ label: 'Edit Hit Points', icon: 'health', intent: 'danger' as const, onClick: () => { hitPoints.value?.edit(); reveal(hitPoints.value) } }] : []),
+] : []))
 
 const stats = computed(() => {
     const c = props.character
@@ -34,14 +47,15 @@ const conModifier = computed(() => formatModifier(abilityModifier(props.characte
 </script>
 
 <template>
+    <PageActions v-if="isPhone" :actions="actions" />
     <SheetHeading title="Abilities & Skills" eyebrow="Body, mind and spirit" />
 
     <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
-        <SheetPanel title="Abilities" icon="muscle-up">
+        <SheetPanel ref="abilitiesPanel" title="Abilities" icon="muscle-up">
             <AbilitiesForm v-if="editing" :character="character" @done="editing = false" />
             <template v-else>
                 <div v-if="editable" class="flex justify-end">
-                    <GlyphButton label="Edit Abilities" size="sm" intent="secondary" icon="quill-ink" @click="editing = true" />
+                    <GlyphButton label="Edit Abilities" size="sm" intent="secondary" icon="quill-ink" phoneIcon @click="editing = true" />
                 </div>
                 <div class="divide-y divide-paper-edge">
                     <AbilityBlock v-for="a in ABILITIES" :key="a.key" :character="character" :ability="a" />
@@ -65,7 +79,7 @@ const conModifier = computed(() => formatModifier(abilityModifier(props.characte
                 </dl>
             </SheetPanel>
 
-            <HitPointsPanel :character="character" />
+            <HitPointsPanel ref="hitPoints" :character="character" />
 
             <SheetPanel title="Hit Dice" icon="perspective-dice-random">
                 <div class="text-center">

@@ -76,7 +76,7 @@ function close() {
   <section
     aria-label="Notifications"
     aria-live="polite"
-    class="fixed right-4 bottom-4 z-60 w-[min(22rem,calc(100vw-2rem))] transition-[height] duration-300"
+    class="fixed right-4 bottom-[calc(var(--bottom-now)+1rem)] z-60 w-[min(22rem,calc(100vw-2rem))] transition-[height] duration-300"
     :style="{ height: `${containerHeight}px` }"
     @mouseenter="open"
     @mouseleave="close"

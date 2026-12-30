@@ -1,30 +1,32 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { faPen, faRightLeft } from '@fortawesome/free-solid-svg-icons'
-import ArcaneButton from '@/components/common/ArcaneButton.vue'
+import { faRightLeft } from '@fortawesome/free-solid-svg-icons'
+import PageActions from '@/components/common/PageActions.vue'
+import RpgIcon from '@/components/common/RpgIcon.vue'
 import TavernDialog from '@/components/common/TavernDialog.vue'
 import Tooltip from '@/components/common/Tooltip.vue'
 import CharacterPortrait from '@/components/characters/sheet/CharacterPortrait.vue'
 import SheetPanel from '@/components/characters/sheet/SheetPanel.vue'
 import AddItemDialog from './AddItemDialog.vue'
-import CoinPurse from './CoinPurse.vue'
+import CharacterBag from './CharacterBag.vue'
 import EquippedTip from './EquippedTip.vue'
 import GameIcon from './GameIcon.vue'
 import ItemPanel from './ItemPanel.vue'
 import ItemPicture from './ItemPicture.vue'
 import ItemRow from './ItemRow.vue'
 import MoneyDialog from './MoneyDialog.vue'
+import PotionPouch from './PotionPouch.vue'
 import { setSlot } from '@/api/inventory'
-import {
-  RARITY_LABELS, SLOT_INFO, SORT_LIST, countAttuned, countMagical, emptyFilters, filterItems, isPotion, isTwoHanded, itemClass, totalQuantity,
-} from '@/lib/items'
+import { SLOT_INFO, countAttuned, countMagical, isPotion, isTwoHanded, itemClass, totalQuantity } from '@/lib/items'
 import type { CoinCounts } from '@/lib/money'
+import { useIsPhone } from '@/composables/useIsPhone'
 import { useItemRemoval } from '@/composables/useItemRemoval'
 import { useSessionAccess } from '@/composables/useSessionAccess'
 import { useCampaignStore } from '@/stores/campaign'
 import { useToastStore } from '@/stores/toast'
-import { RARITIES, type ItemLimits, type OwnedItem, type Slot } from '@/types/inventory'
+import type { PageAction } from '@/types/pageAction'
+import type { ItemLimits, OwnedItem, Slot } from '@/types/inventory'
 
 // Everything one character has, in three columns: their picture, what they wear, and what they
 // carry (potion pouch, gold and bag).
@@ -45,15 +47,7 @@ const canWear = computed(() => props.isMine || canManage.value)
 const worn = computed(() => props.items.filter((i) => i.is_equipped))
 const bag = computed(() => props.items.filter((i) => !i.is_equipped))
 const pouch = computed(() => bag.value.filter(isPotion))
-const filters = ref(emptyFilters())
-const isFiltered = computed(() => !!filters.value.search.trim() || !!filters.value.rarity)
-const shown = computed(() => filterItems(bag.value.filter((i) => !isPotion(i)), filters.value))
-const groups = computed(() => [
-  { title: 'Weapons', items: shown.value.filter((i) => i.kind === 'weapon') },
-  { title: 'Armour & Shields', items: shown.value.filter((i) => i.kind === 'armor') },
-  { title: 'Accessories', items: shown.value.filter((i) => i.kind === 'accessory') },
-  { title: 'Everything Else', items: shown.value.filter((i) => i.kind === 'other') },
-].filter((g) => g.items.length))
+const rest = computed(() => bag.value.filter((i) => !isPotion(i)))
 
 const attuned = computed(() => countAttuned(props.items))
 const overAttuned = computed(() => attuned.value > props.limits.attunement)
@@ -79,6 +73,24 @@ const sections = computed(() => [
 ])
 
 const cellLabel = (c: Cell) => (c.item ? `${SLOT_INFO[c.slot].label}: ${c.item.name}${c.ghost ? ' (two-handed)' : ''}` : `${SLOT_INFO[c.slot].label}: empty`)
+
+// ---- What they carry -------------------------------------------------------------------------
+
+const isPhone = useIsPhone()
+const carrying = ref<'pouch' | 'bag' | null>(null)
+const carryOpen = computed({ get: () => isPhone.value && !!carrying.value, set: (v) => { if (!v) carrying.value = null } })
+// The round button.
+const actions = computed<PageAction[]>(() => [
+  { label: 'Potion Pouch', icon: 'potion', intent: 'danger', onClick: () => { carrying.value = 'pouch' } },
+  { label: 'Inventory', icon: 'ammo-bag', tone: 'cyan', onClick: () => { carrying.value = 'bag' } },
+  ...(canAddItems.value ? [{ label: 'Add Item', icon: 'health-increase', intent: 'success' as const, onClick: () => { adding.value = true } }] : []),
+  ...(canEditLedger.value ? [{ label: 'Spend or receive gold', icon: 'gold-bar', onClick: () => { money.value = true } }] : []),
+])
+const pouchProps = computed(() => ({ items: pouch.value, limit: props.limits.potion_pouch, removable: canManage.value }))
+const bagProps = computed(() => ({
+  items: rest.value, coins: props.character.coins, name: props.character.name,
+  canManage: canManage.value, canAddItems: canAddItems.value, canEditLedger: canEditLedger.value,
+}))
 
 // ---- Dialogs --------------------------------------------------------------------------------
 
@@ -135,8 +147,20 @@ async function fill(item: OwnedItem) {
 </script>
 
 <template>
+  <PageActions v-if="isPhone" :actions="actions" />
   <div class="gear">
     <div class="columns">
+      <!-- Phones: what they carry is behind two buttons on top, each opening a full screen. -->
+      <div v-if="isPhone" class="grid grid-cols-2 gap-2">
+        <button type="button" class="carry press" aria-haspopup="dialog" @click="carrying = 'pouch'">
+          <RpgIcon name="potion" class="text-2xl leading-none text-shine" />
+          <span>Potion Pouch <small>{{ totalQuantity(pouch) }} of {{ limits.potion_pouch }}</small></span>
+        </button>
+        <button type="button" class="carry press" aria-haspopup="dialog" @click="carrying = 'bag'">
+          <RpgIcon name="ammo-bag" class="text-2xl leading-none text-shine" />
+          <span>Inventory <small>{{ totalQuantity(rest) }} {{ totalQuantity(rest) === 1 ? 'item' : 'items' }}</small></span>
+        </button>
+      </div>
       <!-- 1. Who -->
       <div class="who">
         <CharacterPortrait :src="character.image" :name="character.name" />
@@ -174,7 +198,7 @@ async function fill(item: OwnedItem) {
                 </template>
               </Tooltip>
               <button
-                v-if="canWear && c.slot === 'utility' && c.item?.kind === 'weapon'" type="button" class="swap on-cell" :disabled="saving"
+                v-if="canWear && c.slot === 'utility' && c.item?.kind === 'weapon'" type="button" class="paper-icon on-cell" :disabled="saving"
                 :aria-label="`Swap ${c.item.name} with the weapon in the right hand`" title="Swap with the weapon in the right hand" @click="swapWeapon(c.item)"
               ><FontAwesomeIcon :icon="faRightLeft" /></button>
               </div>
@@ -188,53 +212,22 @@ async function fill(item: OwnedItem) {
       </SheetPanel>
 
       <!-- 3. What they carry. As high as the other columns; the lists scroll. -->
-      <div class="carried">
+      <div v-if="!isPhone" class="carried">
         <div class="carried-inner">
-          <SheetPanel title="Potion Pouch" icon="potion" class="flex-none">
-            <p class="mb-2 text-center text-sm font-bold text-almond">{{ totalQuantity(pouch) }} of {{ limits.potion_pouch }} potions</p>
-            <div v-if="pouch.length" class="scroll max-h-44" tabindex="0" role="group" aria-label="Potions">
-              <ItemRow v-for="i in pouch" :key="i.id" :item="i" compact :removable="canManage" @open="openedId = i.id" @remove="remove(i)" />
-            </div>
-            <p v-else class="py-2 text-center text-sm text-almond">No potions in the pouch.</p>
-          </SheetPanel>
-
-          <SheetPanel title="Inventory" icon="ammo-bag" class="bag">
-            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <ArcaneButton v-if="canAddItems" size="sm" label="Add item" icon="health-increase" @click="adding = true" />
-              <CoinPurse bare :coins="character.coins" :title="`${character.name}'s Gold`" class="ms-auto">
-                <button v-if="canEditLedger" type="button" class="swap" aria-label="Spend or receive gold" title="Spend or receive gold" aria-haspopup="dialog" @click="money = true">
-                  <FontAwesomeIcon :icon="faPen" />
-                </button>
-              </CoinPurse>
-            </div>
-            <div class="mb-3 grid grid-cols-2 gap-2">
-              <input v-model="filters.search" type="search" aria-label="Search the inventory" placeholder="Search…" class="tome-input col-span-2" />
-              <select v-model="filters.rarity" aria-label="Rarity" class="tome-input">
-                <option value="">Every rarity</option><option v-for="x in RARITIES" :key="x" :value="x">{{ RARITY_LABELS[x] }}</option>
-              </select>
-              <select v-model="filters.sort" aria-label="Order by" class="tome-input">
-                <option v-for="[key, label] in SORT_LIST" :key="key" :value="key">{{ label }}</option>
-              </select>
-            </div>
-
-            <div class="scroll bag-list" tabindex="0" role="group" aria-label="Items">
-              <section v-for="g in groups" :key="g.title" class="mb-3 last:mb-0" :aria-label="g.title">
-                <h4 class="mb-1.5 font-playfair font-bold text-maroon">{{ g.title }}</h4>
-                <div class="grid gap-2">
-                  <ItemRow
-                    v-for="i in g.items" :key="i.id" :item="i" compact :warning="'is_proficient' in i && i.is_proficient === false ? 'Not proficient' : undefined"
-                    :removable="canManage" @open="openedId = i.id" @remove="remove(i)"
-                  />
-                </div>
-              </section>
-              <p v-if="!groups.length" class="py-4 text-center text-sm text-almond">{{ isFiltered ? 'Nothing matches.' : 'The bag is empty.' }}</p>
-            </div>
-          </SheetPanel>
+          <PotionPouch v-bind="pouchProps" class="flex-none" @open="openedId = $event.id" @remove="remove" />
+          <CharacterBag v-bind="bagProps" class="bag" @open="openedId = $event.id" @remove="remove" @add="adding = true" @money="money = true" />
         </div>
       </div>
     </div>
   </div>
 
+  <!-- Before the dialogs below, which open on top of it. -->
+  <TavernDialog v-model:open="carryOpen" :title="character.name" size="full">
+    <div class="parchment-sheet rounded p-2">
+      <PotionPouch v-if="carrying === 'pouch'" full v-bind="pouchProps" @open="openedId = $event.id" @remove="remove" />
+      <CharacterBag v-else full v-bind="bagProps" @open="openedId = $event.id" @remove="remove" @add="adding = true" @money="money = true" />
+    </div>
+  </TavernDialog>
   <TavernDialog v-model:open="cardOpen" title="Item" size="sm">
     <ItemPanel v-if="opened" :item="opened" :can-wear="canWear" :can-manage="canManage" @changed="emit('changed')" />
   </TavernDialog>
@@ -254,9 +247,6 @@ async function fill(item: OwnedItem) {
 .who { display: grid; align-content: start; gap: 1.5rem; }
 .who > :first-child { max-width: 15rem; }
 .carried-inner { display: flex; flex-direction: column; gap: 1.5rem; }
-.scroll { display: grid; align-content: start; gap: 0.5rem; overflow-y: auto; padding: 3px; }
-.scroll:focus-visible { outline: 2px solid var(--color-maroon); }
-.bag-list { max-height: 34rem; }
 
 @container (min-width: 40rem) {
   .columns { grid-template-columns: 12rem minmax(0, 1fr); }
@@ -268,7 +258,6 @@ async function fill(item: OwnedItem) {
   /* Taken out of the layout, so a full bag scrolls instead of stretching the page. */
   .carried-inner { position: absolute; inset: 0; }
   .bag { display: flex; min-height: 0; flex: 1; flex-direction: column; }
-  .bag-list { min-height: 0; max-height: none; flex: 1; }
 }
 
 .counter {
@@ -293,25 +282,26 @@ async function fill(item: OwnedItem) {
 .cells { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem 0.6rem; }
 .cell-line { display: flex; min-width: 0; align-items: center; gap: 0.5rem; }
 
-/* A small icon button on parchment: swap a weapon, change the gold. */
-.swap {
-  display: grid;
-  flex: none;
-  width: 1.75rem;
-  height: 1.75rem;
-  place-items: center;
-  border: 1px solid var(--color-gold);
-  border-radius: 4px;
-  background: var(--color-leather);
-  color: var(--color-shine);
-  font-size: 0.75rem;
-  cursor: pointer;
-}
 /* Over the corner of the picture, so it takes no room from the name. */
 .on-cell { position: absolute; right: -0.3rem; bottom: -0.45rem; z-index: 2; width: 1.6rem; height: 1.6rem; font-size: 0.7rem; }
-.swap:hover:not(:disabled) { box-shadow: 0 0 8px var(--color-gold); }
-.swap:focus-visible { outline: 2px solid var(--color-maroon); outline-offset: 2px; }
-.swap:disabled { opacity: 0.6; }
+/* Phones: opens the potion pouch or the inventory. */
+.carry {
+  display: flex;
+  min-height: 3.5rem;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid var(--color-gold);
+  border-radius: 5px;
+  background: linear-gradient(180deg, #4a3020, #2b1c12);
+  padding: 0.5rem 0.6rem;
+  color: var(--color-cream);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: left;
+}
+.carry small { display: block; font-weight: 400; color: #cdb994; }
+.carry:focus-visible { outline: 2px solid var(--color-maroon); outline-offset: 2px; }
 
 .cell {
   position: relative;

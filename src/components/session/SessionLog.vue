@@ -60,9 +60,10 @@ const initiative = computed(() => (props.event.details?.initiative ? sortInitiat
 </script>
 <template>
     <div class="p-2 flex flex-row items-start rounded-md bg-parchment/40" :class="{ 'entry-tinted': tint, 'entry-combat-end': isCombatEnd(event) }" :style="tint">
-        <div class="w-full flex justify-between gap-3">
+        <!-- Phones: the time and the buttons go below, so the text has the whole width. -->
+        <div class="w-full flex justify-between gap-3 max-md:flex-col max-md:gap-1">
             <div class="flex items-start min-w-0">
-                <div class="avatar me-4">
+                <div class="avatar me-4 max-md:me-2.5 max-md:origin-top-left">
                     <Avatar
                         :src="avatarUrl && !avatarBroken ? avatarUrl : undefined"
                         :alt="event.log_characters ? `${event.log_characters}'s profile picture` : ''"
@@ -71,7 +72,7 @@ const initiative = computed(() => (props.event.details?.initiative ? sortInitiat
                     />
                 </div>
                 <div class="session-entry max-w-[600px] min-w-0">
-                    <div class="session-entry--user mb-2">
+                    <div class="session-entry--user mb-2 max-md:mb-1">
                         <span v-if="event.log_characters" class="me-2">{{ event.log_characters }} —</span>
                         <!-- No icon on the badge: the icon sits on the timeline marker instead. -->
                         <Badge :label="look.label" :color="color" :class="{ 'log-badge': !preview }"/>
@@ -118,8 +119,8 @@ const initiative = computed(() => (props.event.details?.initiative ? sortInitiat
                     </template>
                 </div>
             </div>
-            <div class="session-logged-time flex shrink-0 flex-col items-end gap-1">
-                <span v-if="!preview" class="text-sm tracking-wider">{{ formatTime(event.logged_at) }}</span>
+            <div class="session-logged-time flex shrink-0 flex-col items-end gap-1 max-md:flex-row-reverse max-md:items-center max-md:justify-between">
+                <span v-if="!preview" class="text-sm tracking-wider max-md:text-xs">{{ formatTime(event.logged_at) }}</span>
                 <!-- Edit / Delete / Move controls from the log list -->
                 <slot name="actions" />
             </div>

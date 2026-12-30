@@ -2,119 +2,36 @@
 import {
   faAnglesLeft,
   faAnglesRight,
-  faBars,
-  faXmark,
 } from '@fortawesome/free-solid-svg-icons'
-import { useMediaQuery } from '@vueuse/core'
 import Tooltip from '../common/Tooltip.vue'
 import { useUiStore } from '@/stores/ui'
 import { usePlayerIdentity } from '@/composables/usePlayerIdentity'
 import PlayerAvatar from '../common/PlayerAvatar.vue'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { computed, ref } from 'vue'
-import { useCampaignStore } from '@/stores/campaign.ts'
+import { computed } from 'vue'
 import Separator from '../elements/Separator.vue'
 import { useAuthStore } from '@/stores/auth.ts'
 import SidebarNav from '../common/SidebarNav.vue'
-import { RouterLink, useRouter } from 'vue-router'
-import { useSessionDraftStore } from '@/stores/sessionDraft'
-
-type SidebarLink = {
-  label: string
-  to?: string
-  activeBase?: string // highlight the link anywhere under this path (defaults to `to`)
-  icon?: string
-  color: string
-}
-
-type SidebarSection = { title: string; links: SidebarLink[] }
-
-const isOpen = ref(false)
-const sidebarIcons = import.meta.glob<string>('/src/assets/icons/*.png', {
-  eager: true,
-  import: 'default',
-  query: '?url',
-})
+import { RouterLink } from 'vue-router'
+import { navIcon, useNavLinks } from '@/composables/useNavLinks'
 
 const auth = useAuthStore()
-const campaignStore = useCampaignStore()
-const sessionDraft = useSessionDraftStore()
-const router = useRouter()
 const ui = useUiStore()
 
-// Collapsing is a desktop thing: on phones the sidebar is a slide-over menu and always
-// shows its labels. md = 768px, the same breakpoint the layout uses.
-const isDesktop = useMediaQuery('(min-width: 768px)')
-const collapsed = computed(() => ui.sidebarCollapsed && isDesktop.value)
+const collapsed = computed(() => ui.sidebarCollapsed)
 
 // Character name + picture once the character exists, the account otherwise.
 const { displayName, roleLabel } = usePlayerIdentity()
 
-// While a session is being played (created from the New Session form and not finished yet),
-// "Game Sessions" jumps straight back into it instead of the list. Only for the campaign it
-// belongs to: after switching campaign, the link goes to that campaign's list again.
-// Finish Session clears the draft, which turns the link back into the list.
-const gameSessionsLink = computed(() => {
-  const draft = sessionDraft.draft
-  if (draft && draft.campaignId === campaignStore.current?.campaign_id) {
-    return router.resolve({ name: 'game-session', params: { id: draft.sessionId } }).fullPath
-  }
-  return router.resolve({ name: 'game-sessions' }).fullPath
-})
-
-// computed() so the links re-evaluate when the campaign store changes.
-// With no campaign yet, "Campaign" goes straight to the create form.
-const navigationSections = computed<SidebarSection[]>(() => [
-  {
-    title: 'Tavern',
-    links: [
-      { label: 'Adventurer\'s Hall', to: '/', icon: 'sign-gold', color: 'purple' },
-      {
-        label: 'Campaign',
-        to: campaignStore.hasCampaign ? '/campaign' : '/campaign/new',
-        icon: 'lamp-gold',
-        color: 'blue'
-      },
-      { label: 'Game Sessions', to: gameSessionsLink.value, activeBase: '/game-sessions', icon: 'ink-gold', color: 'orange' },
-      // The 'characters' route itself redirects to character creation when there's no character,
-      // so the link can always point here. activeBase keeps it lit on /characters/new too.
-      {
-        label: 'Characters',
-        to: router.resolve({ name: 'characters' }).fullPath,
-        activeBase: '/characters',
-        icon: 'd20-gold',
-        color: 'green'
-      },
-      { label: 'Inventory', to: router.resolve({ name: 'inventory' }).fullPath, icon: 'armor-gold', color: 'shine' },
-      { label: 'Spells', to: router.resolve({ name: 'spells' }).fullPath, icon: 'spellbook-gold', color: 'cyan' },
-    ],
-  },
-])
+const links = useNavLinks()
 </script>
 
 <template>
-  <button
-    type="button"
-    class="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 rounded-lg bg-gold px-4 py-3 text-sm font-medium text-ink shadow-lg md:hidden"
-    :aria-expanded="isOpen"
-    aria-controls="dashboard-sidebar"
-    @click="isOpen = !isOpen"
-  >
-    <FontAwesomeIcon :icon="isOpen ? faXmark : faBars" class="h-5 w-5" aria-hidden="true" />
-    <span>{{ isOpen ? 'Close menu' : 'Menu' }}</span>
-  </button>
-
-  <div
-    v-if="isOpen"
-    class="fixed inset-x-0 top-16 bottom-0 z-20 bg-black/60 md:hidden"
-    aria-hidden="true"
-    @click="isOpen = false"
-  />
-
+  <!-- From md on. Phones have the bottom nav (BottomNav.vue). -->
   <aside
     id="dashboard-sidebar"
-    class="fixed top-0 bottom-0 left-0 z-30 border-r border-gold bg-element-base transition-[translate,width] duration-300 md:translate-x-0"
-    :class="[isOpen ? 'translate-x-0' : '-translate-x-full', collapsed ? 'w-24' : 'w-[17vw]']"
+    class="fixed top-0 bottom-0 left-0 z-30 hidden border-r border-gold bg-element-base transition-[width] duration-300 md:block"
+    :class="collapsed ? 'w-24' : 'w-[17vw]'"
     aria-label="Dashboard sidebar"
   >
     <!-- Collapse / expand: a small gold tab on the sidebar's right edge (desktop only). -->
@@ -150,13 +67,13 @@ const navigationSections = computed<SidebarSection[]>(() => [
           </div>
         </RouterLink>
 
-        <section v-for="section in navigationSections" :key="section.title" class="mb-8">
+        <section class="mb-8">
           <Separator class="mx-auto" />
 
-          <h3 class="ms-3 text-[13px] font-bold text-almond uppercase" :class="collapsed ? 'sr-only' : ''">{{ section.title }}</h3>
+          <h3 class="ms-3 text-[13px] font-bold text-almond uppercase" :class="collapsed ? 'sr-only' : ''">Tavern</h3>
 
           <ul class="space-y-2 font-medium">
-            <li v-for="item in section.links" :key="item.label">
+            <li v-for="item in links" :key="item.key">
               <SidebarNav
                 :label="item.label"
                 :to="item.to"
@@ -164,7 +81,7 @@ const navigationSections = computed<SidebarSection[]>(() => [
                 :icon="item.icon"
                 :color="item.color"
                 :collapsed="collapsed"
-                :sidebarIcon="sidebarIcons[`/src/assets/icons/${item.icon}.png`]"
+                :sidebarIcon="navIcon(item)"
               />
             </li>
           </ul>
