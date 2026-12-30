@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { faPencil } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import ArcaneButton from '@/components/common/ArcaneButton.vue'
 import TavernDialog from '@/components/common/TavernDialog.vue'
+import NumberInput from '@/components/common/NumberInput.vue'
+import ItemInfoDialog from '@/components/inventory/ItemInfoDialog.vue'
 import ItemPicker from '@/components/inventory/ItemPicker.vue'
 import MoneyInput from '@/components/inventory/MoneyInput.vue'
 import { WHOLE_PARTY } from '@/lib/characters'
+import { useSessionAccess } from '@/composables/useSessionAccess'
 import { parseApiError } from '@/lib/error'
 import { actionOption, buildPayload, formFromEvent, groupErrors, toInt } from '@/lib/quickLog'
 import { useGameSessionStore } from '@/stores/gameSession'
@@ -28,6 +33,11 @@ const quantity = ref<string | number>(row.quantity)
 const amount = ref(row.item?.value_cp ?? null)
 const by = ref(line.character) // '' = the party
 const saving = ref(false)
+// What the compendium says about the item itself (description, picture, damage), for everybody who
+// has one. The magic part when there is one, the same as on the Inventory page.
+const { canEditItemInfo } = useSessionAccess()
+const infoOpen = ref(false)
+const infoId = computed(() => item.value?.magic_type_id ?? item.value?.item_id ?? null)
 const error = ref('')
 
 // Somebody who left the campaign since stays a choice, or saving would change who it was.
@@ -35,6 +45,12 @@ const names = computed(() => {
   const known = inventory.characters.map((c) => c.name)
   return line.character && !known.includes(line.character) ? [...known, line.character] : known
 })
+
+// The list behind this dialog shows the new name colour and picture at once.
+function infoSaved() {
+  inventory.loadCompendium(true)
+  inventory.load()
+}
 
 async function save() {
   if (saving.value) return
@@ -75,7 +91,7 @@ async function save() {
       <div class="grid grid-cols-[6rem_minmax(0,1fr)] gap-3">
         <div>
           <label for="edit-loot-quantity" class="tome-label">Quantity</label>
-          <input id="edit-loot-quantity" v-model="quantity" type="number" min="1" class="tome-input" />
+          <NumberInput id="edit-loot-quantity" v-model="quantity" class="tome-input" />
         </div>
         <MoneyInput id="edit-loot-amount" v-model="amount" label="Worth, each" />
       </div>
@@ -88,9 +104,12 @@ async function save() {
         <p v-if="line.items.length > 1" class="mt-1 text-xs text-[#cdb994]">This counts for all {{ line.items.length }} items of the same log entry.</p>
       </div>
       <p v-if="error" class="tome-error" role="alert">{{ error }}</p>
-      <div class="flex justify-end">
+      <div class="flex items-center justify-between gap-2">
+        <button v-if="canEditItemInfo && infoId" type="button" class="tome-button" aria-haspopup="dialog" @click="infoOpen = true"><FontAwesomeIcon :icon="faPencil" /> Item details</button>
+        <span v-else></span>
         <ArcaneButton type="submit" size="sm" icon="quill-ink" :loading="saving" :label="saving ? 'Saving…' : 'Save'" :disabled="saving" />
       </div>
     </form>
+    <ItemInfoDialog v-if="canEditItemInfo" v-model:open="infoOpen" :item-id="infoId" @saved="infoSaved" />
   </TavernDialog>
 </template>
