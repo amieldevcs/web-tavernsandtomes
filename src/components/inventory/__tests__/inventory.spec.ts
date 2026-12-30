@@ -62,7 +62,7 @@ describe('CharacterGear', () => {
     const dagger = ownedItem({ ...weapon, slots: [...weapon.slots], id: 2, item_id: 11, name: 'Dagger', slot: 'utility', is_equipped: true })
     const swap = async (isMine = true) => {
       vi.mocked(api.put).mockClear()
-      const button = gear([sword, dagger, ownedItem({ id: 3, slot: 'utility', is_equipped: true })], isMine).findAll('.utility .swap')
+      const button = gear([sword, dagger, ownedItem({ id: 3, slot: 'utility', is_equipped: true })], isMine).findAll('.utility .on-cell')
       for (const b of button) await b.trigger('click')
       await flushPromises()
       return vi.mocked(api.put).mock.calls

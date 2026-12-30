@@ -25,11 +25,11 @@ const bonuses = computed(() => bonusLines(props.item).join(' · '))
 
 <template>
   <TomeRow :selected="selected" :compact="compact" :class="itemClass(item)" @open="$emit('open')">
-    <ItemPicture :item="item" :class="compact ? 'size-10' : 'size-14'" />
+    <ItemPicture :item="item" :class="compact ? 'size-10' : 'size-14 max-md:size-11'" />
 
     <span class="min-w-0 flex-1">
       <span class="flex flex-wrap items-baseline gap-x-2">
-        <span class="font-tavern leading-tight wrap-anywhere text-(--rarity-text)" :class="compact ? 'text-base' : 'text-lg'">{{ item.name }}</span>
+        <span class="font-tavern leading-tight wrap-anywhere text-(--rarity-text)" :class="compact ? 'text-base' : 'text-lg max-md:text-base'">{{ item.name }}</span>
         <span v-if="bonuses" class="text-xs font-bold text-shine">{{ bonuses }}</span>
       </span>
       <span v-if="!compact && item.description" class="line-clamp-1 text-xs text-[#cdb994]">{{ item.description.replace(/\*/g, '') }}</span>
@@ -44,7 +44,7 @@ const bonuses = computed(() => bonusLines(props.item).join(' · '))
       </template>
       <span v-else>Party inventory</span>
     </span>
-    <span class="shrink-0 text-right" :class="compact ? 'min-w-8' : 'w-24'">
+    <span class="shrink-0 text-right" :class="compact ? 'min-w-8' : 'w-24 max-md:w-auto max-md:min-w-8'">
       <span class="block font-tavern text-lg leading-tight">× {{ item.quantity }}</span>
       <span v-if="!compact && item.own_value_cp" class="block text-xs text-shine">{{ formatMoney(item.own_value_cp) }}</span>
     </span>
