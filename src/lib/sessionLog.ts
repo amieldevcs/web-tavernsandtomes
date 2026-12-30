@@ -1,6 +1,7 @@
 import type { LootItem, SessionEvent } from '@/types/session'
+import { ABILITIES } from '@/lib/abilities'
 import { WHOLE_PARTY } from '@/lib/characters'
-import { formatChange } from '@/lib/money'
+import type { Coin } from '@/lib/money'
 
 // Pure helpers for the session log. Kept out of components so they are easy to test and
 // so the "rules" live in one place (they mirror GameSession::partyCopper() in Laravel).
@@ -24,6 +25,7 @@ export interface RollLine {
   modifier: number // 0 when none
   total: number | null // result + modifier
   success: boolean | null // pass / fail; null = not said
+  dc: number | null
   natural: 1 | 20 | null // a natural 1 or 20 on a d20 (or a roll with no die given)
 }
 
@@ -39,7 +41,8 @@ export function describeRoll(event: Pick<SessionEvent, 'details'>): RollLine | n
     die: roll.die ?? null,
     result,
     modifier,
-    total: result === null ? null : result + modifier,
+    total: roll.total ?? (result === null ? null : result + modifier),
+    dc: roll.dc ?? null,
     success: roll.success ?? null,
     natural: isD20 && (result === 1 || result === 20) ? result : null,
   }
@@ -50,7 +53,7 @@ export function describeRoll(event: Pick<SessionEvent, 'details'>): RollLine | n
 //   items     = the same, one by one, when the highlight is items (each has its rarity's colour)
 //   suffix    = the rest of that sentence: " at Goblin for 20 dmg"
 //   parts     = the smaller detail line under it (who got it…)
-//   gold      = money gained or spent, green or red at the end of that line
+//   gold      = money gained or spent (in copper) and whose purse, drawn by MoneyChange
 //   roll      = the dice roll, drawn on its own line (see describeRoll)
 // e.g. Gor'thar — [Attack] Goblin for 35 dmg
 //      Elowen — [Cast Spell] Fireball (lvl 3) at Goblin for 20 dmg
@@ -59,7 +62,7 @@ export function describeEvent(event: Pick<SessionEvent, 'details'> & Partial<Pic
   items: LootItem[]
   suffix: string
   parts: string[]
-  gold: { text: string; spent: boolean } | null
+  gold: { copper: number; coin: Coin | null; owner: string | null } | null
   roll: RollLine | null
 } {
   const d = event.details ?? {}
@@ -67,7 +70,7 @@ export function describeEvent(event: Pick<SessionEvent, 'details'> & Partial<Pic
   const rows = d.loot?.length ? d.loot : (d.items ?? [])
   const loot = itemList(rows)
   const spell = d.spell?.name
-    ? `${d.spell.name}${d.spell.level ? ` (lvl ${d.spell.level})` : d.spell.level === 0 ? ' (cantrip)' : ''}`
+    ? `${d.spell.name}${d.spell.ritual ? ' (ritual)' : d.spell.level ? ` (lvl ${d.spell.level})` : d.spell.level === 0 ? ' (cantrip)' : ''}`
     : ''
 
   // First one that exists wins; it is not repeated in the detail line.
@@ -84,16 +87,31 @@ export function describeEvent(event: Pick<SessionEvent, 'details'> & Partial<Pic
   // Combat lines read as one sentence: "<spell> at <target> for <n> dmg" / "<target> for <n> dmg".
   const sentence = ['spell', 'target', 'status'].includes(usedKey)
   const targetInSentence = sentence && usedKey === 'spell' && !!d.target
-  const damageInSentence = sentence && d.damage != null
+  // 0 was typed for spells that do no damage, before there was a choice for that. Not worth a word.
+  const damage = d.spell && !d.damage ? null : d.damage
+  const damageInSentence = sentence && damage != null
+  // You cast Bless ON a friend and Fireball AT a goblin.
+  const helps = d.healing != null || d.spell?.effect === 'buff' || d.spell?.effect === 'healing'
   let suffix = ''
-  if (targetInSentence) suffix += ` at ${d.target}`
-  if (damageInSentence) suffix += ` for ${d.damage} dmg`
+  if (targetInSentence) suffix += ` ${helps ? 'on' : 'at'} ${d.target}`
+  if (damageInSentence) suffix += ` for ${damage}${d.damage_roll?.type ? ` ${d.damage_roll.type}` : ''} dmg`
+  if (d.healing != null) suffix += `, healing ${d.healing} HP`
 
   const shown = (key: string) => key !== usedKey
   const parts: string[] = []
   if (shown('spell') && spell) parts.push(spell)
   if (shown('target') && !targetInSentence && d.target) parts.push(`→ ${d.target}`)
-  if (!damageInSentence && d.damage != null) parts.push(`${d.damage} dmg`)
+  if (!damageInSentence && damage != null) parts.push(`${damage} dmg`)
+  // How the damage came about: "Longsword +1: 2d8 (10) + 4"
+  const how = d.damage_roll
+  const dice = how?.dice ? `${how.dice}${how.result != null ? ` (${how.result})` : ''}${how.modifier ? ` ${how.modifier < 0 ? '−' : '+'} ${Math.abs(how.modifier)}` : ''}` : ''
+  if (d.weapon || dice) parts.push([d.weapon, dice].filter(Boolean).join(': '))
+  if (d.save) {
+    const ability = ABILITIES.find((a) => a.key === d.save!.ability)?.label
+    parts.push(`${ability ? `${ability} save` : 'Save'}${d.save.dc != null ? ` DC ${d.save.dc}` : ''}${d.save.success == null ? '' : d.save.success ? ': saved' : ': failed'}`)
+  }
+  if (d.spell?.concentration) parts.push('Concentration')
+  if (d.spell?.rounds) parts.push(roundsText(d.spell.rounds))
   if (shown('status') && d.status) parts.push(d.status)
   if (d.items_used?.length) parts.push(`used ${d.items_used.join(', ')}`)
   if (shown('loot') && loot) parts.push(loot)
@@ -105,10 +123,30 @@ export function describeEvent(event: Pick<SessionEvent, 'details'> & Partial<Pic
   if (d.recipient) parts.push(`received by ${d.recipient}`)
 
   const gold = d.gold_delta
-    ? { text: `${formatChange(Math.round(d.gold_delta * 100), d.gold_coin)}${d.gold_name ? ` (${d.gold_name})` : ''}`, spent: d.gold_delta < 0 }
+    ? { copper: Math.round(d.gold_delta * 100), coin: d.gold_coin ?? null, owner: d.gold_name ?? null }
     : null
 
   return { highlight, items: usedKey === 'loot' ? rows : [], suffix, parts, gold, roll: describeRoll(event) }
+}
+
+// 6 seconds a round: "3 rounds", "1 minute", "8 hours". Only the number that comes out even.
+export function roundsText(rounds: number): string {
+  const [n, unit] = rounds >= 600 && rounds % 600 === 0 ? [rounds / 600, 'hour'] : rounds >= 10 && rounds % 10 === 0 ? [rounds / 10, 'minute'] : [rounds, 'round']
+  return `${n} ${unit}${n === 1 ? '' : 's'}`
+}
+
+// "4 of 6 passed". For an ability check the group does it together: it works when at least half of
+// them pass (PHB, "Group Checks"). A saving throw is everybody for themselves, so together = null.
+export function describeGroup(event: Pick<SessionEvent, 'details'>) {
+  const { group, group_rolls: rows = [] } = event.details ?? {}
+  if (!group) return null
+  const passed = rows.filter((r) => r.success).length
+  const isSave = / save$/i.test(group.purpose)
+  const known = rows.length > 0 && rows.every((r) => r.success != null)
+  return {
+    ...group, passed, count: rows.length, known, together: isSave || !known ? null : passed * 2 >= rows.length,
+    rows: rows.map((r) => ({ name: r.name, total: r.total ?? (r.result == null ? null : r.result + (r.modifier ?? 0)), success: r.success ?? null })),
+  }
 }
 
 // "attack" -> "Attack", "cast_spell" -> "Cast spell"

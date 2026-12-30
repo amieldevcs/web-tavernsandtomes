@@ -36,8 +36,8 @@ describe('partyFrom', () => {
 
   it('shows players as their character, or their account name until they make one', () => {
     expect(partyFrom(members)).toEqual([
-      { userId: 1, name: "Gor'thar", className: 'Barbarian', avatarUrl: 'http://x/g.png', hasCharacter: true },
-      { userId: 2, name: 'Bram', className: null, avatarUrl: null, hasCharacter: false },
+      { userId: 1, characterId: members[0]!.character!.id, name: "Gor'thar", className: 'Barbarian', avatarUrl: 'http://x/g.png', hasCharacter: true },
+      { userId: 2, characterId: null, name: 'Bram', className: null, avatarUrl: null, hasCharacter: false },
     ])
   })
 

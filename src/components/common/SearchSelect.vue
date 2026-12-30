@@ -33,9 +33,11 @@ const props = withDefaults(defineProps<{
   maxShown?: number
   // Text that isn't in the list can be chosen too: emits `create` with it.
   creatable?: boolean
+  createHint?: string // the grey text behind it
 }>(), {
   maxShown: Infinity,
   creatable: false,
+  createHint: 'New item',
   inputClass: 'block w-full appearance-none border-0 border-b-2 bg-transparent px-0 py-2 pe-6 focus:border-gold focus:outline-none focus:ring-0',
   placeholder: 'Search…',
   disabled: false,
@@ -68,7 +70,7 @@ const filtered = computed(() => {
   if (found.length > props.maxShown) found.sort((a, b) => Number(!a.label.toLowerCase().startsWith(q)) - Number(!b.label.toLowerCase().startsWith(q)))
   const shown = found.slice(0, props.maxShown)
   return props.creatable && !found.some((o) => o.label.toLowerCase() === q)
-    ? [...shown, { value: CREATE, label: `Add “${query.value.trim()}”`, hint: 'New item' }]
+    ? [...shown, { value: CREATE, label: `Add “${query.value.trim()}”`, hint: props.createHint }]
     : shown
 })
 

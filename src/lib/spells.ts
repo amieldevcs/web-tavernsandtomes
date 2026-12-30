@@ -63,15 +63,19 @@ function withModifier(dice: string, modifier: number): string {
   return dice.replace(/\+ MOD/, sign).replace(/ [+−] 0$/, '')
 }
 
-// "8d6 fire", "2d8 + 4 healing". `slot` is ignored for a cantrip.
-export function damageText(spell: Pick<Spell, 'level' | 'damage'>, caster: Caster, slot = spell.level): string {
+// The dice of a spell, per type of damage. `slot` is ignored for a cantrip.
+export function damageParts(spell: Pick<Spell, 'level' | 'damage'>, caster: Caster, slot = spell.level): { dice: string; type: string }[] {
   const level = spell.level ? slot : caster.characterLevel
-  return spell.damage.map(({ type, dice }) => {
+  return spell.damage.flatMap(({ type, dice }) => {
     // The table only has the levels where it changes: take the last one reached.
     const key = Object.keys(dice).map(Number).filter((l) => l <= level).sort((a, b) => b - a)[0]
-    return key === undefined ? null : `${withModifier(dice[key]!, caster.modifier)} ${type}`
-  }).filter(Boolean).join(' + ')
+    return key === undefined ? [] : [{ dice: withModifier(dice[key]!, caster.modifier), type }]
+  })
 }
+
+// "8d6 fire", "2d8 + 4 healing"
+export const damageText = (spell: Pick<Spell, 'level' | 'damage'>, caster: Caster, slot = spell.level): string =>
+  damageParts(spell, caster, slot).map((p) => `${p.dice} ${p.type}`).join(' + ')
 
 const abilityLabel = (key: string) => ABILITIES.find((a) => a.key === key)?.label ?? key
 

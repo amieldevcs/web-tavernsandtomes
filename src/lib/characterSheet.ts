@@ -73,9 +73,12 @@ export const saveParts = (c: CharacterSheet, ability: AbilityKey): BonusPart[] =
 export const skillParts = (c: CharacterSheet, skill: SkillKey): BonusPart[] =>
   checkParts(c, SKILLS.find((s) => s.key === skill)!.ability, skillLevel(c, skill), skill, 'ability_checks')
 
+// A plain ability check, without a skill.
+export const abilityCheckParts = (c: CharacterSheet, ability: AbilityKey): BonusPart[] => checkParts(c, ability, 'none', 'ability_checks')
+
 // Rolling initiative is a Dexterity check, so a Luckstone counts here as well. Class features and
 // feats that change it aren't counted yet.
-export const initiativeParts = (c: CharacterSheet): BonusPart[] => checkParts(c, 'dex', 'none', 'ability_checks')
+export const initiativeParts = (c: CharacterSheet): BonusPart[] => abilityCheckParts(c, 'dex')
 
 // null when the rules data has no speed for the race.
 export function speedParts(c: CharacterSheet): BonusPart[] | null {

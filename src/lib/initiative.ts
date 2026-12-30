@@ -17,3 +17,17 @@ export function sortInitiative(entries: InitiativeEntry[]): InitiativeRow[] {
     )
     .map(({ entry, total }) => ({ ...entry, total }))
 }
+
+// "3 goblins" -> Goblin 1, Goblin 2, Goblin 3. Goes on counting when there are goblins already, so
+// nobody gets a name twice. A single one stays without a number: "Strahd".
+export function expandEnemies(enemy: InitiativeEntry, count: number, taken: string[]): InitiativeEntry[] {
+  const base = enemy.name.trim()
+  const used = new Set(taken.map((n) => n.toLowerCase()))
+  if (count <= 1 && !used.has(base.toLowerCase())) return [{ ...enemy, name: base }]
+  const out: InitiativeEntry[] = []
+  for (let n = 1; out.length < Math.max(count, 1); n++) {
+    const name = `${base} ${n}`
+    if (!used.has(name.toLowerCase())) out.push({ ...enemy, name })
+  }
+  return out
+}

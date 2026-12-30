@@ -16,7 +16,6 @@ import { useSessionDraftStore } from '@/stores/sessionDraft';
 import { useGameSessionStore } from '@/stores/gameSession';
 import { useCampaignStore } from '@/stores/campaign';
 import { useSessionAccess } from '@/composables/useSessionAccess';
-import { useParty } from '@/composables/useParty';
 import { COMBAT_END, deriveCombat } from '@/lib/combat';
 import type { SessionEvent } from '@/types/session';
 import type { PanelTitleSettings } from '@/types/panelTitle';
@@ -147,12 +146,6 @@ watch(() => store.session, (session) => {
     if (!forgottenRealms.value) forgottenRealms.value = session.in_game_location?.[0]?.name ?? ''
 })
 
-// Characters Present: ids of the players marked present (see template).
-// Shown as their characters (name + class) once they've made one, see lib/characters.ts.
-const { party: players } = useParty()
-const present = ref<number[]>([])
-const presentCount = computed(() => present.value.length)
-
 // The log line being edited in the quick-log window (Edit on a line).
 const editing = ref<SessionEvent | null>(null)
 watch(() => store.events, (events) => {
@@ -163,45 +156,15 @@ watch(() => store.events, (events) => {
 
 </script>
 <template>
-    <!-- Who is at the table tonight. Green = present.
-         The party comes from the members store; the DM runs the session, so only players are
-         listed. Attendance is local for now: the API has no endpoint for session_participants
-         yet (it's still a placeholder in GameSessionResource). -->
-    <Panel class="mb-3">
-        <!-- A disabled fieldset disables every input inside it at once: nothing can be changed
-             once the session is done (admins excepted). -->
-        <fieldset :disabled="isDone && !canWrite">
-            <!-- The label on its own row, the party on the next. -->
-            <legend class="mb-1.5 flex items-baseline gap-2 text-sm">
-                <span class="font-tavern font-bold text-crimson">Characters Present</span>
-                <span class="text-xs text-almond"><span class="font-bold text-ink">{{ presentCount }}</span>/{{ players.length }}</span>
-            </legend>
-            <div class="flex flex-wrap gap-2">
-            <p v-if="players.length === 0" class="text-sm text-stone">No players in this party yet.</p>
-            <label v-for="player in players" :key="player.userId" class="relative max-w-full cursor-pointer">
-                <input v-model="present" :value="player.userId" class="peer sr-only" type="checkbox" />
-                <span class="flex min-h-8 items-center gap-1.5 rounded-lg text-sm border border-paper-edge bg-parchment/80 px-2.5 font-semibold wrap-anywhere transition-colors duration-200 peer-checked:border-green peer-checked:bg-green peer-checked:text-ink peer-checked:shadow-[0_0_10px_var(--color-green)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold">
-                    <RpgIcon name="helmet" />
-                    <!-- Character name on top, class underneath (smaller, lighter). -->
-                    <span class="flex flex-col py-0.5 leading-tight">
-                        <span>{{ player.name }}</span>
-                        <span v-if="player.className" class="text-[11px] font-normal opacity-70">{{ player.className }}</span>
-                    </span>
-                </span>
-            </label>
-            </div>
-        </fieldset>
-    </Panel>
-
     <PanelTitle :img-src="sessionImage" :title="title" :subTitle="`session ${sessionNumber} · ${statusLabel}`" :settings="titleSettings" class="mb-3">
         <template #below-title>
             <fieldset :disabled="isDone && !canWrite" class="mt-1 mb-4 flex flex-wrap gap-x-6 gap-y-2">
                 <legend class="sr-only">Locations</legend>
                 <label class="location"><RpgIcon name="castle-flag" /><span class="sr-only">Forgotten Realms location</span>
-                    <input id="in-game-location" v-model="forgottenRealms" type="text" placeholder="Forgotten Realms" title="Forgotten Realms" />
+                    <input id="in-game-location" v-model="forgottenRealms" type="text" placeholder="Forgotten Realms" />
                 </label>
                 <label class="location"><FontAwesomeIcon :icon="faLocationDot" /><span class="sr-only">Real world location</span>
-                    <input id="real-world-location" v-model="realWorldLocation" type="text" placeholder="Real world location" title="Real world location" />
+                    <input id="real-world-location" v-model="realWorldLocation" type="text" placeholder="Real world location" />
                 </label>
             </fieldset>
         </template>
@@ -246,7 +209,7 @@ watch(() => store.events, (events) => {
         </Panel>
 
         <Panel class="full-panel max-h-[650px] min-h-[28rem] lg:min-h-0">
-            <LootsPanel :can-write="canWrite" />
+            <LootsPanel :can-write="canWrite" @edit="editing = $event" />
         </Panel>
     </div>
 
