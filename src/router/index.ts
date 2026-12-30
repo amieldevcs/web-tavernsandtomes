@@ -92,7 +92,13 @@ const appRoutes: RouteRecordRaw[] = ([
     props: (route) => ({ tab: route.params.tab || 'party' }),
   },
   { path: '/character-sheets', name: 'character-sheets', component: DashboardHome },
-  { path: '/spells', name: 'spells', component: DashboardHome },
+  // Which tabs there are depends on the class, see spellTabs() in lib/spells.ts.
+  {
+    path: '/spells/:tab(prepared|gained|learn)?',
+    name: 'spells',
+    component: () => import('@/views/spells/SpellsView.vue'),
+    props: (route) => ({ tab: route.params.tab || 'known' }),
+  },
   { path: '/campaign/new', name: 'campaign-new', component: NewCampaign },
   // Both act on the CURRENT campaign (like /campaign), so they need no :id.
   { path: '/campaign/edit', name: 'campaign-edit', component: () => import('@/views/campaign/EditCampaignView.vue') },

@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import ItemPicture from './ItemPicture.vue'
 import ItemTags from './ItemTags.vue'
+import TomeRow from '@/components/tome/TomeRow.vue'
 import { SLOT_INFO, bonusLines, itemClass } from '@/lib/items'
 import { formatMoney } from '@/lib/money'
 import type { OwnedItem } from '@/types/inventory'
@@ -23,8 +24,7 @@ const bonuses = computed(() => bonusLines(props.item).join(' · '))
 </script>
 
 <template>
-  <div class="row item-leather" :class="[itemClass(item), { compact, selected }]">
-  <button type="button" class="open" :aria-pressed="selected" @click="$emit('open')">
+  <TomeRow :selected="selected" :compact="compact" :class="itemClass(item)" @open="$emit('open')">
     <ItemPicture :item="item" :class="compact ? 'size-10' : 'size-14'" />
 
     <span class="min-w-0 flex-1">
@@ -48,47 +48,8 @@ const bonuses = computed(() => bonusLines(props.item).join(' · '))
       <span class="block font-tavern text-lg leading-tight">× {{ item.quantity }}</span>
       <span v-if="!compact && item.own_value_cp" class="block text-xs text-shine">{{ formatMoney(item.own_value_cp) }}</span>
     </span>
-  </button>
-  <button v-if="removable" type="button" class="remove" :aria-label="`Remove ${item.name}`" title="Remove" @click="$emit('remove')">✕</button>
-  </div>
+    <template v-if="removable" #end>
+      <button type="button" class="tome-small is-danger" :aria-label="`Remove ${item.name}`" title="Remove" @click="$emit('remove')">✕</button>
+    </template>
+  </TomeRow>
 </template>
-
-<style scoped>
-.row {
-  display: flex;
-  align-items: center;
-  border-radius: 4px;
-  transition: box-shadow 0.18s, border-color 0.18s;
-}
-.open {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  align-items: center;
-  gap: 0.85rem;
-  padding: 0.45rem 0.9rem 0.45rem 0.45rem;
-  text-align: left;
-  cursor: pointer;
-}
-.compact .open { gap: 0.6rem; padding: 0.3rem 0.6rem 0.3rem 0.3rem; }
-.remove {
-  display: grid;
-  flex: none;
-  width: 1.6rem;
-  height: 1.6rem;
-  margin-right: 0.6rem;
-  place-items: center;
-  border: 1px solid #6a553a;
-  border-radius: 3px;
-  color: #cdb994;
-  font-size: 0.75rem;
-  cursor: pointer;
-}
-.remove:hover, .remove:focus-visible { border-color: #f14534; background: #5b1a17; color: #ffd4ce; }
-.row:hover,
-.row.selected {
-  border-color: var(--rarity);
-  box-shadow: 0 0 5px color-mix(in srgb, var(--rarity) 70%, transparent), 0 0 18px color-mix(in srgb, var(--rarity) 30%, transparent);
-}
-.open:focus-visible { border-radius: 4px; outline: 2px solid var(--color-shine); outline-offset: 2px; }
-</style>
