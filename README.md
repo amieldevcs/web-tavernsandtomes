@@ -10,7 +10,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
-**Current version: v0.9.1** (see [CHANGELOG.md](CHANGELOG.md)).
+**Current version: v0.9.2** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## ✨ What it does today
 
@@ -52,30 +52,38 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ### 📜 Game sessions
 - **Every session of the campaign**, newest first, with its number, title, date, party gold, an **In Progress / Done** status and a summary block. The summary is ready for an AI recap later.
-- **Loots** beside the log: add, edit or remove loot, and add or subtract party gold (`100` or `-100`). Loot goes to whoever looted it, or to the party inventory.
-- **A New Session form.** The session number comes from the database (with a ✒️ pen button to override it), plus the title, real-world location (*whose basement?*), Forgotten Realms location and notes.
+- **Loots** beside the log: add, edit or remove loot, and add or subtract party gold (`100` or `-100`). Loot goes to whoever looted it, or to the party inventory. Money in and out stands between the loot, and what was given, sold or used is struck through.
+- **A New Session form.** The session number comes from the database (with a ✒️ pen button to override it), plus the title, real-world location (*whose basement?*), Forgotten Realms location, **who is present** and notes.
 
 ### ⚡ Quick logs: less typing, more playing
-One toolbar, five buttons, one sentence each:
+One toolbar, eight buttons, one sentence each:
 
 | Quick log | What you fill in |
 |---|---|
-| 🗺️ **Travel** | Where the party went · *Arrived / Walked to / Traveled to / Teleported / Entered* · who (or the whole party) |
+| ✏️ **Notes** | *What happened?* Told by the Narrator, or by a character for roleplay |
+| 🎲 **Skill Check** | Who · what for (Perception, Stealth…) · DC · the dice roll · ✓ / ✗ |
+| 👥 **Group Roll** | One saving throw or check for everybody · DC · a roll each · what happens to who passes and who fails |
+| 🪄 **Cast Spell** | One of the character's own spells · as a ritual or with a slot · targets · damage, healing or how long it lasts |
+| 🤲 **Items** | *Used / Gave / Sold* · an item somebody has · who gets it (an NPC too), or the gold it sold for |
 | 🧰 **Loot** | Items and quantities · *Looted / Received / Purchased / Crafted / Spent* · gold gained or spent · who looted it |
-| 🤲 **Items** | *Used / Gave / Sold* · an item somebody has · who gets it, or the gold it sold for |
-| 🎲 **Skill Check** | Who · what for (Perception, Stealth…) · the dice roll · **Pass / Fail** |
-| ✏️ **Notes** | *What happened?* The story beats between the dice |
+| 🪙 **Gold** | *Received / Spent* · an amount such as `15 sp` · whose purse |
+| 🗺️ **Travel** | Where the party went · *Arrived / Walked to / Traveled to / Teleported / Entered* · who (or the whole party) |
 
-- The **Character** lists show your real party: character names, or the account name for players who haven't made one yet.
+- Pick who it's about from a **row of portraits**. The choice stays when you switch between quick logs.
+- **Modifiers come from the character sheet.** Type the die or the total and the other one is worked out; with a DC, ✓ or ✗ follows by itself.
+- **Drag the top edge** of the window for another height, or hide it with the ribbon above it.
+- The portraits show your real party: character names, or the account name for players who haven't made one yet.
 - Every quick log has a one-line **Notes** box.
 - A **Current Entry** preview shows exactly how the line will look before you hit **+ Add Entry**.
 - ☕ **Short Rest** and 🏕️ **Long Rest** add a party rest to the log with a single click. They're disabled mid-fight, because nobody naps during a goblin ambush.
 
 ### ⚔️ Combat mode
 Hit **Roll Initiative** and the quick-log window **turns red**:
-- Enter each character's roll and the turn order is sorted for you.
-- The buttons switch to **Attack · Cast Spell · Items · Skill Check · Status · Notes**, and each line is tagged with the round.
-- Hits read like a sentence: *Gor'thar — Attack Goblin for 35 dmg*. Leave the damage empty and the line gets a **Missed** badge.
+- Enter each character's roll and add the enemies, and the turn order is sorted for you. `Goblin × 3` becomes three goblins with a roll each. **Initiative** changes the order during the fight.
+- The buttons switch to **Attack · Notes · Skill Check · Group Roll · Cast Spell · Status · Items**, and each line is tagged with the round. **End Round** starts the next one.
+- **Attack** picks a weapon the character owns. A natural 20 is a critical hit and doubles the dice.
+- **Active spells** stay in view with the rounds they have left, and who takes damage while concentrating gets the DC of the save.
+- Hits read like a sentence: *Gor'thar — Attack Goblin for 35 dmg*. An attack that misses gets a **Missed** badge.
 - **Finish Combat** turns the window back to normal.
 
 Combat state is *read from the log itself*, so a page refresh never loses the fight.
@@ -105,7 +113,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-Taverns & Tomes is live on Vercel, with tests on every pull request and a new live version for every GitHub release. Version 0.9.0 added spells. Now we're working on a round of **app updates**: a real dashboard, and magic items that count on the character sheet. Still to do there: counting them for maximum hit points and on the Spells page. Next come the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
+Taverns & Tomes is live on Vercel, with tests on every pull request and a new live version for every GitHub release. Version 0.9.0 added spells. Version 0.9.1 added a real dashboard and magic items that count on the character sheet. Now we're working on **game session improvements**: rolls filled in from the character sheet, group rolls, rituals and buff spells, rounds, enemies in the initiative, and gold between the loot. Still to do there: spending spell slots from the log and saving the locations. Magic items still have to count for maximum hit points and on the Spells page. Next come the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
 
 ## 🗺️ Roadmap / To-do
 
@@ -119,10 +127,13 @@ Taverns & Tomes is live on Vercel, with tests on every pull request and a new li
 
 ### The session page
 - [x] **Loots panel**: connected to the session log, the inventory and the ledger.
-- [ ] **Characters Present panel**: save who's at the table. It already lists each character's name and class, but the ticks aren't stored yet.
+- [x] **Characters Present**: chosen when the session starts, and saved.
+- [ ] Change who is present after the session started.
+- [ ] Save the Forgotten Realms and real-world locations when they're changed on the session page.
+- [ ] **Enemy initiative** as a campaign setting: a roll each, or one for a group of the same monsters.
 - [ ] Rest details: hit dice spent, HP and spell slots regained, and who rested.
-- [ ] **Next Round** control in combat, and initiative turn tracking.
-- [ ] Initiative modifiers (DEX) pulled from character sheets.
+- [x] **End Round** in combat, and initiative modifiers from the character sheets.
+- [ ] Turn tracking: whose turn it is in the initiative order.
 - [ ] **Reopen** a finished session (admins can already edit one, but it stays Done).
 - [ ] NPCs met and in-game locations on the session page (the API endpoints already exist).
 - [ ] AI session summary in place of the lorem ipsum.
@@ -151,7 +162,7 @@ Taverns & Tomes is live on Vercel, with tests on every pull request and a new li
 ### Polish
 - [ ] Touch-friendly drag and drop for the log on tablets.
 - [ ] Mobile layout for the session page.
-- [ ] Collapse the quick logger to a thin bar, for more room to read the log.
+- [x] Hide the quick logger or change its height, for more room to read the log.
 - [ ] Browser (end-to-end) tests for the session flow.
 
 ---

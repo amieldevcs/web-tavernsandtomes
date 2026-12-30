@@ -1,7 +1,7 @@
 # Game session improvements: what changed and how to test it
 
 2026-12-30 · branches `feat/game-session-improvement@beta` (web) and `feat/game-sesson-improvement@beta` (API).
-Nothing is committed. No migration is needed. **Reload the page once** before testing.
+Part of version 0.9.2. No migration is needed. **Reload the page once** before testing.
 
 Rules were checked against the 5e SRD (the free rules text of 5e, 2014).
 
@@ -62,6 +62,9 @@ Rules were checked against the 5e SRD (the free rules text of 5e, 2014).
 - Reminder when somebody who concentrates takes damage: Constitution save, DC 10 or half the damage.
 - After an attack the weapon and target stay, for a second attack.
 - After editing a line you are back on the tab you came from.
+- **Quick logs panel:** drag its top edge (or ↑ and ↓ when it has the focus) for another height, double-click it for the normal one. The ribbon with the chevron hides and shows it. Both are remembered in your browser. Editing a line opens it again.
+- Coins the party has none of are not shown.
+- **Order of the quick logs:** Notes, Skill Check, Group Roll, Cast Spell, Items, Loot, Gold, Travel. In combat: Attack, Notes, Skill Check, Group Roll, Cast Spell, Status, Items. A fight opens on Attack.
 - The bar and the entry preview were hard to read over the page. They are darker, blurred, and a bit higher.
 
 ## Bugs fixed
