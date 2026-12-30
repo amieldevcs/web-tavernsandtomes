@@ -106,6 +106,12 @@ Combat state is *read from the log itself*, so a page refresh never loses the fi
 
 Campaign **admins** can still edit a finished session, for example to fix a typo after the fact.
 
+### 📱 On your phone
+- A **bar at the bottom** takes the place of the sidebar, with your character in the middle. It hides with the header while you scroll down, and comes back when you scroll up or pause.
+- The **round button with three dots** opens the actions of the page: quick logs, rests and initiative in a session, or the Potion Pouch and Inventory of a character.
+- **Swipe** between the pages of the character sheet.
+- Quick logs, the Potion Pouch and the Inventory open on the **full screen**.
+
 ### 🔐 Roles that make sense
 Any campaign member can **read** the log. Admins, story writers and the DM can **write** it. Only admins and story writers can **delete** a session. Once a session is **Done**, only admins can change it. Write controls are hidden from people who can't use them, and the API enforces the same rules.
 
@@ -113,7 +119,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-Taverns & Tomes is live on Vercel, with tests on every pull request and a new live version for every GitHub release. Version 0.9.0 added spells. Version 0.9.2 added a real dashboard and magic items that count on the character sheet. Now we're working on **game session improvements**: rolls filled in from the character sheet, group rolls, rituals and buff spells, rounds, enemies in the initiative, and gold between the loot. Still to do there: spending spell slots from the log and saving the locations. Magic items still have to count for maximum hit points and on the Spells page. Next come the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
+Taverns & Tomes is live on Vercel, with tests on every pull request and a new live version for every GitHub release. Version 0.9.1 made the app work on phones: a bar at the bottom, a button with the actions of each page, and a phone layout for the campaign, character, inventory and session pages. Version 0.9.2 added a real dashboard and magic items that count on the character sheet. Now we're working on **game session improvements**: rolls filled in from the character sheet, group rolls, rituals and buff spells, rounds, enemies in the initiative, and gold between the loot. Still to do there: spending spell slots from the log and saving the locations. Tablets, the Register form and the smallest phones still need work, and magic items still have to count for maximum hit points and on the Spells page. Next come the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
 
 ## 🗺️ Roadmap / To-do
 
@@ -161,7 +167,10 @@ Taverns & Tomes is live on Vercel, with tests on every pull request and a new li
 
 ### Polish
 - [ ] Touch-friendly drag and drop for the log on tablets.
-- [ ] Mobile layout for the session page.
+- [x] Mobile layout for the session page.
+- [ ] Tablet layout: the header, the sidebar and the quick logs.
+- [ ] Register form that fits on phones.
+- [ ] No sideways scrolling on the smallest phones (320px).
 - [x] Hide the quick logger or change its height, for more room to read the log.
 - [ ] Browser (end-to-end) tests for the session flow.
 
@@ -228,7 +237,7 @@ Prefer Docker? `docker compose up` runs the dev server on **http://localhost:517
 Merging to `main` only runs the tests. A version goes live when its GitHub release is published:
 
 1. Publish the release in the **API** repo first (tag `vX.Y.Z` on `main`) and wait for it to turn green under **Actions**.
-2. Publish the same version in the **web** repo.
+2. Then publish the release in the **web** repo. The two version numbers may differ.
 
 On Vercel, `vercel.json` passes `/backend` on to the API, and `VITE_API_URL` is `/backend/api/v1`.
 
@@ -247,7 +256,7 @@ src/
 │   ├── spells/     # SpellRow, SpellCard, SpellStats, SpellSlot, SpellFilterBar…
 │   ├── tome/       # The rows, cards and layout that inventory and spells share
 │   └── session/    # SessionToolbar (quick logs), QuickLogPanel, SessionLog, SessionLogWindow, InitiativeDialog…
-├── composables/    # useSessionAccess, useCampaignRoles, useSpells
+├── composables/    # useSessionAccess, useCampaignRoles, useSpells, useIsPhone, useSwipe
 ├── lib/            # Pure logic + its tests: quickLog, combat, initiative, sessionLog, characters, items, spells, money
 ├── stores/         # Pinia: auth, campaign, gameSession, inventory, sessionDraft
 ├── types/          # Shared TypeScript types matching the API resources
