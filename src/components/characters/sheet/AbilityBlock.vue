@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ABILITY_COLORS, PROFICIENCY_MULTIPLIER, SKILLS, abilityModifier, checkBonus, formatModifier } from '@/lib/abilities'
-import { saveLevel, skillLevel } from '@/lib/characterSheet'
+import { ABILITY_COLORS, PROFICIENCY_MULTIPLIER, SKILLS, abilityModifier, formatModifier } from '@/lib/abilities'
+import BonusTip from './BonusTip.vue'
+import ChangedNumber from './ChangedNumber.vue'
+import Tooltip from '@/components/common/Tooltip.vue'
+import { saveLevel, saveParts, scoreParts, skillLevel, skillParts } from '@/lib/characterSheet'
+import { formula, idleBonuses, total, withoutBonuses, type BonusPart } from '@/lib/itemBonuses'
 import type { AbilityKey, CharacterSheet } from '@/types/character'
 
 // One ability, laid out like the Skills step of character creation: the gold-framed score on
@@ -9,16 +13,19 @@ import type { AbilityKey, CharacterSheet } from '@/types/character'
 const props = defineProps<{ character: CharacterSheet; ability: { key: AbilityKey; label: string } }>()
 
 const color = computed(() => ABILITY_COLORS[props.ability.key])
-const score = computed(() => props.character.abilities[props.ability.key])
+const scoreMadeOf = computed(() => scoreParts(props.character, props.ability.key))
+const score = computed(() => total(scoreMadeOf.value))
 
 const rows = computed(() => {
     const c = props.character
-    const row = (key: string, label: string, level: ReturnType<typeof saveLevel>) => ({
-        key, label, level, isSave: key === 'save', bonus: formatModifier(checkBonus(score.value, level, c.proficiency_bonus)),
+    const own = withoutBonuses(c)
+    const row = (key: string, label: string, level: ReturnType<typeof saveLevel>, parts: BonusPart[], ownParts: BonusPart[], targets: string[]) => ({
+        key, label, level, isSave: key === 'save', now: total(parts), own: total(ownParts), how: formula(parts), idle: idleBonuses(c, targets),
     })
     return [
-        row('save', 'Saving Throw', saveLevel(c, props.ability.key)),
-        ...SKILLS.filter((s) => s.ability === props.ability.key).map((s) => row(s.key, s.label, skillLevel(c, s.key))),
+        row('save', 'Saving Throw', saveLevel(c, props.ability.key), saveParts(c, props.ability.key), saveParts(own, props.ability.key), ['saving_throws']),
+        ...SKILLS.filter((s) => s.ability === props.ability.key)
+            .map((s) => row(s.key, s.label, skillLevel(c, s.key), skillParts(c, s.key), skillParts(own, s.key), [s.key, 'ability_checks'])),
     ]
 })
 
@@ -29,7 +36,11 @@ const LEVEL_LABEL = { none: '', proficient: 'Proficient', expert: 'Expert' } as 
     <section class="flex items-start gap-3 py-4 sm:gap-4" :aria-label="ability.label">
         <div class="ability-frame flex size-24 shrink-0 flex-col items-center justify-center p-3 sm:size-28">
             <span class="font-tavern text-sm font-bold tracking-wider uppercase" :style="{ color }" :title="ability.label">{{ ability.key }}</span>
-            <span class="font-tavern text-3xl leading-tight text-ink">{{ score }}</span>
+            <!-- z-1: over the frame -->
+            <Tooltip class="z-1 cursor-help font-tavern text-3xl leading-tight text-ink">
+                <ChangedNumber :text="score" :now="score" :own="character.abilities[ability.key]" />
+                <template #tip><BonusTip :how="formula(scoreMadeOf)" :idle="idleBonuses(character, [ability.key])" /></template>
+            </Tooltip>
             <span class="text-sm font-bold italic" :style="{ color }" :title="`${ability.label} modifier`">{{ formatModifier(abilityModifier(score)) }}</span>
         </div>
 
@@ -46,8 +57,12 @@ const LEVEL_LABEL = { none: '', proficient: 'Proficient', expert: 'Expert' } as 
                 </span>
                 <span class="min-w-0 flex-1" :class="{ 'font-tavern font-bold': r.isSave }" :style="{ color }">{{ r.label }}</span>
                 <!-- On phones the pips say it; the word stays for screen readers -->
-                <span class="text-xs text-almond max-sm:sr-only">{{ LEVEL_LABEL[r.level] }}</span>
-                <span class="w-7 shrink-0 text-right sm:w-9 text-base font-bold text-ink tabular-nums">{{ r.bonus }}</span>
+                <span v-if="LEVEL_LABEL[r.level]" class="text-xs text-almond max-sm:sr-only">{{ LEVEL_LABEL[r.level] }}</span>
+                <!-- pe-2.5: room for the arrow of a changed number, on every row so they line up -->
+                <Tooltip class="w-11 shrink-0 pe-2.5 cursor-help text-right text-base font-bold text-ink tabular-nums">
+                    <ChangedNumber :text="formatModifier(r.now)" :now="r.now" :own="r.own" />
+                    <template #tip><BonusTip :how="r.how" :idle="r.idle" /></template>
+                </Tooltip>
             </li>
         </ul>
     </section>

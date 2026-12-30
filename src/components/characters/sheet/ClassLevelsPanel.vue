@@ -22,6 +22,9 @@ onMounted(() => rules.load(ruleset.value))
 const { saving, errors, message, save, clear } = useSheetEditor()
 const editable = useSheetEditable() // false: only the levels, nothing to change
 
+// Off for now. Characters that already have more classes keep them, and can still level or remove them.
+const MULTICLASS_ENABLED = false
+
 interface Row {
     key: number // for v-for: a new row has no class yet
     class_id: number | null
@@ -164,7 +167,8 @@ const problem = computed(() => Object.values(errors.value)[0]?.[0] ?? message.va
                 </p>
                 <GlyphButton
                     v-if="editable" label="Multi-class" size="sm" intent="secondary" icon="crossed-swords"
-                    :disabled="total >= MAX_LEVEL || !classes.length" @click="addClass"
+                    :title="MULTICLASS_ENABLED ? undefined : 'Multiclassing is turned off for now'"
+                    :disabled="!MULTICLASS_ENABLED || total >= MAX_LEVEL || !classes.length" @click="addClass"
                 />
             </div>
 
