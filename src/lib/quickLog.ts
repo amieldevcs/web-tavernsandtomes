@@ -222,8 +222,8 @@ export const QUICK_LOG_KINDS: Record<QuickLogKind, QuickLogKindConfig> = {
 }
 
 // The quick-log buttons outside and inside combat.
-export const NORMAL_KINDS: QuickLogKind[] = ['travel', 'loot', 'gold', 'items', 'skill_check', 'group_roll', 'cast_spell', 'story']
-export const COMBAT_KINDS: QuickLogKind[] = ['attack', 'cast_spell', 'skill_check', 'group_roll', 'status', 'items', 'story']
+export const NORMAL_KINDS: QuickLogKind[] = ['story', 'skill_check', 'group_roll', 'cast_spell', 'items', 'loot', 'gold', 'travel']
+export const COMBAT_KINDS: QuickLogKind[] = ['attack', 'story', 'skill_check', 'group_roll', 'cast_spell', 'status', 'items']
 
 export function isQuickLogKind(value: string): value is QuickLogKind {
   return value in QUICK_LOG_KINDS

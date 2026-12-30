@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
-import { faFlagCheckered, faHourglassEnd, faListOl } from '@fortawesome/free-solid-svg-icons'
+import { faChevronDown, faChevronUp, faFlagCheckered, faHourglassEnd, faListOl } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import { useWindowSize } from '@vueuse/core'
 
 import GlyphButton from '../common/GlyphButton.vue';
 import ArcaneButton from '../common/ArcaneButton.vue';
@@ -29,12 +31,13 @@ import { useUiStore } from '@/stores/ui'
 //     Roll Initiative / Finish Combat
 //   - below: the fields of the open quick log + Current Entry preview + "+ Add Entry"
 // Combat is read from the log (combat_start ... combat_end), so a reload keeps the mode.
-// The window has a fixed 420px height so switching log type never makes it jump; a form
-// taller than that (e.g. many item rows) scrolls inside the window.
+// The window keeps its height so switching log type never makes it jump; a taller form (e.g. many
+// item rows) scrolls inside. Drag the top edge for another height; the ribbon above it hides it all.
 const props = defineProps<{ editing: SessionEvent | null }>()
 const emit = defineEmits<{ doneEditing: [] }>()
 
 const store = useGameSessionStore()
+const ui = useUiStore()
 
 const combat = computed(() => deriveCombat(store.events))
 const kinds = computed(() => (combat.value.active ? COMBAT_KINDS : NORMAL_KINDS))
@@ -48,10 +51,10 @@ const initiativeOpen = ref(false)
 const finishing = ref(false)
 const message = ref('')
 
-// Entering / leaving combat swaps the button set; keep the open kind if it exists in both
-// (Skill Check, Notes), otherwise open the first one.
+// Entering / leaving combat swaps the button set. A fight opens on Attack; after it the open kind
+// stays if it exists in both (Skill Check, Notes), otherwise the first one opens.
 watch(kinds, (list) => {
-  if (!list.includes(kind.value)) kind.value = list[0]!
+  if (!list.includes(kind.value) || (combat.value.active && !props.editing)) kind.value = list[0]!
 })
 
 let before: QuickLogKind | null = null
@@ -63,6 +66,7 @@ watch(
     if (editKind) {
       before ??= kind.value
       kind.value = editKind
+      ui.quickLogsHidden = false // the form has to be in sight
     } else if (before) {
       // Done: back to the quick log that was open.
       if (kinds.value.includes(before)) kind.value = before
@@ -78,8 +82,25 @@ function choose(next: QuickLogKind) {
   nextTick(() => panel.value?.focus())
 }
 
+// ---- Height ---------------------------------------------------------------------------------
+const RIBBON = 28 // sticks out above the bar, and is all that's left when it's hidden
+const MIN = 160 // the buttons and a bit of the form
+const { height: screen } = useWindowSize()
+const highest = computed(() => Math.max(MIN, Math.round(screen.value * 0.85)))
+const height = computed(() => {
+  if (ui.quickLogsHidden) return 0
+  // Not resized: 420px, but at most 55% of a short screen.
+  return ui.quickLogsHeight ? Math.min(ui.quickLogsHeight, highest.value) : Math.round(Math.min(420, screen.value * 0.55))
+})
+const resize = (to: number) => (ui.quickLogsHeight = Math.round(Math.min(Math.max(to, MIN), highest.value)))
+const dragging = ref(false)
+function startDrag(e: PointerEvent) {
+  ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId) // keep following outside the edge
+  dragging.value = true
+}
+const drag = (e: PointerEvent) => dragging.value && resize(screen.value - e.clientY)
+
 const toast = useToastStore()
-const ui = useUiStore()
 
 async function finishCombat() {
   if (finishing.value) return
@@ -138,17 +159,42 @@ async function rest(action: RestAction) {
 <template>
     <!-- The bar is fixed to the bottom of the screen, so it takes no room in the page. This
          wrapper reserves the same height, so the end of the page can scroll clear of the bar.
-         The height is set once, here; the bar inherits it. Short screens: at most 55%. -->
-    <div class="h-[420px] max-h-[55vh]">
+         With the ribbon on top. -->
+    <div :style="{ height: `${height + RIBBON}px` }">
     <!-- headerOffsetClass: starts where the sidebar ends, collapsed or not (like the header). -->
     <nav
-        class="fixed start-0 end-0 bottom-0 z-20 h-[inherit] max-h-[inherit] overflow-y-auto border-t pt-2 pb-5 backdrop-blur-sm transition-[inset,background-color,border-color] duration-300"
+        class="fixed start-0 end-0 bottom-0 z-20 flex flex-col border-t backdrop-blur-sm transition-[inset,background-color,border-color] duration-300"
         :class="[ui.headerOffsetClass, combat.active ? 'bg-[#5b1a17]/90 border-red' : 'bg-leather/80 border-gold']"
+        :style="{ height: `${height}px` }"
         aria-label="Quick logs"
     >
+        <!-- The ribbon: outside the bar, so it takes no room from it. -->
+        <button
+            type="button" class="absolute end-8 bottom-full grid h-6 w-14 cursor-pointer place-items-center rounded-t-lg border border-b-0 text-sm text-shine transition-colors hover:text-cream focus-visible:outline-2 focus-visible:outline-gold"
+            :class="combat.active ? 'border-red bg-[#5b1a17]' : 'border-gold bg-leather'"
+            :aria-label="ui.quickLogsHidden ? 'Show the quick logs' : 'Hide the quick logs'" :aria-expanded="!ui.quickLogsHidden" aria-controls="quick-logs"
+            @click="ui.quickLogsHidden = !ui.quickLogsHidden"
+        >
+            <FontAwesomeIcon :icon="ui.quickLogsHidden ? faChevronUp : faChevronDown" />
+        </button>
+
+        <div
+            v-if="!ui.quickLogsHidden"
+            class="group grid h-4 shrink-0 cursor-ns-resize touch-none place-items-center focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold"
+            role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Height of the quick logs"
+            :aria-valuenow="height" :aria-valuemin="MIN" :aria-valuemax="highest"
+            @pointerdown.prevent="startDrag" @pointermove="drag" @pointerup="dragging = false" @pointercancel="dragging = false"
+            @dblclick="ui.quickLogsHeight = 0"
+            @keydown.up.prevent="resize(height + 24)" @keydown.down.prevent="resize(height - 24)"
+        >
+            <span class="h-1 w-14 rounded-full transition-colors group-hover:bg-shine" :class="dragging ? 'bg-shine' : 'bg-gold/70'"></span>
+        </div>
+
+        <!-- v-show: what was typed is still there when it comes back. -->
+        <div v-show="!ui.quickLogsHidden" id="quick-logs" class="min-h-0 flex-1 overflow-y-auto pb-5">
         <!-- Quick-log types + rests + combat. The divider below separates them from the form. -->
         <div
-            class="mx-auto flex max-w-screen flex-wrap items-center justify-between gap-3 py-2 px-5 mb-3 border-b"
+            class="mx-auto flex max-w-screen flex-wrap items-center justify-between gap-3 pb-2 px-5 mb-3 border-b"
             :class="combat.active ? 'border-cream/40' : 'border-gold/60'"
         >
 
@@ -243,6 +289,7 @@ async function rest(action: RestAction) {
                 @saved="editing && emit('doneEditing')"
                 @cancel-edit="emit('doneEditing')"
             />
+        </div>
         </div>
 
         <InitiativeDialog v-model:open="initiativeOpen" />
