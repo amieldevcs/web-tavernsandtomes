@@ -10,7 +10,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
-**Current version: v0.9.0** (see [CHANGELOG.md](CHANGELOG.md)).
+**Current version: v0.9.1** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## ✨ What it does today
 
@@ -19,12 +19,15 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 - Accept or decline an invitation from the link in the email. New players create their account on the same page and join right away.
 - Switch between campaigns from the top bar. Your current campaign is remembered on the server.
 - A **notification bell** for invitations you received and invitations others accepted.
-- See the party at a glance: compact chips on the Adventurer's Hall, framed character cards on the Campaign page.
+- The **Adventurer's Hall** (dashboard) greets you by your character's name and shows your current campaign, its last session and the party.
+- See the party at a glance: a portrait and name for everyone on the Adventurer's Hall, framed character cards on the Campaign page.
 
 ### 🧝 Characters
 - Create your character with a step form, one per campaign.
 - A character sheet with **Information, Abilities, Features, Proficiencies, Equipment and Diary** pages. Edit your race, class, level, ability scores, skills, pictures and more, right on the sheet.
-- **Multiclassing**, with a level and subclass for each class, and a maximum hit points box.
+- A **maximum hit points** box. **Multiclassing** is switched off for now.
+- **Magic items count**: what you wear (and are attuned to, if it asks for that) changes your ability scores, saving throws, skills, Armor Class, initiative, speed, proficiency and passive Perception. A changed number is green with an arrow up, or red with an arrow down.
+- Point at a number to see how it's made up: *Adamantine Plate (18) + Pariah's Shield (2)*.
 - **Proficiencies**: the armor, shields, weapons and tools your race and classes train you with.
 - **Starting items** for your class, picked during creation or later on the sheet. Every pack can be edited, because its contents are up to the DM.
 - **Equipment**: what you have equipped and your inventory. Armor and shields set your Armor Class, and you get a warning for anything you aren't proficient with.
@@ -36,6 +39,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 - **Characters**: three columns with the portrait, the equipped items, and the potion pouch, gold and bag. Attuned items glow, and pointing at an equipped item shows its damage, range and bonuses, with what it requires in red.
 - Swap a weapon from **Utility/Offhand** into the right hand with one click, and search, filter and sort the bag.
 - Equip, attune, use, give, edit or remove an item with the icons on its card.
+- The party's gold stays in view while you scroll.
 - **Ledger**: every coin that came in or went out, for the party and each character. Purses keep the coins they were given: 100 silver only becomes 10 gold with **Exchange**, at a money changer.
 - Admins, the DM and story writers can edit an item's information for their campaign. Admins and story writers can add items and **homebrew** with a picture, and write in the ledger.
 
@@ -101,13 +105,13 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-Taverns & Tomes is live on Vercel, with tests on every pull request and a new live version for every GitHub release. Version 0.9.0 adds spells: what each character knows and has prepared, with their spell slots, save DC and attack. Next come the dashboard, the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
+Taverns & Tomes is live on Vercel, with tests on every pull request and a new live version for every GitHub release. Version 0.9.0 added spells. Now we're working on a round of **app updates**: a real dashboard, and magic items that count on the character sheet. Still to do there: counting them for maximum hit points and on the Spells page. Next come the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
 
 ## 🗺️ Roadmap / To-do
 
 ### Next up
 - [x] **Picture storage**: show uploaded portraits, guild emblems and item images on the live site.
-- [ ] **Dashboard**: the player's name, the last session and recent activity in place of the sample text.
+- [x] **Dashboard**: the player's name, the last session and the party in place of the sample text.
 - [ ] **Campaign dashboard**.
 - [ ] **User roles**: who may do what, from one table of roles.
 - [ ] **Class and item trackables**: count uses such as Lay on Hands.
@@ -127,7 +131,9 @@ Taverns & Tomes is live on Vercel, with tests on every pull request and a new li
 - [ ] **Backgrounds**: pick one in character creation and get its skills, tools and languages.
 - [ ] **Milestones**: a button on the character sheet that adds a story milestone to the biography.
 - [x] **Inventory**: the party's and characters' items, equipment, attunement and gold.
-- [ ] **Item bonuses**: count what magic items add to Armor Class, saving throws and ability scores on the character sheet.
+- [x] **Item bonuses**: count what magic items add to Armor Class, saving throws and ability scores on the character sheet.
+- [ ] **Item bonuses, part two**: count them for maximum hit points, and for the save DC, attack and prepared spells on the Spells page.
+- [ ] **Links that don't work yet**: search, profile, settings, quests and more. The list is in [NOT_WORKING_YET.md](NOT_WORKING_YET.md).
 - [ ] **Item requirements**: show a Strength requirement in red only when the character doesn't meet it.
 - [ ] **Inventory limits**: let the DM set the potion, attunement and equipment limits.
 - [ ] **Class armor rules**: count a Monk's and Barbarian's Unarmored Defense in the Armor Class.
