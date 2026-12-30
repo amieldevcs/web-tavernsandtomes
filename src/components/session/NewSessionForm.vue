@@ -3,7 +3,9 @@ import { computed, nextTick, ref } from 'vue'
 import TextField from '@/components/auth/TextField.vue'
 import IconEdit from '~icons/material-symbols/Edit'
 import IconArrowForward from '~icons/material-symbols/ArrowForward'
+import RpgIcon from '@/components/common/RpgIcon.vue'
 import GlyphButton from '@/components/common/GlyphButton.vue'
+import { useParty } from '@/composables/useParty'
 import { attachNamedThing, createSession } from '@/api/sessions'
 import { parseApiError } from '@/lib/error'
 import type { SessionDraft } from '@/stores/sessionDraft'
@@ -16,6 +18,7 @@ import { useToastStore } from '@/stores/toast'
 //   Notes              -> game_sessions.notes
 //   Forgotten Realms   -> no column on game_sessions: it's a row in forgotten_realms_location,
 //                         linked through session_locations (POST .../locations)
+//   Characters Present -> session_participants
 //   session_date       -> required column but not on the form: today's date
 const props = defineProps<{
   campaignId: string
@@ -42,6 +45,16 @@ const title = ref('')
 const realWorldLocation = ref('')
 const forgottenRealms = ref('')
 const notes = ref('')
+
+// Characters Present. Everybody is here until somebody is taken off: that's one click less on most
+// evenings. Players without a character can't be saved, there is nothing to point at yet.
+const { party } = useParty()
+const players = computed(() => party.value.filter((p) => p.characterId !== null))
+const absent = ref<number[]>([])
+const present = computed(() => players.value.map((p) => p.characterId!).filter((id) => !absent.value.includes(id)))
+function toggle(id: number) {
+  absent.value = absent.value.includes(id) ? absent.value.filter((a) => a !== id) : [...absent.value, id]
+}
 const errors = ref<Record<string, string>>({})
 const message = ref('')
 const saving = ref(false)
@@ -87,6 +100,7 @@ const API_FIELDS: Record<string, string> = {
   title: 'title',
   real_world_location: 'realWorldLocation',
   notes: 'notes',
+  participants: 'participants',
   name: 'forgottenRealms', // from the locations endpoint
 }
 
@@ -106,6 +120,7 @@ async function submit() {
         title: title.value.trim(),
         real_world_location: realWorldLocation.value.trim() || null,
         notes: notes.value.trim() || null,
+        participants: present.value,
         session_date: new Date().toLocaleDateString('en-CA'), // YYYY-MM-DD in local time
       })
     }
@@ -150,7 +165,6 @@ async function submit() {
           type="button"
           class="rounded p-1 text-almond hover:bg-gold/30 hover:text-leather"
           aria-label="Change the session number"
-          title="Change the session number"
           @click="editNumber"
         >
           <IconEdit />
@@ -168,6 +182,23 @@ async function submit() {
     <TextField id="new-session-title" v-model="title" label="Session Name" :errors="errors.title" required />
     <TextField id="new-session-real-world" v-model="realWorldLocation" label="Real World Location" :errors="errors.realWorldLocation" />
     <TextField id="new-session-forgotten-realms" v-model="forgottenRealms" label="Forgotten Realms" :errors="errors.forgottenRealms" />
+
+    <fieldset v-if="players.length" class="mb-5">
+      <legend class="mb-1.5 font-tavern text-sm font-bold text-stone">Characters Present <span class="font-normal">({{ present.length }} of {{ players.length }})</span></legend>
+      <div class="flex flex-wrap gap-2">
+        <label v-for="p in players" :key="p.userId" class="relative max-w-full cursor-pointer">
+          <input :checked="present.includes(p.characterId!)" class="peer sr-only" type="checkbox" @change="toggle(p.characterId!)" />
+          <span class="flex min-h-8 items-center gap-1.5 rounded-lg border border-paper-edge bg-parchment/80 px-2.5 text-sm font-semibold wrap-anywhere transition-colors duration-200 peer-checked:border-green peer-checked:bg-green peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold">
+            <RpgIcon name="helmet" />
+            <span class="flex flex-col py-0.5 leading-tight">
+              <span>{{ p.name }}</span>
+              <span v-if="p.className" class="text-[11px] font-normal opacity-70">{{ p.className }}</span>
+            </span>
+          </span>
+        </label>
+      </div>
+      <p v-if="errors.participants" class="mt-1 text-sm text-red" role="alert">{{ errors.participants }}</p>
+    </fieldset>
 
     <!-- Notes: a textarea styled like TextField (game_sessions.notes is a long text) -->
     <div class="mb-5 w-full">
