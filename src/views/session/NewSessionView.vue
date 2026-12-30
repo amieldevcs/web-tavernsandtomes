@@ -6,6 +6,7 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faLocationDot } from '@fortawesome/free-solid-svg-icons'
 import RpgIcon from '@/components/common/RpgIcon.vue';
 import sessionImage from "@/assets/icons/ink-gold.png";
+import GlyphButton from '@/components/common/GlyphButton.vue'
 import PanelTitle from "@/components/elements/PanelTitle.vue";
 import Panel from '@/components/elements/Panel.vue';
 import SessionLogWindow from '@/components/session/SessionLogWindow.vue';
@@ -16,6 +17,7 @@ import { useSessionDraftStore } from '@/stores/sessionDraft';
 import { useGameSessionStore } from '@/stores/gameSession';
 import { useCampaignStore } from '@/stores/campaign';
 import { useSessionAccess } from '@/composables/useSessionAccess';
+import { useIsPhone } from '@/composables/useIsPhone'
 import { useParty } from '@/composables/useParty';
 import { COMBAT_END, deriveCombat } from '@/lib/combat';
 import type { SessionEvent } from '@/types/session';
@@ -136,6 +138,11 @@ const titleSettings = computed<PanelTitleSettings | undefined>(() => {
     return { buttons }
 })
 
+// Phones: the log and the loot are two tabs, each as long as it needs to be.
+const isPhone = useIsPhone()
+const TABS = [{ key: 'log', label: 'Session Logs' }, { key: 'loots', label: 'Loots' }] as const
+const tab = ref<(typeof TABS)[number]['key']>('log')
+
 const forgottenRealms = ref(draft?.forgottenRealms ?? '');
 const realWorldLocation = ref(draft?.realWorldLocation ?? '');
 
@@ -169,15 +176,16 @@ watch(() => store.events, (events) => {
     <Panel class="mb-3">
         <!-- A disabled fieldset disables every input inside it at once: nothing can be changed
              once the session is done (admins excepted). -->
-        <fieldset :disabled="isDone && !canWrite">
+        <!-- min-w-0: a fieldset is otherwise as wide as the row of characters in it. -->
+        <fieldset :disabled="isDone && !canWrite" class="min-w-0">
             <!-- The label on its own row, the party on the next. -->
             <legend class="mb-1.5 flex items-baseline gap-2 text-sm">
                 <span class="font-tavern font-bold text-crimson">Characters Present</span>
                 <span class="text-xs text-almond"><span class="font-bold text-ink">{{ presentCount }}</span>/{{ players.length }}</span>
             </legend>
-            <div class="flex flex-wrap gap-2">
+            <div class="flex flex-wrap gap-2 max-md:flex-nowrap max-md:overflow-x-auto max-md:pb-1.5">
             <p v-if="players.length === 0" class="text-sm text-stone">No players in this party yet.</p>
-            <label v-for="player in players" :key="player.userId" class="relative max-w-full cursor-pointer">
+            <label v-for="player in players" :key="player.userId" class="relative max-w-full cursor-pointer max-md:shrink-0">
                 <input v-model="present" :value="player.userId" class="peer sr-only" type="checkbox" />
                 <span class="flex min-h-8 items-center gap-1.5 rounded-lg text-sm border border-paper-edge bg-parchment/80 px-2.5 font-semibold wrap-anywhere transition-colors duration-200 peer-checked:border-green peer-checked:bg-green peer-checked:text-ink peer-checked:shadow-[0_0_10px_var(--color-green)] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold">
                     <RpgIcon name="helmet" />
@@ -206,12 +214,20 @@ watch(() => store.events, (events) => {
         </template>
     </PanelTitle>
 
+    <nav v-if="isPhone" class="mb-3 grid grid-cols-2 gap-1.5" aria-label="Session sections">
+        <GlyphButton
+            v-for="t in TABS" :key="t.key" size="sm" class="min-h-10" :label="t.label"
+            :active="tab === t.key" :aria-pressed="tab === t.key" @click="tab = t.key"
+        />
+    </nav>
+
     <!-- 65 to 45. Both panels are equally high on wide screens and scroll inside, so they always
          end on the same line. -->
     <div class="grid gap-3 lg:h-[650px] lg:grid-cols-[minmax(0,65fr)_minmax(0,45fr)]">
-        <Panel class="full-panel max-h-[650px] min-h-[28rem] lg:min-h-0">
+        <!-- v-show: what was typed in the other tab is still there. -->
+        <Panel v-show="!isPhone || tab === 'log'" class="full-panel md:max-h-[650px] md:min-h-[28rem] lg:min-h-0">
             <div class="flex h-full min-h-0 flex-col">
-                <div class="panel-title mb-4 flex items-center justify-between border-b-1 border-gold pb-5">
+                <div class="panel-title mb-4 flex items-center justify-between border-b-1 border-gold pb-5 max-md:hidden">
                     <h2 class="flex items-center font-quarrel text-[45px] leading-0">
                         <RpgIcon name="scroll-unfurled" class="text-light me-2"/>
                         Session Logs
@@ -223,7 +239,7 @@ watch(() => store.events, (events) => {
 
                 <!-- Session Body: scrolls, the title above stays. ps-4: room for the round icons,
                      which stick out to the left of the timeline. -->
-                <div class="session-body relative flex min-h-0 flex-1 flex-col items-center gap-2 overflow-x-hidden overflow-y-auto ps-4">
+                <div class="session-body relative flex min-h-0 flex-1 flex-col items-center gap-2 overflow-x-hidden overflow-y-auto ps-4 max-md:ps-3">
                     <p v-if="!sessionId" class="text-stone">
                         No session open.
                         <RouterLink :to="{ name: 'game-sessions' }" class="underline">Start one from Game Sessions.</RouterLink>
@@ -244,7 +260,7 @@ watch(() => store.events, (events) => {
             </div>
         </Panel>
 
-        <Panel class="full-panel max-h-[650px] min-h-[28rem] lg:min-h-0">
+        <Panel v-show="!isPhone || tab === 'loots'" class="full-panel md:max-h-[650px] md:min-h-[28rem] lg:min-h-0">
             <LootsPanel :can-write="canWrite" />
         </Panel>
     </div>
