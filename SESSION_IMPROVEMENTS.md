@@ -1,7 +1,7 @@
 # Game session improvements: what changed and how to test it
 
 2026-12-30 · branches `feat/game-session-improvement@beta` (web) and `feat/game-sesson-improvement@beta` (API).
-Part of version 0.9.2. No migration is needed. **Reload the page once** before testing.
+Part of version 0.9.3. No migration is needed. **Reload the page once** before testing.
 
 Rules were checked against the 5e SRD (the free rules text of 5e, 2014).
 

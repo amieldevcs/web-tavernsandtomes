@@ -15,7 +15,7 @@ Versions before 0.4.0 were never tagged at the time. They were worked out afterw
 **Game session improvements** (in progress, planned for 0.10.0)
 - Still to do: spend a spell slot when a spell is logged, save the locations on the session page, change who is present after the start, and a campaign setting for one initiative roll per group of monsters.
 
-## [0.9.2]: 2026-12-30
+## [0.9.3]: 2026-12-30
 **Game session improvements** (in progress)
 ### Added
 - **Group Roll**: a saving throw or check for the whole party on one line, with a DC, who passed and what happens to them. Tab goes from die to die.
@@ -42,7 +42,7 @@ Versions before 0.4.0 were never tagged at the time. They were worked out afterw
 - Spells without damage showed "Missed", and healing was logged as damage.
 - Number boxes changed when you scrolled the page.
 
-## [0.9.1]: 2026-12-30
+## [0.9.2]: 2026-12-30
 **App updates** (in progress)
 
 Web app only: nothing changes in how the API works.
