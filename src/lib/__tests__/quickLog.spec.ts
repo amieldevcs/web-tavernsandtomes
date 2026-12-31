@@ -133,7 +133,7 @@ describe('buildPayload', () => {
       roll: { die: 'd20', result: 20, modifier: 5, success: true }, critical: true, weapon: 'Longsword', target: 'Goblin 1',
       damage: 14, damage_roll: { dice: '2d8', modifier: 3, result: 11, type: 'slashing' },
     })
-    expect(describeEvent(saved(payload))).toMatchObject({ suffix: ' for 14 slashing dmg', parts: ['Longsword: 2d8 (11) + 3'] })
+    expect(describeEvent(saved(payload))).toMatchObject({ suffix: ' for 14 slashing dmg', parts: ['Longsword: 2d8 [11] + 3'] })
     expect(buildPayload(formFromEvent(saved(payload))!, { combat: true, round: 2 })).toEqual(payload)
     // A miss has no damage, also when some was typed first.
     expect(buildPayload({ ...form, outcome: 'fail' }).details).not.toHaveProperty('damage')

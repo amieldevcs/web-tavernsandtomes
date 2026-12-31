@@ -55,7 +55,7 @@ const tint = computed(() =>
     isTinted(props.event) ? { '--entry-tint': `var(--color-${color.value})` } : undefined,
 )
 
-// Dice roll line: 🎲 Perception Roll: 15 (+2 = 17) vs DC 15 ✓
+// Dice roll line: 🎲 Perception Roll: 15 [+2 = 17] vs DC 15 ✓
 const roll = computed(() => described.value.roll)
 const isAttack = computed(() => props.event.log_action === 'attack' || props.event.log_action === 'cast_spell')
 const rollLabel = computed(() => (roll.value?.purpose ? `${roll.value.purpose} Roll` : isAttack.value ? 'To hit' : 'Roll'))
@@ -63,7 +63,7 @@ const group = computed(() => describeGroup(props.event))
 const rollModifier = computed(() => {
     const r = roll.value
     if (!r || r.result === null || !r.modifier || r.total === null) return ''
-    return `(${r.modifier > 0 ? '+' : ''}${r.modifier} = ${r.total})`
+    return `[${r.modifier > 0 ? '+' : ''}${r.modifier} = ${r.total}]`
 })
 // Natural 1 = red, natural 20 = shining gold.
 const resultClass = computed(() =>
@@ -126,7 +126,8 @@ const initiative = computed(() => (props.event.details?.initiative ? sortInitiat
                             <b>{{ group.purpose || '…' }}</b><span v-if="group.dc != null" class="text-almond"> vs DC {{ group.dc }}</span><template v-if="group.known">: {{ group.passed }} of {{ group.count }} passed</template>
                             <template v-if="group.together !== null"> · <b :class="group.together ? 'text-green-700' : 'text-red-700'">the group {{ group.together ? 'succeeds' : 'fails' }}</b></template>
                         </p>
-                        <ul class="my-1 flex flex-wrap gap-1 text-xs">
+                        <!-- Four in a row; two on a phone, so the names stay readable. -->
+                        <ul class="my-1 grid grid-cols-4 gap-1 text-xs max-md:grid-cols-2">
                             <li v-for="r in group.rows" :key="r.name" class="flex items-center gap-1 rounded bg-leather px-1.5 py-0.5 text-cream">
                                 {{ r.name }} <b v-if="r.total !== null">{{ r.total }}</b>
                                 <template v-if="r.success !== null">
@@ -142,9 +143,9 @@ const initiative = computed(() => (props.event.details?.initiative ? sortInitiat
                         {{ described.parts.join(' · ') }}<template v-if="described.parts.length && described.gold"> · </template><template v-if="described.gold"><MoneyChange :copper="described.gold.copper" :coin="described.gold.coin" /><template v-if="described.gold.owner"> ({{ described.gold.owner }})</template></template>
                     </p>
 
-                    <ol v-if="initiative.length" class="mb-1 flex flex-wrap gap-1 text-xs">
+                    <ol v-if="initiative.length" class="mb-1 grid grid-cols-4 gap-1 text-xs max-md:grid-cols-2">
                         <li v-for="(row, i) in initiative" :key="`${row.name}-${i}`" class="rounded bg-leather px-1.5 py-0.5 text-cream">
-                            {{ i + 1 }}. {{ row.name }} ({{ row.total }})
+                            {{ i + 1 }}. {{ row.name }} [{{ row.total }}]
                         </li>
                     </ol>
 

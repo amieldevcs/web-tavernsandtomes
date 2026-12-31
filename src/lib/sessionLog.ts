@@ -102,9 +102,9 @@ export function describeEvent(event: Pick<SessionEvent, 'details'> & Partial<Pic
   if (shown('spell') && spell) parts.push(spell)
   if (shown('target') && !targetInSentence && d.target) parts.push(`→ ${d.target}`)
   if (!damageInSentence && damage != null) parts.push(`${damage} dmg`)
-  // How the damage came about: "Longsword +1: 2d8 (10) + 4"
+  // How the damage came about: "Longsword +1: 2d8 [10] + 4"
   const how = d.damage_roll
-  const dice = how?.dice ? `${how.dice}${how.result != null ? ` (${how.result})` : ''}${how.modifier ? ` ${how.modifier < 0 ? '−' : '+'} ${Math.abs(how.modifier)}` : ''}` : ''
+  const dice = how?.dice ? `${how.dice}${how.result != null ? ` [${how.result}]` : ''}${how.modifier ? ` ${how.modifier < 0 ? '−' : '+'} ${Math.abs(how.modifier)}` : ''}` : ''
   if (d.weapon || dice) parts.push([d.weapon, dice].filter(Boolean).join(': '))
   if (d.save) {
     const ability = ABILITIES.find((a) => a.key === d.save!.ability)?.label

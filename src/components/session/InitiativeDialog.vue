@@ -180,9 +180,9 @@ async function save() {
 
       <div v-if="order.length" class="rounded bg-leather/60 p-2 text-sm">
         <b>Order:</b>
-        <ol class="mt-1 flex flex-wrap gap-1">
+        <ol class="mt-1 grid grid-cols-4 gap-1 max-md:grid-cols-2">
           <li v-for="(row, i) in order" :key="row.name" class="rounded border bg-dark-brown px-2 py-0.5 text-cream" :class="row.is_enemy ? 'border-red' : 'border-gold'">
-            {{ i + 1 }}. {{ row.name }} ({{ row.total }})
+            {{ i + 1 }}. {{ row.name }} [{{ row.total }}]
           </li>
         </ol>
       </div>
