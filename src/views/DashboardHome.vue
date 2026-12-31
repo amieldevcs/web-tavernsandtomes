@@ -49,16 +49,16 @@ const playerCount = computed(() => campaignStore.memberCount);
                 
                 <!-- Campaign Settings -->
                 <div class="mt-3 text-leather">
-                    <div class="flex flex-row mb-3 gap-5">
-                        <div class="basis-2/3">
+                    <div class="mb-3 flex flex-col gap-4 xl:flex-row xl:gap-5">
+                        <div class="xl:basis-2/3">
                             <!-- <img src="@/assets/app/img-placeholder.jpg" alt="Campaign Placeholder" class="rounded-lg size-36"> -->
                             <h3 class="text-[28px] font-tavern">{{ campaign?.campaign_name }}</h3>
                             <p class="font-island text-[30px] max-w-[600px] leading-8">
                                 {{ campaign?.description }}
                             </p>
                         </div>
-                        <div class="basis-1/3">
-                            <div class="flex items-center justify-between">
+                        <div class="xl:basis-1/3">
+                            <div class="grid grid-cols-3 items-start gap-3 text-center text-sm xl:text-base">
                                 <a href="#" class="flex flex-col items-center gap-2">
                                     <span class="text-[25px] text-gold"><RpgIcon name="helmet"/></span>{{ playerCount }} {{ playerCount === 1 ? 'Player' : 'Players' }}
                                 </a>
@@ -89,8 +89,8 @@ const playerCount = computed(() => campaignStore.memberCount);
     </div>
 
 
-    <div class="flex flex-row gap-5">
-        <div class="basis-1/2">
+    <div class="flex flex-col gap-5 md:flex-row">
+        <div class="min-w-0 md:basis-1/2">
 
             <Panel>
                 <div class="text-[24px] font-tavern text-almond flex">
@@ -104,7 +104,7 @@ const playerCount = computed(() => campaignStore.memberCount);
             </Panel>
         </div>
 
-        <div class="basis-1/2">
+        <div class="min-w-0 md:basis-1/2">
             <Panel>
                 <div class="text-[24px] font-tavern text-almond flex"><IconHistoryEdu /> <div class="ms-2">The Chronicles</div></div>
                 <!-- <Separator padding="px-2 py-1"/> -->

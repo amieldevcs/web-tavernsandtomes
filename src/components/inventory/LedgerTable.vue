@@ -101,7 +101,7 @@ function amountText(e: LedgerEntry): string {
   <p v-else-if="error" class="tome-error py-10 text-center" role="alert">{{ error }}</p>
   <p v-else-if="!shown.length" class="py-10 text-center text-[#cdb994]">{{ entries.length ? 'Nothing matches these filters.' : 'The ledger is still empty.' }}</p>
   <div v-else class="relative overflow-x-auto rounded border border-gold/60">
-    <table class="ledger w-full text-left text-sm md:min-w-[46rem]">
+    <table class="ledger w-full text-left text-sm xl:min-w-[46rem]">
       <thead class="bg-leather font-tavern text-base text-shine">
         <tr>
           <th class="p-2.5">Session</th><th class="p-2.5">Type</th><th class="p-2.5">Item(s)</th><th class="p-2.5">Description</th>
@@ -133,9 +133,13 @@ function amountText(e: LedgerEntry): string {
 </template>
 
 <style scoped>
+/* Tablets: less space between the seven columns, so they all fit. */
+@media (max-width: 1023.98px) {
+  .ledger :is(th, td) { padding: 0.5rem 0.35rem; }
+}
 /* Phones: seven columns don't fit, so every entry is a small block instead of a row:
    what and how much on top, then the items and the description, then where it belongs. */
-@media (max-width: 767.98px) {
+@media (max-width: 743.98px) {
   .ledger, .ledger tbody { display: block; }
   .ledger thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .ledger tbody tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.15rem 0.6rem; padding: 0.6rem 0.7rem; }

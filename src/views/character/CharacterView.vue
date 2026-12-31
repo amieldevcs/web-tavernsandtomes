@@ -116,7 +116,13 @@ useSwipe(sheet, (step) => {
     border-radius: 4px;
 }
 
-@media (max-width: 767.98px) {
+@media (max-width: 1279.98px) {
+    .sheet-frame {
+        border-width: 28px;
+        border-image-width: 28px;
+    }
+}
+@media (max-width: 743.98px) {
     .sheet-frame {
         border-width: 13px;
         border-image-width: 13px;

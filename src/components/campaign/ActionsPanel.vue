@@ -3,18 +3,18 @@ import { computed } from 'vue'
 import GlyphButton from '@/components/common/GlyphButton.vue'
 import PageActions from '@/components/common/PageActions.vue'
 import { useCampaignRoles } from '@/composables/useCampaignRoles'
-import { useIsPhone } from '@/composables/useIsPhone'
+import { useIsCompact } from '@/composables/useIsCompact'
 import type { PageAction } from '@/types/pageAction'
 import { faDragon } from '@fortawesome/free-solid-svg-icons'
 import IconHistoryEdu from '~icons/material-symbols/HistoryEdu'
 
 // The campaign page's side panel. Same look as the character sheet's (SheetSidebar.vue).
-// On phones there is no panel, but a round button that opens the same actions.
+// On phones and tablets there is no panel, but a round button that opens the same actions.
 // Logging sessions and adding NPCs is the story writer's job, so only they and
 // admins (who count as story writers, see useCampaignRoles) see those buttons.
 const { canSee } = useCampaignRoles()
 const isStoryWriter = computed(() => canSee(['story_writer']))
-const isPhone = useIsPhone()
+const isCompact = useIsCompact()
 
 const actions = computed<PageAction[]>(() => [
     ...(isStoryWriter.value ? [{ label: 'Log a Session', to: '/', intent: 'success' as const, icon: 'vial' }] : []),
@@ -25,7 +25,7 @@ const actions = computed<PageAction[]>(() => [
 </script>
 
 <template>
-    <PageActions v-if="isPhone" :actions="actions" />
+    <PageActions v-if="isCompact" :actions="actions" />
     <aside v-else aria-labelledby="actions-title" class="relative rounded-lg border border-timber bg-dark-brown p-4 text-parchment shadow-[0_12px_32px_#09060463]">
         <div aria-hidden="true" class="pointer-events-none absolute inset-1.5 rounded border border-gold/30"></div>
 

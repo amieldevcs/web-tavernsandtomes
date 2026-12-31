@@ -246,7 +246,7 @@ const canDrag = () => props.canWrite && props.editingId === null && !saving.valu
   cursor: not-allowed;
 }
 /* Phones: a smaller marker, and buttons that are easier to hit. */
-@media (max-width: 767.98px) {
+@media (max-width: 743.98px) {
   .timeline-marker { inset-inline-start: -11px; width: 22px; height: 22px; font-size: 10px; }
   .log-icon-btn { width: 36px; height: 32px; }
 }

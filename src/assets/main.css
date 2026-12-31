@@ -11,6 +11,10 @@
 
 
 @theme {
+  /* 744px instead of Tailwind's 768px: an iPad mini held upright is a tablet, not a phone. The
+     media queries in the components and useIsPhone.ts / useIsCompact.ts use the same width. */
+  --breakpoint-md: 46.5rem;
+
   /* Wine-red of the character sheet's panel titles and ribbons */
   --color-maroon: #6B1F24;
 
@@ -178,7 +182,7 @@
   /* The height of the menu at the bottom of the screen on phones (BottomNav.vue). Whatever else sticks to the
      bottom stays above it. */
   :root { --bottom-nav: 0px; --bottom-now: var(--bottom-nav); }
-  @media (max-width: 767.98px) {
+  @media (max-width: 743.98px) {
     :root { --bottom-nav: 3.75rem; }
     /* --bottom-now follows the menu: nothing while it is out of the way (useHidingBars.ts). */
     .bars-hidden { --bottom-now: 0px; }
@@ -534,7 +538,7 @@ html,
     padding: 1.1rem;
     color: var(--color-parchment);
 }
-@media (max-width: 767.98px) {
+@media (max-width: 743.98px) {
     .tome { outline-offset: -4px; padding: 0.7rem; }
 }
 /* The heading of a group in such a list: "Weapons 4", "1st level 6". */

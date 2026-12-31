@@ -57,7 +57,7 @@ const COLORS: Record<Coin, string> = { ad: '#9be7ff', pp: '#dfe7ee', gp: '#f2be3
 .bare .count { font-size: 1rem; }
 .bare .unit { color: var(--color-almond); }
 .bare .short { color: #a81414; }
-@media (max-width: 767.98px) {
+@media (max-width: 743.98px) {
   .bare ul { justify-content: flex-start; }
 }
 .coin {

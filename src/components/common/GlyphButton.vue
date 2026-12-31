@@ -325,7 +325,7 @@ const arcaneClass = computed(() => [
 }
 
 /* Phones: only the icon. The label is hidden from view, not from screen readers. */
-@media (max-width: 767.98px) {
+@media (max-width: 743.98px) {
     .glyph-button.is-phone-icon {
         min-width: 44px;
         min-height: 40px;

@@ -23,7 +23,7 @@ const banner = computed(() => classBanner(props.character.character_class.name.t
     <aside class="relative overflow-hidden rounded-lg border border-timber bg-dark-brown text-parchment shadow-[0_12px_32px_#09060463]">
         <!-- The banner of the starting class. A fade into the panel's own colour keeps the name
              readable on any artwork; the light tint over the whole picture calms bright ones. -->
-        <header class="relative flex h-28 items-end md:h-44 xl:aspect-[3/2] xl:h-auto">
+        <header class="relative flex h-28 items-end md:h-32 xl:aspect-[3/2] xl:h-auto">
             <img v-if="banner" :src="banner" alt="" class="absolute inset-0 size-full object-cover object-[50%_35%]" />
             <div aria-hidden="true" class="absolute inset-0 bg-dark-brown/25"></div>
             <div aria-hidden="true" class="absolute inset-0 bg-linear-to-t from-dark-brown via-dark-brown/60 via-45% to-transparent"></div>
@@ -34,7 +34,7 @@ const banner = computed(() => classBanner(props.character.character_class.name.t
         </header>
 
         <nav aria-label="Character sheet sections" class="relative p-3 md:p-4">
-            <ul class="grid auto-cols-fr grid-flow-col gap-1.5 md:grid-flow-row md:grid-cols-2 md:gap-2 lg:grid-cols-3 xl:grid-cols-1">
+            <ul class="grid auto-cols-fr grid-flow-col gap-1.5 md:grid-flow-row md:grid-cols-3 md:gap-2 xl:grid-cols-1">
                 <li v-for="s in party ? PARTY_SHEET_SECTIONS : SHEET_SECTIONS" :key="s.route">
                     <GlyphButton
                         :to="{ name: s.route }"
@@ -74,7 +74,7 @@ const banner = computed(() => classBanner(props.character.character_class.name.t
     padding-inline: 10px 6px;
 }
 /* Phones: all sections in one row, only their icons (the page itself shows the name). */
-@media (max-width: 767.98px) {
+@media (max-width: 743.98px) {
     .section-button.glyph-button.is-phone-icon {
         justify-content: center;
         min-width: 0;
