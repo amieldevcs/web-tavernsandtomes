@@ -10,7 +10,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
-**Current version: v0.9.1** (see [CHANGELOG.md](CHANGELOG.md)).
+**Current version: v0.9.4** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## ✨ What it does today
 
@@ -41,8 +41,9 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ### ✨ Spells
 - Lists that fit your class: **Spells Known**, a wizard's **Spellbook**, **Prepared**, what your subclass gives (Domain, Circle, Oath, Patron…) and **Learn Spells**.
-- Your **spell save DC**, **spell attack** and spell counts in one row, with how each number is made up. Your spell slots stay in view while you scroll.
-- **Spell slots** are little flames. Click one to use it and it goes out; click again, or **Restore all**, to light it again.
+- Your **spell save DC**, **spell attack** and spell counts in one row, with how each number is made up.
+- **Spell slots** are little flames. Click one to use it and it goes out; click again, or **Restore all slots**, to light it again. They stand beside the title of their level.
+- The level titles stack up while you scroll, so your slots stay in reach. Click a title to go to the first spell of that level.
 - Each spell has a card in the colour of its school, with its casting time, range, components, damage for the slot you pick, and description. Prepared spells have a bright edge in the list.
 - Look at your party members' spells, read-only.
 
