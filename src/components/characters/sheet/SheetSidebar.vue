@@ -74,7 +74,7 @@ const banner = computed(() => classBanner(props.character.character_class.name.t
     padding-inline: 10px 6px;
 }
 /* Phones: all sections in one row, only their icons (the page itself shows the name). */
-@media (max-width: 767.98px) {
+@media (max-width: 743.98px) {
     .section-button.glyph-button.is-phone-icon {
         justify-content: center;
         min-width: 0;

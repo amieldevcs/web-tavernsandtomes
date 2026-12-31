@@ -5,4 +5,4 @@ import { useMediaQuery } from '@vueuse/core'
 export const useIsCompact = () => useMediaQuery('(max-width: 1279.98px)')
 
 // Tablets only: a narrow sidebar with the names below the icons.
-export const useIsTablet = () => useMediaQuery('(min-width: 768px) and (max-width: 1279.98px)')
+export const useIsTablet = () => useMediaQuery('(min-width: 744px) and (max-width: 1279.98px)')

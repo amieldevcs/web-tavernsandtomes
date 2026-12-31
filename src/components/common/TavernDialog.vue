@@ -53,7 +53,7 @@ onMounted(() => sync(open.value))
 .full .frame { height: 100%; }
 .full .content { flex: 1; }
 .full .close-diamond { top: 12px; right: 12px; }
-@media (max-width: 767.98px) {
+@media (max-width: 743.98px) {
   .tavern-dialog:not(.full) .close-diamond { right: -4px; } /* stays inside the screen */
 }
 
@@ -145,7 +145,7 @@ onMounted(() => sync(open.value))
 }
 
 /* Phones: thinner frame and wider sheet, so there is more room inside. */
-@media (max-width: 767.98px) {
+@media (max-width: 743.98px) {
   .tavern-dialog:not(.full) { max-width: calc(100vw - 1.75rem); }
   .frame { border-width: 14px; border-image-width: 14px; }
   .title { padding: 0.25rem 1.75rem 0.75rem; font-size: 1.1rem; }

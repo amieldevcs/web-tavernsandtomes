@@ -100,7 +100,7 @@ Campaign **admins** can still edit a finished session, for example to fix a typo
 - **Swipe** between the pages of the character sheet.
 - Quick logs, the Potion Pouch and the Inventory open on the **full screen**.
 
-On a **tablet** the sidebar is slim, with small names below the icons, and quick logs open in a window from the same round button.
+On a **tablet**, from the iPad mini up, the sidebar is slim, with small names below the icons, and quick logs open in a window from the same round button.
 
 ### 🔐 Roles that make sense
 Any campaign member can **read** the log. Admins, story writers and the DM can **write** it. Only admins and story writers can **delete** a session. Once a session is **Done**, only admins can change it. Write controls are hidden from people who can't use them, and the API enforces the same rules.

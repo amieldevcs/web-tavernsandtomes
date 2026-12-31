@@ -133,9 +133,13 @@ function amountText(e: LedgerEntry): string {
 </template>
 
 <style scoped>
+/* Tablets: less space between the seven columns, so they all fit. */
+@media (max-width: 1023.98px) {
+  .ledger :is(th, td) { padding: 0.5rem 0.35rem; }
+}
 /* Phones: seven columns don't fit, so every entry is a small block instead of a row:
    what and how much on top, then the items and the description, then where it belongs. */
-@media (max-width: 767.98px) {
+@media (max-width: 743.98px) {
   .ledger, .ledger tbody { display: block; }
   .ledger thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .ledger tbody tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.15rem 0.6rem; padding: 0.6rem 0.7rem; }

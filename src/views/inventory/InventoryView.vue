@@ -173,7 +173,7 @@ const settings = computed<PanelTitleSettings>(() => ({
 
 <style scoped>
 /* Three equal tabs across the screen, only their titles. */
-@media (max-width: 767.98px) {
+@media (max-width: 743.98px) {
   .tab.glyph-button.is-sm { min-height: 40px; padding-inline: 4px; }
 }
 </style>

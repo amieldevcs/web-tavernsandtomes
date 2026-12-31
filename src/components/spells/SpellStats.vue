@@ -64,7 +64,7 @@ h3 { font-family: var(--font-tavern); color: var(--color-shine); text-transform:
 .limit dd { font-weight: 700; white-space: nowrap; color: var(--color-parchment); }
 .limit.full dd { color: var(--color-shine); }
 .over, .limit.over dd { color: #ff9d92; }
-@media (max-width: 767.98px) {
+@media (max-width: 743.98px) {
   .stat { padding: 0 0.6rem; }
   h3 { font-size: 0.875rem; line-height: 1.2; }
   .number { font-size: 1.7rem; }

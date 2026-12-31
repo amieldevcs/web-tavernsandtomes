@@ -48,7 +48,7 @@ const id = useId()
 }
 
 /* Phones: a thinner frame, so there is more room inside. */
-@media (max-width: 767.98px) {
+@media (max-width: 743.98px) {
     .sheet-panel {
         border-width: 11px;
         border-image-width: 11px;

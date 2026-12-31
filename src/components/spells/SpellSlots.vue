@@ -80,7 +80,7 @@ h3 { font-family: var(--font-tavern); color: var(--color-shine); }
   .runes { gap: 0.4rem; margin: 0; }
   .runes :deep(.rune) { width: 1.8rem; height: 1.8rem; }
 }
-@media (max-width: 767.98px) {
+@media (max-width: 743.98px) {
   .slots { padding: 0.5rem 0.75rem 0.65rem; }
   .levels { gap: 0.45rem 0.9rem; }
   .levels > li { gap: 0.4rem; }

@@ -48,7 +48,7 @@ function isActive(link: NavLink) {
 /* 1rem more: the middle icon sticks out. */
 .away { translate: 0 calc(100% + 1rem); }
 /* From md on there is the sidebar. */
-@media (min-width: 768px) {
+@media (min-width: 744px) {
   .bottom-nav { display: none; }
 }
 

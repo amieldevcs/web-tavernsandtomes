@@ -69,7 +69,7 @@ const LEVEL_LABEL = { none: '', proficient: 'Proficient', expert: 'Expert' } as 
 }
 
 /* Phones: a flat strip. The frame's corners would be stretched. */
-@media (max-width: 767.98px) {
+@media (max-width: 743.98px) {
     .ability-frame {
         border: 1px solid var(--color-paper-edge);
         border-radius: 4px;
