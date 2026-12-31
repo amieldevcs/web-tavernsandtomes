@@ -53,3 +53,8 @@ const removes = computed(() => props.action?.pick === null || props.action?.key 
     </template>
   </TomeRow>
 </template>
+
+<style scoped>
+/* The x that takes a spell off the list. Any darker and it's hard to see on the leather. */
+.tome-small.is-danger:not(:hover, :focus-visible) { border-color: #7a231d; color: #c22f26; }
+</style>

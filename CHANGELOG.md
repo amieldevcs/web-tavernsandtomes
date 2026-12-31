@@ -1,7 +1,7 @@
 # Changelog
 
 Taverns & Tomes uses [Semantic Versioning](https://semver.org/). The API (`tavernsandtomes`) and the web app
-(`web-tavernsandtomes`) share one version number. While we're below 1.0.0:
+(`web-tavernsandtomes`) each have their own version number, and this file is about the web app. While we're below 1.0.0:
 
 - **PATCH** (0.4.0 → 0.4.1): bug fixes, docs, small tweaks.
 - **MINOR** (0.4.0 → 0.5.0): a new feature, a big chunk of feature progress, or a breaking change.
@@ -11,6 +11,19 @@ Versions before 0.4.0 were never tagged at the time. They were worked out afterw
 ## [Unreleased]
 **Mobile view** (in progress)
 - Still to do: the header, sidebar and quick logs on tablets, the Register form on phones, pages that scroll sideways on the smallest phones, and the Attack form when a session is opened during a fight.
+
+## [0.9.4]: 2026-12-31
+**Spell slots by level**
+
+0.9.2 and 0.9.3 are the app updates and the game session improvements, which come from another branch.
+### Added
+- Clicking the title of a spell level goes to the first spell of that level.
+
+### Changed
+- The spell slots are beside the title of their level, also for levels without spells in the list. They are no longer in a panel of their own.
+- The titles stack up under the header while you scroll, so the slots of the levels you passed stay in reach.
+- **Restore all slots** is beside the number of spells.
+- The ✕ that takes a spell off the list is dark red.
 
 ## [0.9.1]: 2026-12-30
 **Mobile view** (in progress)
