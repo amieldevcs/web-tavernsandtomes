@@ -53,6 +53,9 @@ onMounted(() => sync(open.value))
 .full .frame { height: 100%; }
 .full .content { flex: 1; }
 .full .close-diamond { top: 12px; right: 12px; }
+@media (max-width: 767.98px) {
+  .tavern-dialog:not(.full) .close-diamond { right: -4px; } /* stays inside the screen */
+}
 
 .tavern-dialog::backdrop {
   background: #0d0906d9;

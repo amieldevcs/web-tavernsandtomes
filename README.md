@@ -154,8 +154,8 @@ Taverns & Tomes is live on Vercel, with tests on every pull request and a new li
 - [ ] Touch-friendly drag and drop for the log on tablets.
 - [x] Mobile layout for the session page.
 - [x] Tablet layout: the header, the sidebar and the quick logs.
-- [ ] Register form that fits on phones.
-- [ ] No sideways scrolling on the smallest phones (320px).
+- [x] Register form that fits on phones.
+- [x] No sideways scrolling on the smallest phones (320px).
 - [ ] **Campaign actions**: Log a Session, Create Quest, Add NPC and Add Notes don't open their own page yet.
 - [ ] Collapse the quick logger to a thin bar, for more room to read the log.
 - [ ] Browser (end-to-end) tests for the session flow.

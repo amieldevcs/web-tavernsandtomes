@@ -57,7 +57,7 @@ const groups = computed(() => [
     <div :class="['scroll', { 'bag-list': !full }]" tabindex="0" role="group" aria-label="Items">
       <section v-for="g in groups" :key="g.title" class="mb-3 last:mb-0" :aria-label="g.title">
         <h4 class="mb-1.5 font-playfair font-bold text-maroon">{{ g.title }}</h4>
-        <div class="grid gap-2">
+        <div class="grid grid-cols-[minmax(0,1fr)] gap-2">
           <ItemRow
             v-for="i in g.items" :key="i.id" :item="i" compact :warning="'is_proficient' in i && i.is_proficient === false ? 'Not proficient' : undefined"
             :removable="canManage" @open="$emit('open', i)" @remove="$emit('remove', i)"

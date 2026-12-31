@@ -127,7 +127,7 @@ const settings = computed<PanelTitleSettings>(() => ({
 
       <template v-for="g in groups" :key="g.label">
         <h3 v-if="g.label" class="tome-heading">{{ g.label }} <small>{{ g.items.length }}</small></h3>
-        <div class="grid gap-1.5">
+        <div class="grid grid-cols-[minmax(0,1fr)] gap-1.5">
           <ItemRow
             v-for="i in g.items" :key="i.id" :item="i" :owner="nameOf(i.character_id)" :selected="i.id === selectedId" :removable="canManage"
             @open="selectedId = i.id === selectedId ? null : i.id" @remove="remove(i)"
