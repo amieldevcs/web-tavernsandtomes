@@ -34,7 +34,7 @@ const isActive = computed(() => {
     <Tooltip :text="label" placement="right" :disabled="!collapsed" class="block">
     <component
         :is="to ? RouterLink : 'a'"
-        v-bind="to ? { to: to } : { href: '#' }"
+        v-bind="to ? { to: to } : {}"
         class="
             flex items-center 
             rounded

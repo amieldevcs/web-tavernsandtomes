@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import { useConfirmStore } from '@/stores/confirm'
 import { formatDate } from '@/lib/format'
 import type { CampaignInvitation } from '@/types/campaign'
@@ -102,7 +103,8 @@ async function confirmCancel(invitation: CampaignInvitation) {
                         class="flex h-7 w-7 items-center justify-center rounded-md text-xl text-red transition hover:bg-red/15 disabled:opacity-40"
                         @click="confirmCancel(invitation)"
                     >
-                        ×
+                        <LoadingSpinner v-if="props.busy?.has(invitation.invitation_id)" class="text-sm" />
+                        <template v-else>×</template>
                     </button>
                 </div>
             </li>

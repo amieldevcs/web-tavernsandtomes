@@ -9,7 +9,8 @@ import ToolsForm from '@/components/characters/sheet/ToolsForm.vue'
 import { useIsPhone } from '@/composables/useIsPhone'
 import { useSheetEditable } from '@/composables/useSheetEditor'
 import { formatModifier } from '@/lib/abilities'
-import { classNames, knownTools, openToolChoices } from '@/lib/characterSheet'
+import { classNames, knownTools, openToolChoices, proficiencyParts } from '@/lib/characterSheet'
+import { total } from '@/lib/itemBonuses'
 import { reveal } from '@/lib/reveal'
 import type { PageAction } from '@/types/pageAction'
 import type { CharacterSheet } from '@/types/character'
@@ -57,7 +58,7 @@ const actions = computed<PageAction[]>(() => (editable.value && hasChoice.value 
                             <p class="font-tavern text-lg leading-tight text-ink">{{ t.name }}</p>
                             <p class="text-xs text-almond">{{ t.sources.join(', ') }}</p>
                         </div>
-                        <p class="font-bold text-ink">{{ formatModifier(character.proficiency_bonus) }}</p>
+                        <p class="font-bold text-ink">{{ formatModifier(total(proficiencyParts(character))) }}</p>
                     </li>
                 </ul>
                 <p v-if="tools.length" class="mt-3 text-xs text-almond">

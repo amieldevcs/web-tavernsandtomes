@@ -166,11 +166,12 @@ describe('who may add items and change the gold', () => {
 })
 
 describe('CoinPurse', () => {
-  const units = (props: object) => mount(CoinPurse, { props: { title: 'Party Gold', coins: { gp: 9500, sp: 0 }, ...props } }).findAll('li').map((li) => li.text())
+  const units = (coins: object) => mount(CoinPurse, { props: { title: 'Party Gold', coins } }).findAll('li').map((li) => li.text())
 
-  it('shows every coin for the party, and only the ones there are for a character', () => {
-    expect(units({ every: true })).toEqual(['0pp', '9,500gp', '0ep', '0sp', '0cp'])
-    expect(units({})).toEqual(['9,500gp'])
+  it('shows only the coins there are, and 0 gold for an empty purse', () => {
+    expect(units({ gp: 9500, sp: 0 })).toEqual(['9,500gp'])
+    expect(units({ gp: 0, sp: 3, ad: 1 })).toEqual(['1ad', '3sp'])
+    expect(units({})).toEqual(['0gp'])
   })
 })
 

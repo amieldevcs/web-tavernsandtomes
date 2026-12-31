@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import logoCompact from '@/assets/logos/logo-compact.svg'
+import logoFull from '@/assets/logos/logo-color.svg'
 import {
   faAnglesLeft,
   faAnglesRight,
@@ -55,18 +57,17 @@ const links = useNavLinks()
       <div class="flex h-full flex-col overflow-x-hidden overflow-y-auto px-2 py-5 max-xl:px-0.5 max-xl:py-3">
         <RouterLink :to="{ name: 'home' }" class="flex flex-row flex-wrap items-center justify-center gap-2">
           <img
-            src="@/assets/logos/tavernsandtomes-colored.png"
+            :src="collapsed ? logoCompact : logoFull"
             class="block transition-[width,height] duration-300"
-            :class="collapsed ? 'size-12' : 'size-18'"
+            :class="collapsed ? 'size-12' : 'size-28'"
             alt="Taverns&Tomes Logo"
           />
-          <!-- Collapsed: just "T&T" under the logo. Expanded: full name + subtitle. -->
+          <!-- Collapsed: just "T&T" under the logo. Expanded: the full name. -->
           <span v-if="collapsed" class="block w-full text-center font-tavern text-lg font-semibold text-cream">
             T<span class="font-playfair text-gold">&</span>T
           </span>
           <div v-else>
-            <span class="block self-center font-tavern text-[22px] font-semibold whitespace-nowrap md:text-cream">Taverns<span class="font-playfair text-gold">&</span>Tomes</span>
-            <span class="font-playfair font-bold text-gold">Campaign Dashboard</span>
+            <span class="block self-center font-tavern text-[22px] font-semibold whitespace-nowrap text-cream">Taverns<span class="font-playfair text-gold">&</span>Tomes</span>
           </div>
         </RouterLink>
 
@@ -96,8 +97,8 @@ const links = useNavLinks()
         <div v-if="auth.user" class="mt-auto">
           <p v-if="!collapsed" class="mb-2 px-2 text-xs font-bold tracking-[.21em] text-stone uppercase">Seated as</p>
           <Tooltip :text="displayName" placement="right" :disabled="!collapsed" class="block">
-            <button
-              type="button"
+            <RouterLink
+              :to="{ name: 'characters' }"
               class="flex w-full items-center gap-2.5 text-left"
               :class="collapsed ? 'justify-center py-2' : 'parchment-sheet min-h-[62px] rounded-xl border border-paper-edge bg-parchment p-2.5'"
               :aria-label="collapsed ? `Seated as ${displayName}` : undefined"
@@ -107,7 +108,7 @@ const links = useNavLinks()
                 <span class="block truncate text-sm font-semibold">{{ displayName }}</span>
                 <span class="block text-sm text-paper-muted">{{ roleLabel }}</span>
               </span>
-            </button>
+            </RouterLink>
           </Tooltip>
         </div>
       </div>

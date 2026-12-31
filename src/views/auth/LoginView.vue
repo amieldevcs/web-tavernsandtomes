@@ -4,6 +4,7 @@ import { reactive, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AuthCard from '@/components/auth/AuthCard.vue';
 import TextField from '@/components/auth/TextField.vue';
+import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import { useAuthStore } from '@/stores/auth';
 import { parseApiError, type FieldErrors } from '@/lib/error';
 
@@ -66,8 +67,9 @@ async function submit() {
                 </RouterLink>
             </div>
 
-            <button type="submit" :disabled="loading"
-                class="bg-blue hover:bg-cyan w-full rounded px-4 py-2 text-white disabled:opacity-60 cursor-pointer">
+            <button type="submit" :disabled="loading" :aria-busy="loading"
+                class="flex items-center justify-center gap-2 bg-blue hover:bg-cyan w-full rounded px-4 py-2 text-white disabled:opacity-60 cursor-pointer">
+                <LoadingSpinner v-if="loading" />
                 {{ loading ? 'Signing in…' : 'Sign in' }}
             </button>
 

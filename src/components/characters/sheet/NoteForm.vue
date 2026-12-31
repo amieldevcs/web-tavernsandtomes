@@ -94,7 +94,7 @@ async function save() {
             <p v-if="message" class="mt-4 text-sm text-maroon" role="alert">{{ message }}</p>
 
             <div class="mt-5 flex flex-wrap items-center gap-4">
-                <GlyphButton type="submit" class="save-entry" :label="saving ? 'Saving…' : 'Save Entry'" intent="success" icon="quill-ink" :disabled="saving" />
+                <GlyphButton type="submit" class="save-entry" :loading="saving" :label="saving ? 'Saving…' : 'Save Entry'" intent="success" icon="quill-ink" :disabled="saving" />
                 <button type="button" class="text-sm text-almond underline hover:text-leather" @click="emit('cancel')">Cancel</button>
             </div>
         </form>

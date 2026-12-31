@@ -39,7 +39,7 @@ watch(height, (h) => { if (h) ui.headerHeight = h })
               <div class="absolute inset-y-0 start-2 flex items-center pointer-events-none">
                   <svg class="w-4 h-4 text-body" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="m21 21-3.5-3.5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"/></svg>
               </div>
-              <input type="search" id="search" class="block w-full ps-10 py-2.5 px-0 text-heading bg-app-base/90 border-0 border-b-1 border-app-base appearance-none focus:outline-none focus:ring-0 focus:border-gold focus:placeholder:text-cream peer text-stone" placeholder="Search" required />
+              <input type="search" id="search" class="disabled:cursor-not-allowed disabled:opacity-60 block w-full ps-10 py-2.5 px-0 text-heading bg-app-base/90 border-0 border-b-1 border-app-base appearance-none focus:outline-none focus:ring-0 focus:border-gold focus:placeholder:text-cream peer text-stone" placeholder="Search (coming soon)" title="Search is coming soon" disabled />
           </div>
 
         </div>

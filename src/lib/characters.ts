@@ -7,6 +7,7 @@ import type { CampaignMember } from '@/types/campaign'
 // read this one shape (through composables/useParty.ts), so the rules live in one place.
 export interface PartyMember {
   userId: number
+  characterId: number | null // null = no character yet
   name: string // character name, or the account name when there's no character yet
   className: string | null
   avatarUrl: string | null
@@ -15,11 +16,14 @@ export interface PartyMember {
 
 // What gets written as log_characters when no single character was picked.
 export const WHOLE_PARTY = 'Party'
+// Who tells the story notes. The party didn't do those, the DM narrated them.
+export const NARRATOR = 'Narrator'
 
 export function toPartyMember(member: CampaignMember): PartyMember {
   const character = member.character
   return {
     userId: member.id,
+    characterId: character?.id ?? null,
     name: character?.character_name || member.name,
     className: character?.class_name ?? null,
     avatarUrl: character?.profile_picture_url ?? null,

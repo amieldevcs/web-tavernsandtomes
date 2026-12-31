@@ -40,7 +40,7 @@ async function submit() {
                 <TextField id="email" label="Email" type="email" autocomplete="email"
                     v-model="email" :errors="errors.email?.[0]" required />
                 <GlyphButton type="submit" :disabled="loading" class="w-full"
-                    :label="loading ? 'Sending…' : 'Email me a reset link'"
+                    :loading="loading" :label="loading ? 'Sending…' : 'Email me a reset link'"
                     intent="success" tone="blue" iconType="material" :icon="IconMail" />
             </form>
 

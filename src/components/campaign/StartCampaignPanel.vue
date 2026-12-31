@@ -88,7 +88,7 @@ async function start() {
 
         <ArcaneButton
             type="button"
-            :label="submitting ? 'Starting…' : 'Begin the Adventure'"
+            :loading="submitting" :label="submitting ? 'Starting…' : 'Begin the Adventure'"
             intent="warning"
             iconType="material"
             :icon="IconSwords"

@@ -154,7 +154,7 @@ const canDrag = () => props.canWrite && props.editingId === null && !saving.valu
           <FontAwesomeIcon :icon="marker(event).icon" />
         </div>
         <SessionLog :event="event">
-          <!-- Icon-only controls; the aria-label/title say what each one does. -->
+          <!-- Icon-only controls; the aria-label says what each one does. -->
           <template v-if="canWrite" #actions>
             <div class="flex items-center gap-0.5">
               <button
@@ -162,7 +162,6 @@ const canDrag = () => props.canWrite && props.editingId === null && !saving.valu
                 class="log-icon-btn"
                 :disabled="index === 0 || saving"
                 :aria-label="`Move entry ${event.position} up`"
-                title="Move up"
                 @click="move(index, index - 1)"
               >
                 <FontAwesomeIcon :icon="faArrowUp" />
@@ -172,7 +171,6 @@ const canDrag = () => props.canWrite && props.editingId === null && !saving.valu
                 class="log-icon-btn"
                 :disabled="index === shown.length - 1 || saving"
                 :aria-label="`Move entry ${event.position} down`"
-                title="Move down"
                 @click="move(index, index + 1)"
               >
                 <FontAwesomeIcon :icon="faArrowDown" />
@@ -183,7 +181,6 @@ const canDrag = () => props.canWrite && props.editingId === null && !saving.valu
                 type="button"
                 class="log-icon-btn"
                 :aria-label="`Edit entry ${event.position}`"
-                title="Edit"
                 @click="emit('edit', event)"
               >
                 <FontAwesomeIcon :icon="faPen" />
@@ -192,7 +189,6 @@ const canDrag = () => props.canWrite && props.editingId === null && !saving.valu
                 type="button"
                 class="log-icon-btn hover:!text-red"
                 :aria-label="`Delete entry ${event.position}`"
-                title="Delete"
                 @click="remove(event)"
               >
                 <FontAwesomeIcon :icon="faTrash" />

@@ -1,23 +1,21 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { COINS, coinList, formatCoins, type Coin, type CoinCounts } from '@/lib/money'
+import CoinIcon from '@/components/common/CoinIcon.vue'
+import { coinList, formatCoins, type Coin, type CoinCounts } from '@/lib/money'
 
 // The coins in a purse, on dark leather. Below zero (the log spent more than the party had) it's red.
 const props = defineProps<{
   coins: CoinCounts
   title: string
   bare?: boolean // only the coins, on parchment; the title is still read out
-  every?: boolean // also the coins there are none of (not the astral diamond, which few tables use)
 }>()
 
-// Always gold; the others only when there are any, or with `every`.
+// Only the coins there are. An empty purse has 0 gold.
 const shown = computed(() => {
-  const always: Coin[] = props.every ? ['pp', 'gp', 'ep', 'sp', 'cp'] : ['gp']
-  const none = always.filter((coin) => !props.coins[coin]).map((coin): [Coin, number] => [coin, 0])
-  return [...coinList(props.coins), ...none].sort(([a], [b]) => COINS[b].copper - COINS[a].copper)
+  const coins = coinList(props.coins)
+  return coins.length ? coins : [['gp', 0] as [Coin, number]]
 })
 const isShort = computed(() => shown.value.some(([, count]) => count < 0))
-const COLORS: Record<Coin, string> = { ad: '#9be7ff', pp: '#dfe7ee', gp: '#f2be3a', ep: '#c9d39a', sp: '#b9bec4', cp: '#d08a5a' }
 </script>
 
 <template>
@@ -25,8 +23,8 @@ const COLORS: Record<Coin, string> = { ad: '#9be7ff', pp: '#dfe7ee', gp: '#f2be3
     <h3 v-if="!bare" class="font-tavern text-lg leading-tight text-shine">{{ title }}</h3>
     <ul class="flex flex-wrap items-center gap-x-4 gap-y-1">
       <li v-if="isShort" class="short font-bold">Short by</li>
-      <li v-for="[coin, count] in shown" :key="coin" class="flex items-center gap-1.5" :title="COINS[coin].label">
-        <span class="coin" :style="{ '--coin': COLORS[coin] }" aria-hidden="true"></span>
+      <li v-for="[coin, count] in shown" :key="coin" class="flex items-center gap-1.5">
+        <CoinIcon :coin="coin" />
         <span class="count text-lg font-bold" :class="isShort ? 'short' : ''">{{ Math.abs(count).toLocaleString('en-US') }}</span>
         <span class="unit text-xs uppercase">{{ coin }}</span>
       </li>
@@ -59,12 +57,5 @@ const COLORS: Record<Coin, string> = { ad: '#9be7ff', pp: '#dfe7ee', gp: '#f2be3
 .bare .short { color: #a81414; }
 @media (max-width: 743.98px) {
   .bare ul { justify-content: flex-start; }
-}
-.coin {
-  width: 0.95rem;
-  height: 0.95rem;
-  border: 1.5px solid color-mix(in srgb, var(--coin) 55%, #000);
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff9, transparent 45%), var(--coin);
 }
 </style>

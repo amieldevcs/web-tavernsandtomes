@@ -6,6 +6,7 @@ import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import type { PropType } from 'vue'
 
 import RpgIcon from './RpgIcon.vue';
+import LoadingSpinner from './LoadingSpinner.vue'
 import { ARCANE_COLORS, INTENTS, resolveArcaneColor, type ArcaneColor, type Intent } from '@/lib/intent'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 
@@ -59,6 +60,11 @@ const props = defineProps({
         type: Boolean,
         default: false
     },
+    // Busy: a turning ring takes the icon's place. Pair it with :disabled, so it can't be pressed twice.
+    loading: {
+        type: Boolean,
+        default: false
+    },
     // On phones only the icon; the label is still read out. Needs an icon.
     phoneIcon: {
         type: Boolean,
@@ -85,11 +91,13 @@ const arcaneClass = computed( () => [
         v-bind="to ? { to } : { type: 'button' }"
         class="arcane-button"
         :class="arcaneClass"
+        :aria-busy="loading || undefined"
     >
         <!-- The icon between two diamonds, like GlyphButton. -->
-        <span v-if="icon || $slots.icon" class="arcane-button-icon" aria-hidden="true">
+        <span v-if="icon || $slots.icon || loading" class="arcane-button-icon" aria-hidden="true">
             <!-- #icon = something else in the diamond, e.g. a character's picture -->
-            <slot v-if="$slots.icon" name="icon" />
+            <LoadingSpinner v-if="loading" />
+            <slot v-else-if="$slots.icon" name="icon" />
             <RpgIcon v-else-if="iconType === 'rpg'" :name="icon as string" />
             <FontAwesomeIcon v-else-if="iconType === 'fontawesome'" :icon="icon as IconDefinition" />
             <component :is="icon" v-else-if="iconType === 'material'" />
@@ -193,6 +201,11 @@ const arcaneClass = computed( () => [
 .arcane-button:disabled {
     cursor: not-allowed;
     opacity: 0.6;
+}
+
+.arcane-button[aria-busy] {
+    cursor: wait;
+    opacity: 1;
 }
 
 /* SMALL: same look, less room. */

@@ -54,7 +54,7 @@ async function submit() {
                     autocomplete="new-password" v-model="form.password_confirmation" required />
 
                 <GlyphButton type="submit" :disabled="loading" class="w-full"
-                    :label="loading ? 'Creating account…' : 'Create account'"
+                    :loading="loading" :label="loading ? 'Creating account…' : 'Create account'"
                     intent="success" tone="blue" iconType="material" :icon="IconPersonAdd" />
             </form>
 

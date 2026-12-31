@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import sessionImage from '@/assets/icons/ink-gold.png'
 import PageActions from '@/components/common/PageActions.vue'
@@ -9,10 +9,10 @@ import Panel from '@/components/elements/Panel.vue'
 import SessionSummary from '@/components/session/SessionSummary.vue'
 import NewSessionForm from '@/components/session/NewSessionForm.vue'
 import { useIsPhone } from '@/composables/useIsPhone'
-import { useCampaignRoles } from '@/composables/useCampaignRoles'
 import type { PageAction } from '@/types/pageAction'
 import { useSessionDraftStore, type SessionDraft } from '@/stores/sessionDraft'
 import { listSessions } from '@/api/sessions'
+import { useCampaignRoles } from '@/composables/useCampaignRoles'
 import { useCampaignStore } from '@/stores/campaign'
 import type { GameSession } from '@/types/session'
 import type { PanelTitleSettings } from '@/types/panelTitle'
@@ -20,6 +20,8 @@ import type { PanelTitleSettings } from '@/types/panelTitle'
 // /game-sessions: every session of the CURRENT campaign, newest first.
 const campaign = useCampaignStore()
 const router = useRouter()
+const route = useRoute()
+const { canSee } = useCampaignRoles()
 const sessionDraft = useSessionDraftStore()
 
 // The New Session form opens below the banner when the banner button is clicked.
@@ -34,7 +36,6 @@ const titleSettings: PanelTitleSettings = {
 
 // The round button on phones. Not over the open form.
 const isPhone = useIsPhone()
-const { canSee } = useCampaignRoles()
 const actions = computed<PageAction[]>(() => (canSee(titleSettings.roles) && !showForm.value ? [{
   label: 'New Session', icon: 'quill-ink', intent: 'success',
   onClick: () => { showForm.value = true; window.scrollTo({ top: 0 }) },
@@ -73,6 +74,8 @@ watch(
   },
   { immediate: true },
 )
+// "Log a Session" on the campaign page links here with ?new=1: the form is open right away.
+if (route.query.new) showForm.value = true
 
 // Numbers already taken, so the form can suggest the next one and catch duplicates.
 const usedNumbers = computed(() => sessions.value.map((s) => s.session_number))
@@ -98,7 +101,7 @@ const campaignId = computed(() => campaign.current?.campaign_id ?? '')
   </Panel>
 
   <template v-else>
-    <Panel v-if="showForm" class="mb-3">
+    <Panel v-if="showForm && canSee(titleSettings.roles)" class="mb-3">
       <h2 class="mb-3 font-tavern text-2xl font-bold text-crimson">New Session</h2>
       <!-- The next number comes from the sessions list, so wait until it's loaded. -->
       <p v-if="loading" class="text-leather">Checking the last session number…</p>

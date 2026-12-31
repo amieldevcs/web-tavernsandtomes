@@ -10,7 +10,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
-**Current version: v0.9.4** (see [CHANGELOG.md](CHANGELOG.md)).
+**Current version: v0.9.5** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## ✨ What it does today
 
@@ -19,12 +19,15 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 - Accept or decline an invitation from the link in the email. New players create their account on the same page and join right away.
 - Switch between campaigns from the top bar. Your current campaign is remembered on the server.
 - A **notification bell** for invitations you received and invitations others accepted.
-- See the party at a glance: compact chips on the Adventurer's Hall, framed character cards on the Campaign page.
+- The **Adventurer's Hall** (dashboard) greets you by your character's name and shows your current campaign, its last session and the party.
+- See the party at a glance: a portrait and name for everyone on the Adventurer's Hall, framed character cards on the Campaign page.
 
 ### 🧝 Characters
 - Create your character with a step form, one per campaign.
 - A character sheet with **Information, Abilities, Features, Proficiencies, Equipment and Diary** pages. Edit your race, class, level, ability scores, skills, pictures and more, right on the sheet.
-- **Multiclassing**, with a level and subclass for each class, and a maximum hit points box.
+- A **maximum hit points** box. **Multiclassing** is switched off for now.
+- **Magic items count**: what you wear (and are attuned to, if it asks for that) changes your ability scores, saving throws, skills, Armor Class, initiative, speed, proficiency and passive Perception. A changed number is green with an arrow up, or red with an arrow down.
+- Point at a number to see how it's made up: *Adamantine Plate (18) + Pariah's Shield (2)*.
 - **Proficiencies**: the armor, shields, weapons and tools your race and classes train you with.
 - **Starting items** for your class, picked during creation or later on the sheet. Every pack can be edited, because its contents are up to the DM.
 - **Equipment**: what you have equipped and your inventory. Armor and shields set your Armor Class, and you get a warning for anything you aren't proficient with.
@@ -36,6 +39,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 - **Characters**: three columns with the portrait, the equipped items, and the potion pouch, gold and bag. Attuned items glow, and pointing at an equipped item shows its damage, range and bonuses, with what it requires in red.
 - Swap a weapon from **Utility/Offhand** into the right hand with one click, and search, filter and sort the bag.
 - Equip, attune, use, give, edit or remove an item with the icons on its card.
+- The party's gold stays in view while you scroll.
 - **Ledger**: every coin that came in or went out, for the party and each character. Purses keep the coins they were given: 100 silver only becomes 10 gold with **Exchange**, at a money changer.
 - Admins, the DM and story writers can edit an item's information for their campaign. Admins and story writers can add items and **homebrew** with a picture, and write in the ledger.
 
@@ -49,30 +53,39 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ### 📜 Game sessions
 - **Every session of the campaign**, newest first, with its number, title, date, party gold, an **In Progress / Done** status and a summary block. The summary is ready for an AI recap later.
-- **Loots** beside the log: add, edit or remove loot, and add or subtract party gold (`100` or `-100`). Loot goes to whoever looted it, or to the party inventory.
-- **A New Session form.** The session number comes from the database (with a ✒️ pen button to override it), plus the title, real-world location (*whose basement?*), Forgotten Realms location and notes.
+- **Loots** beside the log: add, edit or remove loot, and add or subtract party gold (`100` or `-100`). Loot goes to whoever looted it, or to the party inventory. Money in and out stands between the loot, and what was given, sold or used is struck through.
+- **A New Session form.** The session number comes from the database (with a ✒️ pen button to override it), plus the title, real-world location (*whose basement?*), Forgotten Realms location, **who is present** and notes.
 
 ### ⚡ Quick logs: less typing, more playing
-One toolbar, five buttons, one sentence each:
+One toolbar, eight buttons, one sentence each:
 
 | Quick log | What you fill in |
 |---|---|
-| 🗺️ **Travel** | Where the party went · *Arrived / Walked to / Traveled to / Teleported / Entered* · who (or the whole party) |
+| ✏️ **Notes** | *What happened?* Told by the Narrator, or by a character for roleplay |
+| 🎲 **Skill Check** | Who · what for (Perception, Stealth…) · DC · the dice roll · ✓ / ✗ |
+| 👥 **Group Roll** | One saving throw or check for everybody · DC · a roll each · what happens to who passes and who fails |
+| 🪄 **Cast Spell** | One of the character's own spells · as a ritual or with a slot · targets · damage, healing or how long it lasts |
+| 🤲 **Items** | *Used / Gave / Sold* · an item somebody has · who gets it (an NPC too), or the gold it sold for |
 | 🧰 **Loot** | Items and quantities · *Looted / Received / Purchased / Crafted / Spent* · gold gained or spent · who looted it |
-| 🤲 **Items** | *Used / Gave / Sold* · an item somebody has · who gets it, or the gold it sold for |
-| 🎲 **Skill Check** | Who · what for (Perception, Stealth…) · the dice roll · **Pass / Fail** |
-| ✏️ **Notes** | *What happened?* The story beats between the dice |
+| 🪙 **Gold** | *Received / Spent* · an amount such as `15 sp` · whose purse |
+| 🗺️ **Travel** | Where the party went · *Arrived / Walked to / Traveled to / Teleported / Entered* · who (or the whole party) |
 
-- The **Character** lists show your real party: character names, or the account name for players who haven't made one yet.
+- Pick who it's about from a **row of portraits**. The choice stays when you switch between quick logs.
+- **Modifiers come from the character sheet.** Type the die or the total and the other one is worked out; with a DC, ✓ or ✗ follows by itself.
+- **Drag the top edge** of the window for another height, or hide it with the ribbon above it.
+- The portraits show your real party: character names, or the account name for players who haven't made one yet.
 - Every quick log has a one-line **Notes** box.
+- Rolls read as `20 [+3 = 23]`: the die, then the modifier and the total. Group rolls and the initiative order are a grid with four names in a row (two on phones).
 - A **Current Entry** preview shows exactly how the line will look before you hit **+ Add Entry**.
 - ☕ **Short Rest** and 🏕️ **Long Rest** add a party rest to the log with a single click. They're disabled mid-fight, because nobody naps during a goblin ambush.
 
 ### ⚔️ Combat mode
 Hit **Roll Initiative** and the quick-log window **turns red**:
-- Enter each character's roll and the turn order is sorted for you.
-- The buttons switch to **Attack · Cast Spell · Items · Skill Check · Status · Notes**, and each line is tagged with the round.
-- Hits read like a sentence: *Gor'thar — Attack Goblin for 35 dmg*. Leave the damage empty and the line gets a **Missed** badge.
+- Enter each character's roll and add the enemies, and the turn order is sorted for you. `Goblin × 3` becomes three goblins with a roll each. **Initiative** changes the order during the fight.
+- The buttons switch to **Attack · Notes · Skill Check · Group Roll · Cast Spell · Status · Items**, and each line is tagged with the round. **End Round** starts the next one.
+- **Attack** picks a weapon the character owns. A natural 20 is a critical hit and doubles the dice.
+- **Active spells** stay in view with the rounds they have left, and who takes damage while concentrating gets the DC of the save.
+- Hits read like a sentence: *Gor'thar — Attack Goblin for 35 dmg*. An attack that misses gets a **Missed** badge.
 - **Finish Combat** turns the window back to normal.
 
 Combat state is *read from the log itself*, so a page refresh never loses the fight.
@@ -110,13 +123,13 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-Taverns & Tomes is live on Vercel, with tests on every pull request and a new live version for every GitHub release. Right now the app is being made to work well on phones and tablets: phones have a bar at the bottom, tablets a slim sidebar with the names below the icons, and both have a round button with the actions of each page. What is left is trying it on real devices. After that come the dashboard, the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
+Taverns & Tomes is live on Vercel, with tests on every pull request and a new live version for every GitHub release. Version 0.9.1 made the app work on phones and tablets: a bar at the bottom on phones, a slim sidebar on tablets, and a round button with the actions of each page. Version 0.9.2 added a real dashboard and magic items that count on the character sheet, 0.9.4 put the spell slots beside their level, and 0.9.5 brought the new logo. Now we're working on **game session improvements**: rolls filled in from the character sheet, group rolls, rituals and buff spells, rounds, enemies in the initiative, and gold between the loot. Still to do there: spending spell slots from the log and saving the locations. Magic items still have to count for maximum hit points and on the Spells page. Next come the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
 
 ## 🗺️ Roadmap / To-do
 
 ### Next up
 - [x] **Picture storage**: show uploaded portraits, guild emblems and item images on the live site.
-- [ ] **Dashboard**: the player's name, the last session and recent activity in place of the sample text.
+- [x] **Dashboard**: the player's name, the last session and the party in place of the sample text.
 - [ ] **Campaign dashboard**.
 - [ ] **User roles**: who may do what, from one table of roles.
 - [ ] **Class and item trackables**: count uses such as Lay on Hands.
@@ -124,10 +137,13 @@ Taverns & Tomes is live on Vercel, with tests on every pull request and a new li
 
 ### The session page
 - [x] **Loots panel**: connected to the session log, the inventory and the ledger.
-- [ ] **Characters Present panel**: save who's at the table. It already lists each character's name and class, but the ticks aren't stored yet.
+- [x] **Characters Present**: chosen when the session starts, and saved.
+- [ ] Change who is present after the session started.
+- [ ] Save the Forgotten Realms and real-world locations when they're changed on the session page.
+- [ ] **Enemy initiative** as a campaign setting: a roll each, or one for a group of the same monsters.
 - [ ] Rest details: hit dice spent, HP and spell slots regained, and who rested.
-- [ ] **Next Round** control in combat, and initiative turn tracking.
-- [ ] Initiative modifiers (DEX) pulled from character sheets.
+- [x] **End Round** in combat, and initiative modifiers from the character sheets.
+- [ ] Turn tracking: whose turn it is in the initiative order.
 - [ ] **Reopen** a finished session (admins can already edit one, but it stays Done).
 - [ ] NPCs met and in-game locations on the session page (the API endpoints already exist).
 - [ ] AI session summary in place of the lorem ipsum.
@@ -136,7 +152,9 @@ Taverns & Tomes is live on Vercel, with tests on every pull request and a new li
 - [ ] **Backgrounds**: pick one in character creation and get its skills, tools and languages.
 - [ ] **Milestones**: a button on the character sheet that adds a story milestone to the biography.
 - [x] **Inventory**: the party's and characters' items, equipment, attunement and gold.
-- [ ] **Item bonuses**: count what magic items add to Armor Class, saving throws and ability scores on the character sheet.
+- [x] **Item bonuses**: count what magic items add to Armor Class, saving throws and ability scores on the character sheet.
+- [ ] **Item bonuses, part two**: count them for maximum hit points, and for the save DC, attack and prepared spells on the Spells page.
+- [ ] **Links that don't work yet**: search, profile, settings, quests and more. The list is in [NOT_WORKING_YET.md](NOT_WORKING_YET.md).
 - [ ] **Item requirements**: show a Strength requirement in red only when the character doesn't meet it.
 - [ ] **Inventory limits**: let the DM set the potion, attunement and equipment limits.
 - [ ] **Class armor rules**: count a Monk's and Barbarian's Unarmored Defense in the Armor Class.
@@ -157,9 +175,10 @@ Taverns & Tomes is live on Vercel, with tests on every pull request and a new li
 - [x] Tablet layout: the header, the sidebar and the quick logs.
 - [x] Register form that fits on phones.
 - [x] No sideways scrolling on the smallest phones (320px).
-- [ ] **Campaign actions**: Log a Session, Create Quest, Add NPC and Add Notes don't open their own page yet.
-- [ ] Collapse the quick logger to a thin bar, for more room to read the log.
+- [ ] **Campaign actions**: Create Quest and Add NPC are switched off until those features exist.
+- [x] Hide the quick logger or change its height, for more room to read the log.
 - [ ] Browser (end-to-end) tests for the session flow.
+- [ ] A full-colour logo for light backgrounds.
 
 ---
 
@@ -258,6 +277,7 @@ src/
 
 - **ArcaneButton** (dark leather with a faded colour and a diamond icon) is for **session, campaign and inventory actions**. **GlyphButton** (the light diamond rune) is for **app actions**, tabs, filters and the quick-log type switcher. Both have `active` and `size="sm"`.
 - The colour names (`red`, `blue`, `purple`, `green`, `cyan`, `orange`, `pearl`, `lime`, `gold`, `brown`…) map to `.arcane-*` classes in `src/assets/main.css`.
+- The logo is `src/assets/logos/logo-color.svg`. Under about 96px its thin lines blur, so use `logo-compact.svg` there. Both are for dark backgrounds.
 - Use plain `<select>` dropdowns in forms.
 - Scrollbars are themed globally (thin gold on dark brown, paper-edge inside parchment panels) at the bottom of `src/assets/main.css`, so don't restyle them per component.
 - Write controls are always behind `useSessionAccess()` / PanelTitle `roles`.

@@ -15,7 +15,8 @@ import {
   withoutLoot,
   PURPOSE_OPTIONS,
 } from '@/lib/quickLog'
-import { computePartyGold, describeEvent, describeRoll } from '@/lib/sessionLog'
+import { rollFrom } from '@/lib/rolls'
+import { computePartyGold, describeEvent, describeGroup, describeRoll } from '@/lib/sessionLog'
 import type { SessionEvent } from '@/types/session'
 import type { ItemChoice } from '@/types/inventory'
 
@@ -71,17 +72,17 @@ describe('buildPayload', () => {
     const payload = buildPayload(paid)
     expect(payload.details).toEqual({ gold_delta: 10, gold_coin: 'sp' })
     expect(formFromEvent(saved(payload))).toMatchObject({ gold: 1_000, goldCoin: 'sp' })
-    expect(describeEvent(saved(payload)).gold).toEqual({ text: '+100 sp', spent: false })
+    expect(describeEvent(saved(payload)).gold).toEqual({ copper: 1_000, coin: 'sp', owner: null })
   })
 
   it('quick gold: + is received, - is spent, and the line can be edited afterwards', () => {
-    expect(goldPayload(10_000, '')).toMatchObject({ log_action: 'received', log_characters: 'Party', details: { gold_delta: 100 } })
+    expect(goldPayload(10_000, '')).toMatchObject({ log_action: 'gold_received', log_characters: 'Party', details: { gold_delta: 100 } })
     const spent = goldPayload(-10_000, 'Rooms')
     expect(spent).toMatchObject({ log_action: 'spent', note: 'Rooms', details: { gold_delta: -100 } })
     const form = formFromEvent(saved(spent))!
     expect(validateForm(form)).toEqual({})
     expect(buildPayload(form)).toEqual(spent)
-    expect(fieldsFor('loot', 'spent')).toEqual(['gold'])
+    expect(fieldsFor('gold', 'spent')).toEqual(['gold'])
     expect(validateForm({ ...form, gold: null })).toHaveProperty('gold')
   })
 
@@ -107,17 +108,91 @@ describe('buildPayload', () => {
   })
 
   it('skill check keeps purpose and pass/fail on the roll', () => {
-    const form = { ...emptyForm('skill_check'), character: 'Thistle', purpose: 'Stealth', rollResult: '12', rollModifier: '4', outcome: 'fail' as const }
+    const form = { ...emptyForm('skill_check'), character: 'Thistle', purpose: 'Stealth', roll: rollFrom(12, 4), outcome: 'fail' as const }
     expect(buildPayload(form).details).toEqual({
       roll: { die: 'd20', result: 12, modifier: 4, purpose: 'Stealth', success: false },
     })
   })
 
-  it('accepts numbers from <input type="number"> (Vue v-model gives numbers, not strings)', () => {
-    const form = { ...emptyForm('skill_check'), character: 'Thistle', purpose: 'Stealth' }
-    Object.assign(form, { rollResult: 12, rollModifier: 3 }) // what v-model actually stores
-    expect(() => validateForm(form)).not.toThrow()
-    expect(buildPayload(form).details?.roll).toMatchObject({ result: 12, modifier: 3 })
+  it('only a total stays a total, and comes back the same', () => {
+    // Saved as the die, a 20 would light up as a natural 20.
+    const form = { ...emptyForm('skill_check'), character: 'Thistle', purpose: 'Stealth', roll: rollFrom(null, null, 20), dc: '15', outcome: 'pass' as const }
+    const payload = buildPayload(form)
+    expect(payload.details).toEqual({ roll: { die: 'd20', total: 20, dc: 15, purpose: 'Stealth', success: true } })
+    expect(describeRoll(saved(payload))).toMatchObject({ result: null, total: 20, natural: null })
+    expect(buildPayload(formFromEvent(saved(payload))!)).toEqual(payload)
+  })
+
+  it('an attack keeps the weapon and how the damage came about', () => {
+    const form = {
+      ...emptyForm('attack'), character: 'Elowen', weapon: 'Longsword', target: 'Goblin 1', roll: rollFrom(20, 5), outcome: 'crit' as const,
+      damageDice: '2d8', damage: rollFrom(11, 3), damageType: 'slashing',
+    }
+    const payload = buildPayload(form, { combat: true, round: 2 })
+    expect(payload.details).toEqual({
+      roll: { die: 'd20', result: 20, modifier: 5, success: true }, critical: true, weapon: 'Longsword', target: 'Goblin 1',
+      damage: 14, damage_roll: { dice: '2d8', modifier: 3, result: 11, type: 'slashing' },
+    })
+    expect(describeEvent(saved(payload))).toMatchObject({ suffix: ' for 14 slashing dmg', parts: ['Longsword: 2d8 [11] + 3'] })
+    expect(buildPayload(formFromEvent(saved(payload))!, { combat: true, round: 2 })).toEqual(payload)
+    // A miss has no damage, also when some was typed first.
+    expect(buildPayload({ ...form, outcome: 'fail' }).details).not.toHaveProperty('damage')
+  })
+
+  it('a spell without damage is not a miss', () => {
+    const bless = {
+      ...emptyForm('cast_spell'), character: 'Elowen', spellName: 'Bless', spellLevel: '1', effect: 'buff' as const,
+      concentration: true, rounds: '10', target: 'Thistle, Brannoc',
+    }
+    expect(validateForm(bless)).toEqual({})
+    const payload = buildPayload(bless, { combat: true, round: 1 })
+    expect(payload.details).toEqual({ spell: { name: 'Bless', level: 1, effect: 'buff', concentration: true, rounds: 10 }, target: 'Thistle, Brannoc' })
+    expect(isMiss(saved(payload))).toBe(false)
+    expect(describeEvent(saved(payload))).toMatchObject({ suffix: ' on Thistle, Brannoc', parts: ['Concentration', '1 minute'] })
+    expect(buildPayload(formFromEvent(saved(payload))!, { combat: true, round: 1 })).toEqual(payload)
+  })
+
+  it('healing is not damage, and a save says who made it', () => {
+    const cure = buildPayload({ ...emptyForm('cast_spell'), character: 'Elowen', spellName: 'Cure Wounds', effect: 'healing', damage: rollFrom(6, 3) })
+    expect(cure.details).toMatchObject({ healing: 9 })
+    expect(cure.details).not.toHaveProperty('damage')
+    expect(describeEvent(saved(cure)).suffix).toBe(', healing 9 HP')
+
+    const hold = buildPayload({ ...emptyForm('cast_spell'), character: 'Elowen', spellName: 'Hold Person', effect: 'other', versus: 'save', saveAbility: 'wis', saveDc: '14', saved: 'fail' })
+    expect(hold.details?.save).toEqual({ ability: 'wis', dc: 14, success: false })
+    expect(describeEvent(saved(hold)).parts).toContain('Wisdom save DC 14: failed')
+  })
+
+  it('a ritual only outside of combat', () => {
+    const form = { ...emptyForm('cast_spell'), character: 'Elowen', spellName: 'Detect Magic', spellLevel: '1', effect: 'other' as const, ritual: true }
+    expect(buildPayload(form).details?.spell).toMatchObject({ ritual: true })
+    expect(buildPayload(form, { combat: true, round: 1 }).details?.spell).not.toHaveProperty('ritual')
+    expect(describeEvent(saved(buildPayload(form))).highlight).toBe('Detect Magic (ritual)')
+  })
+
+  it('items can go to an NPC, who needs a name', () => {
+    const form = { ...emptyForm('items'), action: 'gave', from: 4, toNpc: '', items: [{ item: choice('Gem'), quantity: '1' }] }
+    expect(validateForm(form)).toHaveProperty('to')
+    const payload = buildPayload({ ...form, toNpc: 'Volo' })
+    expect(payload.details).toMatchObject({ from_character: 4, to_npc: 'Volo' })
+    expect(payload.details).not.toHaveProperty('to_character')
+  })
+
+  it('a group roll counts who passed; half is enough for a check, not for a save', () => {
+    const row = (name: string, total: number, outcome: 'pass' | 'fail') => ({ name, roll: rollFrom(null, null, total), outcome })
+    const form = { ...emptyForm('group_roll'), purpose: 'Stealth', dc: '12', group: [row('Elowen', 15, 'pass'), row('Thistle', 8, 'fail')], onFail: 'The guards wake up' }
+    const payload = buildPayload(form)
+    expect(payload).toMatchObject({
+      log_action: 'group_roll', log_characters: 'Party',
+      details: { group: { purpose: 'Stealth', dc: 12, on_fail: 'The guards wake up' }, group_rolls: [{ name: 'Elowen', total: 15, success: true }, { name: 'Thistle', total: 8, success: false }] },
+    })
+    expect(payload.details).not.toHaveProperty('roll')
+    expect(describeGroup(saved(payload))).toMatchObject({ passed: 1, count: 2, together: true })
+    expect(describeGroup(saved(buildPayload({ ...form, purpose: 'Dexterity save' })))).toMatchObject({ passed: 1, together: null })
+    const empty = { name: 'Shade', roll: rollFrom(), outcome: '' as const }
+    expect(validateForm({ ...form, group: [empty] })).toHaveProperty('group')
+    expect(buildPayload({ ...form, group: [...form.group, empty] })).toEqual(payload) // didn't roll, isn't in it
+    expect(buildPayload(formFromEvent(saved(payload))!)).toEqual(payload)
   })
 
   it('in combat every line is a combat line with the round', () => {
@@ -127,9 +202,14 @@ describe('buildPayload', () => {
     expect(payload.round).toBe(3)
   })
 
-  it('story notes have no character', () => {
-    const form = { ...emptyForm('story'), character: 'Elowen', note: 'The bridge collapsed.' }
-    expect(buildPayload(form)).toMatchObject({ log_action: 'story', log_characters: null, note: 'The bridge collapsed.', details: null })
+  it('notes are told by the narrator, or by a character', () => {
+    const form = { ...emptyForm('story'), note: 'The bridge collapsed.' }
+    expect(buildPayload(form)).toMatchObject({ log_action: 'story', log_characters: 'Narrator', note: 'The bridge collapsed.', details: null })
+    for (const character of ['', 'Elowen']) {
+      const event = previewEvent({ ...form, character }, {})
+      expect(event.log_characters).toBe(character || 'Narrator')
+      expect(formFromEvent(event)?.character).toBe(character)
+    }
   })
 })
 
@@ -186,9 +266,9 @@ describe('log line display', () => {
   it('keeps gold apart, gained or spent, and lists items one by one', () => {
     const loot = [{ name: 'Gem', quantity: 2 }, { name: 'Rope' }]
     expect(describeEvent(saved({ log_action: 'looted', details: { loot, gold_delta: 10.5 } }))).toMatchObject({
-      highlight: '2× Gem, Rope', items: loot, gold: { text: '+10 gp 5 sp', spent: false },
+      highlight: '2× Gem, Rope', items: loot, gold: { copper: 1050 },
     })
-    expect(describeEvent(saved({ log_action: 'spent', details: { gold_delta: -5, gold_name: 'Elowen' } })).gold).toEqual({ text: '−5 gp (Elowen)', spent: true })
+    expect(describeEvent(saved({ log_action: 'spent', details: { gold_delta: -5, gold_name: 'Elowen' } })).gold).toEqual({ copper: -500, coin: null, owner: 'Elowen' })
   })
 
   it('counts only the party\'s own gold', () => {
@@ -204,11 +284,11 @@ describe('log line display', () => {
       suffix: '',
       parts: [],
       gold: null,
-      roll: { purpose: 'Insight', die: 'd20', result: 15, modifier: 2, total: 17, success: true, natural: null },
+      roll: { purpose: 'Insight', die: 'd20', result: 15, modifier: 2, total: 17, success: true, dc: null, natural: null },
     })
   })
 
-  it('reads attacks and spells as one sentence, and an empty damage is a miss', () => {
+  it('reads attacks and spells as one sentence, and an old attack without damage is a miss', () => {
     const attack = saved({ log_type: 'combat', log_action: 'attack', log_characters: "Gor'thar", details: { target: 'Goblin', damage: 35 } })
     expect(describeEvent(attack)).toMatchObject({ highlight: 'Goblin', suffix: ' for 35 dmg', parts: [] })
     expect(isMiss(attack)).toBe(false)
@@ -216,8 +296,9 @@ describe('log line display', () => {
     const spell = saved({ log_type: 'combat', log_action: 'cast_spell', details: { spell: { name: 'Fireball', level: 3 }, target: 'Goblin', damage: 20 } })
     expect(describeEvent(spell)).toMatchObject({ highlight: 'Fireball (lvl 3)', suffix: ' at Goblin for 20 dmg', parts: [] })
 
-    const missedSpell = saved({ log_type: 'combat', log_action: 'cast_spell', details: { spell: { name: 'Ray of Frost' }, target: 'Orc' } })
-    expect(isMiss(missedSpell)).toBe(true)
+    expect(isMiss(saved({ log_action: 'attack', details: { target: 'Orc' } }))).toBe(true)
+    const ray = (roll?: { success: boolean }) => isMiss(saved({ log_action: 'cast_spell', details: { spell: { name: 'Ray of Frost' }, target: 'Orc', roll } }))
+    expect([ray(), ray({ success: true }), ray({ success: false })]).toEqual([false, false, true])
     // Status has damage too, but no damage there is not a miss.
     expect(isMiss(saved({ log_action: 'status', details: { status: 'Poisoned' } }))).toBe(false)
   })
@@ -264,8 +345,8 @@ describe('groupErrors', () => {
 })
 
 describe('dice roll range', () => {
-  const check = (die: 'd4' | 'd20' | 'd100', rollResult: string) =>
-    validateForm({ ...emptyForm('skill_check'), character: 'Thistle', purpose: 'Stealth', die, rollResult }).roll
+  const check = (die: 'd4' | 'd20' | 'd100', result: string) =>
+    validateForm({ ...emptyForm('skill_check'), character: 'Thistle', purpose: 'Stealth', die, roll: rollFrom(Number(result)) }).roll
 
   it('accepts results the die can roll', () => {
     expect(check('d20', '1')).toBeUndefined()

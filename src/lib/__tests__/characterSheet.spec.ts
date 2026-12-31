@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { PARTY_SHEET_SECTIONS, SHEET_SECTIONS, armorClass, classNames, hitDice, knownTools, openToolChoices, passivePerception, racialLanguages, saveLevel, skillLevel, spokenLanguages } from '@/lib/characterSheet'
+import { PARTY_SHEET_SECTIONS, SHEET_SECTIONS, armorClass, classNames, hitDice, knownTools, openToolChoices, passivePerceptionParts, racialLanguages, saveLevel, saveParts, skillLevel, skillParts, spokenLanguages } from '@/lib/characterSheet'
+import { formula, total } from '@/lib/itemBonuses'
 import { sortNotes } from '@/lib/notes'
 import type { CharacterItem, CharacterNote, CharacterSheet } from '@/types/character'
 
@@ -11,6 +12,7 @@ const character = {
   saving_throw_expertise: ['dex'],
   skill_proficiencies: ['perception', 'stealth'],
   skill_expertise: ['stealth'],
+  items: [],
 } as unknown as CharacterSheet
 
 describe('character sheet numbers', () => {
@@ -22,26 +24,40 @@ describe('character sheet numbers', () => {
   })
 
   it('works out passive perception', () => {
-    expect(passivePerception(character)).toBe(14) // 10 + WIS 2 + proficiency 2
+    expect(total(passivePerceptionParts(character))).toBe(14) // 10 + WIS 2 + proficiency 2
+  })
+})
+
+describe('bonus breakdowns', () => {
+  it('names the ability and the training', () => {
+    expect(formula(skillParts(character, 'stealth'))).toBe('DEX (3) + Expertise (4)')
+    expect(formula(skillParts(character, 'perception'))).toBe('WIS (2) + Proficiency (2)')
+    expect(formula(saveParts(character, 'int'))).toBe('INT (0)')
   })
 })
 
 describe('armorClass', () => {
   const item = (name: string, category: string, base_ac: number, max_dex_bonus: number | null, is_equipped = true) =>
-    ({ name, category, is_equipped, armor: { base_ac, max_dex_bonus } }) as unknown as CharacterItem
+    ({ name, category, is_equipped, bonuses: [], armor: { base_ac, max_dex_bonus } }) as unknown as CharacterItem
   const ac = (dex: number, ...items: CharacterItem[]) =>
     armorClass({ abilities: { dex }, items } as unknown as CharacterSheet)
   const shield = item('Shield', 'shield', 2, 0)
 
   it('is 10 + DEX without armor, and a shield adds to it', () => {
-    expect(ac(16)).toEqual({ value: 13, note: 'Unarmored' })
-    expect(ac(16, shield)).toEqual({ value: 15, note: 'Unarmored + Shield' })
+    expect(ac(16)).toMatchObject({ value: 13 })
+    expect(ac(16, shield)).toMatchObject({ value: 15 })
   })
   it('limits DEX by the armor', () => {
     expect(ac(16, item('Leather', 'light-armor', 11, null)).value).toBe(14)
     expect(ac(16, item('Scale Mail', 'medium-armor', 14, 2)).value).toBe(16)
     expect(ac(8, item('Scale Mail', 'medium-armor', 14, 2)).value).toBe(13)
-    expect(ac(8, item('Chain Mail', 'heavy-armor', 16, 0), shield)).toEqual({ value: 18, note: 'Chain Mail + Shield' })
+    expect(ac(8, item('Chain Mail', 'heavy-armor', 16, 0), shield)).toMatchObject({ value: 18 })
+  })
+  it('says what the number is made of', () => {
+    const how = (dex: number, ...items: CharacterItem[]) => formula(ac(dex, ...items).parts)
+    expect(how(16, item('Adamantine Plate', 'heavy-armor', 18, 0), item("Pariah's Shield", 'shield', 2, 0))).toBe("Adamantine Plate (18) + Pariah's Shield (2)")
+    expect(how(16, item('Scale Mail', 'medium-armor', 14, 2))).toBe('Scale Mail (14) + DEX, max 2 (2)')
+    expect(how(8)).toBe('Unarmored (10) + DEX (-1)')
   })
   it('ignores armor in the backpack', () => {
     expect(ac(10, item('Plate', 'heavy-armor', 18, 0, false)).value).toBe(10)

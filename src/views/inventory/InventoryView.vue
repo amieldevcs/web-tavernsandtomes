@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useElementSize } from '@vueuse/core'
 import { RouterLink } from 'vue-router'
 import inventoryImage from '@/assets/icons/armor-gold.png'
 import ArcaneButton from '@/components/common/ArcaneButton.vue'
@@ -9,6 +10,7 @@ import Panel from '@/components/elements/Panel.vue'
 import PanelTitle from '@/components/elements/PanelTitle.vue'
 import AddItemDialog from '@/components/inventory/AddItemDialog.vue'
 import CharacterGear from '@/components/inventory/CharacterGear.vue'
+import { faPiggyBank } from '@fortawesome/free-solid-svg-icons'
 import CoinPurse from '@/components/inventory/CoinPurse.vue'
 import ItemFilterBar from '@/components/inventory/ItemFilterBar.vue'
 import ItemInfoDialog from '@/components/inventory/ItemInfoDialog.vue'
@@ -80,6 +82,11 @@ function changed() {
   ledgerVersion.value++
 }
 
+// The gold stays in view, so the card of a selected item stops below it (see ListWithCard).
+const purse = ref<HTMLElement | null>(null)
+const { height: purseHeight } = useElementSize(purse, undefined, { box: 'border-box' })
+const cardTop = computed(() => `calc(6.25rem + ${Math.round(purseHeight.value)}px)`)
+
 const settings = computed<PanelTitleSettings>(() => ({
   description: 'Everything the party owns, who carries it, and where the gold went.',
   buttons: [
@@ -105,9 +112,9 @@ const settings = computed<PanelTitleSettings>(() => ({
     <p class="py-8">Items belong to a campaign. <RouterLink :to="{ name: 'campaign-new' }" class="font-bold underline">Start one first.</RouterLink></p>
   </Panel>
   <template v-else>
-    <div v-if="store.data" class="mb-4">
-      <CoinPurse every :coins="store.data.party_coins" title="Party Gold">
-        <ArcaneButton v-if="canEditLedger" size="sm" phone-icon label="Spend, receive or transfer" icon="gold-bar" @click="money = true" />
+    <div v-if="store.data" ref="purse" class="party-gold mb-4">
+      <CoinPurse :coins="store.data.party_coins" title="Party Gold">
+        <ArcaneButton v-if="canEditLedger" size="sm" phone-icon label="Spend, receive or transfer" :icon="faPiggyBank" iconType="fontawesome" @click="money = true" />
       </CoinPurse>
     </div>
 
@@ -117,7 +124,7 @@ const settings = computed<PanelTitleSettings>(() => ({
     </div>
 
     <!-- Party: the masterlist -->
-    <ListWithCard v-else-if="tab === 'party'" label="Items" title="Item" :selected="!!selected" hint="Choose an item to read about it." @close="selectedId = null">
+    <ListWithCard v-else-if="tab === 'party'" label="Items" title="Item" :selected="!!selected" hint="Choose an item to read about it." :style="{ '--card-top': cardTop }" @close="selectedId = null">
       <ItemFilterBar v-model="filters" :characters="store.characters" :tags="tags" />
 
       <p class="mb-2 flex flex-wrap justify-between gap-2 text-sm text-[#cdb994]" role="status">
@@ -172,6 +179,11 @@ const settings = computed<PanelTitleSettings>(() => ({
 </template>
 
 <style scoped>
+/* Below the header (which has z-index 20) while the items scroll by. Not on phones: there the
+   header takes two rows. */
+@media (min-width: 46.5rem) {
+  .party-gold { position: sticky; top: 5.5rem; z-index: 10; border-radius: 6px; box-shadow: 0 8px 18px #0009; }
+}
 /* Three equal tabs across the screen, only their titles. */
 @media (max-width: 743.98px) {
   .tab.glyph-button.is-sm { min-height: 40px; padding-inline: 4px; }

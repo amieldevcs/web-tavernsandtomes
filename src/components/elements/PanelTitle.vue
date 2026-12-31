@@ -113,6 +113,8 @@ function onPlainClick(b: PanelTitleButton, event: MouseEvent) {
                                     :intent="b.intent ?? 'secondary'"
                                     :tone="b.tone"
                                     :arcaneColor="b.color"
+                                    :loading="b.loading"
+                                    :disabled="b.loading || undefined"
                                     phoneIcon
                                     @click="b.onClick?.($event)"
                                 />
@@ -137,6 +139,8 @@ function onPlainClick(b: PanelTitleButton, event: MouseEvent) {
                                     :intent="b.intent ?? 'secondary'"
                                     :tone="b.tone"
                                     :arcaneColor="b.color"
+                                    :loading="b.loading"
+                                    :disabled="b.loading || undefined"
                                     phoneIcon
                                     @click="b.onClick?.($event)"
                                 />

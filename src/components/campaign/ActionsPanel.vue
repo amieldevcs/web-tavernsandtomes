@@ -12,15 +12,17 @@ import IconHistoryEdu from '~icons/material-symbols/HistoryEdu'
 // On phones and tablets there is no panel, but a round button that opens the same actions.
 // Logging sessions and adding NPCs is the story writer's job, so only they and
 // admins (who count as story writers, see useCampaignRoles) see those buttons.
+// Notes are written in the character's Diary. Disabled = the feature doesn't exist yet; the full
+// list is in NOT_WORKING_YET.md.
 const { canSee } = useCampaignRoles()
 const isStoryWriter = computed(() => canSee(['story_writer']))
 const isCompact = useIsCompact()
 
 const actions = computed<PageAction[]>(() => [
-    ...(isStoryWriter.value ? [{ label: 'Log a Session', to: '/', intent: 'success' as const, icon: 'vial' }] : []),
-    { label: 'Create Quest', to: '/', intent: 'success', tone: 'blue', icon: faDragon, iconType: 'fontawesome' },
-    ...(isStoryWriter.value ? [{ label: 'Add NPC', icon: IconHistoryEdu, iconType: 'material' as const }] : []),
-    { label: 'Add Notes', tone: 'purple', icon: IconHistoryEdu, iconType: 'material' },
+    ...(isStoryWriter.value ? [{ label: 'Log a Session', to: { name: 'game-sessions', query: { new: '1' } }, intent: 'success' as const, icon: 'vial' }] : []),
+    { label: 'Create Quest', disabled: true, intent: 'success', tone: 'blue', icon: faDragon, iconType: 'fontawesome' },
+    ...(isStoryWriter.value ? [{ label: 'Add NPC', disabled: true, icon: IconHistoryEdu, iconType: 'material' as const }] : []),
+    { label: 'Add Notes', to: { name: 'character-diary' }, tone: 'purple', icon: IconHistoryEdu, iconType: 'material' },
 ])
 </script>
 
@@ -35,7 +37,7 @@ const actions = computed<PageAction[]>(() => [
             <li v-for="a in actions" :key="a.label">
                 <GlyphButton
                     :to="a.to" :label="a.label" :icon="a.icon" :iconType="a.iconType ?? 'rpg'" :intent="a.intent ?? 'secondary'" :tone="a.tone"
-                    size="sm" class="action-button" @click="a.onClick?.()"
+                    size="sm" class="action-button" :disabled="a.disabled || undefined" :title="a.disabled ? 'Coming soon' : undefined" @click="a.onClick?.()"
                 />
             </li>
         </ul>

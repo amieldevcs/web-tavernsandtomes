@@ -105,7 +105,7 @@ async function save() {
             </p>
 
             <div class="mt-4 flex flex-wrap gap-2">
-                <GlyphButton type="submit" size="sm" intent="success" icon="quill-ink" :label="saving ? 'Saving…' : 'Save Guild'" :disabled="saving" />
+                <GlyphButton type="submit" size="sm" intent="success" icon="quill-ink" :loading="saving" :label="saving ? 'Saving…' : 'Save Guild'" :disabled="saving" />
                 <GlyphButton size="sm" intent="secondary" label="Cancel" :disabled="saving" @click="emit('done')" />
             </div>
         </div>

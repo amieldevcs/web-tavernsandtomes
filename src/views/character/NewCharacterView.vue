@@ -291,7 +291,7 @@ const STEP_LOOK = {
                 <GlyphButton v-if="!isLast" type="submit" class="ms-auto" label="Next"
                     intent="secondary" iconType="material" :icon="IconArrowForward" />
                 <GlyphButton v-else type="submit" class="ms-auto" :disabled="submitting"
-                    :label="submitting ? 'Creating…' : 'Create Character'"
+                    :loading="submitting" :label="submitting ? 'Creating…' : 'Create Character'"
                     intent="success" iconType="material" :icon="IconPersonAdd" />
             </div>
         </form>

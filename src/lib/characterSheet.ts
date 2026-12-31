@@ -1,4 +1,5 @@
-import { abilityModifier, checkBonus, type ProficiencyLevel } from '@/lib/abilities'
+import { PROFICIENCY_MULTIPLIER, SKILLS, abilityModifier, type ProficiencyLevel } from '@/lib/abilities'
+import { total, withBonuses, type BonusPart } from '@/lib/itemBonuses'
 import type { AbilityKey, CharacterSheet, RaceTrait, SkillKey, ToolGrant } from '@/types/character'
 
 // Numbers and texts the character sheet works out from the character. Pure functions, so the
@@ -45,26 +46,67 @@ export function hitDice(c: CharacterSheet): string {
   return [...pools].map(([die, count]) => `${count}d${die}`).join(' + ')
 }
 
+// The numbers below come in parts, so the sheet can show how they are made up: total(parts) is the
+// number, formula(parts) the explanation. Equipped magic items count (see lib/itemBonuses.ts).
+
+export function proficiencyParts(c: CharacterSheet): BonusPart[] {
+  return withBonuses(c, [{ label: `Level ${c.level}`, value: c.proficiency_bonus }], 'proficiency_bonus')
+}
+
+// An ability score. c.abilities has the character's own, without items: that is what the form edits.
+export function scoreParts(c: CharacterSheet, ability: AbilityKey): BonusPart[] {
+  return withBonuses(c, [{ label: 'Base', value: c.abilities[ability] }], ability)
+}
+export const modifierOf = (c: CharacterSheet, ability: AbilityKey): number => abilityModifier(total(scoreParts(c, ability)))
+
+// A saving throw or skill: ability modifier + proficiency bonus x (0, 1 or 2) + items.
+function checkParts(c: CharacterSheet, ability: AbilityKey, level: ProficiencyLevel, ...targets: string[]): BonusPart[] {
+  const trained = PROFICIENCY_MULTIPLIER[level] * total(proficiencyParts(c))
+  return withBonuses(c, [
+    { label: ability.toUpperCase(), value: modifierOf(c, ability) },
+    ...(trained ? [{ label: level === 'expert' ? 'Expertise' : 'Proficiency', value: trained }] : []),
+  ], ...targets)
+}
+export const saveParts = (c: CharacterSheet, ability: AbilityKey): BonusPart[] =>
+  checkParts(c, ability, saveLevel(c, ability), 'saving_throws')
+// A skill is an ability check, so a Luckstone counts for it too.
+export const skillParts = (c: CharacterSheet, skill: SkillKey): BonusPart[] =>
+  checkParts(c, SKILLS.find((s) => s.key === skill)!.ability, skillLevel(c, skill), skill, 'ability_checks')
+
+// A plain ability check, without a skill.
+export const abilityCheckParts = (c: CharacterSheet, ability: AbilityKey): BonusPart[] => checkParts(c, ability, 'none', 'ability_checks')
+
+// Rolling initiative is a Dexterity check, so a Luckstone counts here as well. Class features and
+// feats that change it aren't counted yet.
+export const initiativeParts = (c: CharacterSheet): BonusPart[] => abilityCheckParts(c, 'dex')
+
+// null when the rules data has no speed for the race.
+export function speedParts(c: CharacterSheet): BonusPart[] | null {
+  return c.speed === null ? null : withBonuses(c, [{ label: c.race.name, value: c.speed }], 'speed')
+}
+
 // AC from what is equipped: the armor's number plus DEX (as much as the armor allows), or
-// 10 + DEX without armor. A shield adds its own. Class rules (a Monk's Unarmored Defense) and
-// magic items aren't counted yet.
-export function armorClass(c: CharacterSheet): { value: number; note: string } {
+// 10 + DEX without armor. A shield and magic items add their own. Class rules (a Monk's Unarmored
+// Defense) aren't counted yet.
+export function armorClass(c: CharacterSheet): { value: number; parts: BonusPart[] } {
   const worn = c.items.filter((i) => i.is_equipped && i.armor)
   const armor = worn.find((i) => i.category !== 'shield')
   const shield = worn.find((i) => i.category === 'shield')
-  const dex = abilityModifier(c.abilities.dex)
+  const dex = modifierOf(c, 'dex')
   // Heavy armor ignores DEX completely, so a negative modifier doesn't count either.
   const max = armor?.armor?.max_dex_bonus ?? null
   const fromDex = max === 0 ? 0 : max === null ? dex : Math.min(dex, max)
-  return {
-    value: (armor?.armor?.base_ac ?? 10) + fromDex + (shield?.armor?.base_ac ?? 0),
-    note: [armor?.name ?? 'Unarmored', shield?.name].filter(Boolean).join(' + '),
-  }
+  const parts = withBonuses(c, [
+    ...withBonuses(c, [{ label: armor?.name ?? 'Unarmored', value: armor?.armor?.base_ac ?? 10 }], 'base_ac'),
+    ...(fromDex ? [{ label: fromDex < dex ? `DEX, max ${max}` : 'DEX', value: fromDex }] : []),
+    ...(shield ? [{ label: shield.name, value: shield.armor?.base_ac ?? 0 }] : []),
+  ], 'ac')
+  return { value: total(parts), parts }
 }
 
 // 10 + the Perception bonus.
-export function passivePerception(c: CharacterSheet): number {
-  return 10 + checkBonus(c.abilities.wis, skillLevel(c, 'perception'), c.proficiency_bonus)
+export function passivePerceptionParts(c: CharacterSheet): BonusPart[] {
+  return [{ label: 'Base', value: 10 }, ...skillParts(c, 'perception')]
 }
 
 // Every tool the character is proficient with, by name. The same tool from two places is one row

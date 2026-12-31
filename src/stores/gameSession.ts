@@ -62,6 +62,9 @@ export const useGameSessionStore = defineStore('gameSession', () => {
     events.value = await listEvents(session.value.session_id)
   }
 
+  // Every monster that was in a fight this session, also after it's over: the log draws them differently.
+  const enemyNames = computed(() => new Set(events.value.flatMap((e) => (e.details?.initiative ?? []).filter((i) => i.is_enemy).map((i) => i.name))))
+
   // Computed locally (same rules as Laravel) so the header reacts instantly.
   const goldBase = ref(0)
   const partyGold = computed(() => computePartyGold(goldBase.value, events.value))
@@ -160,7 +163,7 @@ export const useGameSessionStore = defineStore('gameSession', () => {
   }
 
   return {
-    session, events, loading, error, notFound, partyGold, partyCoins,
+    session, events, loading, error, notFound, partyGold, partyCoins, enemyNames,
     load, reloadEvents, addEvent, editEvent, removeEvent, reorder, attach, detach, finish, reset,
   }
 })

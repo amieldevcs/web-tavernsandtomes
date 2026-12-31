@@ -70,9 +70,9 @@ onMounted( () => {
 
             <ul>
                 <li>
-                    <RouterLink to="/" class="py-2 px-1 rounded-sm hover:bg-timber block w-full">
+                    <span class="block w-full cursor-not-allowed px-1 py-2 opacity-50" aria-disabled="true" title="Coming soon">
                         <FontAwesomeIcon :icon="faUser" class="me-2"/><span>Profile</span>
-                    </RouterLink>
+                    </span>
                 </li>
                 <!-- Without a character in this campaign the route opens the creation form instead. -->
                 <li>
@@ -81,9 +81,9 @@ onMounted( () => {
                     </RouterLink>
                 </li>
                 <li>
-                    <RouterLink to="/" class="py-2 px-1 rounded-sm hover:bg-timber block w-full">
+                    <span class="block w-full cursor-not-allowed px-1 py-2 opacity-50" aria-disabled="true" title="Coming soon">
                         <FontAwesomeIcon :icon="faGear" class="me-2"/><span>Settings</span>
-                    </RouterLink>
+                    </span>
                 </li>
                 <li class="border-t border-stone mt-2 pt-2">
                     <button type="button" class="py-2 px-1 rounded-sm hover:bg-timber block w-full cursor-pointer flex flex-start items-center" @click="logout">

@@ -201,6 +201,19 @@
     background-color: var(--color-charcoal);
     font-family: var(--font-sans);
   }
+
+  /* Tailwind gives buttons the normal arrow. Everything that can be clicked gets the hand. */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  [role='button'],
+  [role='option'],
+  input:is([type='checkbox'], [type='radio'], [type='file'], [type='submit'], [type='button']):not(:disabled),
+  label:has(input:is([type='checkbox'], [type='radio'], [type='file']):not(:disabled)) {
+    cursor: pointer;
+  }
+  :disabled { cursor: not-allowed; }
 }
 
 /* Light paper panels flip the Flowbite text tokens back to dark ink. The global values

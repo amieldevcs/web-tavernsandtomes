@@ -94,7 +94,7 @@ function infoSaved() {
 
       <p v-if="error" class="tome-error sm:col-span-2" role="alert">{{ error }}</p>
       <div class="flex justify-end sm:col-span-2">
-        <ArcaneButton type="submit" size="sm" icon="quill-ink" :label="saving ? 'Saving…' : 'Save'" :disabled="saving" />
+        <ArcaneButton type="submit" size="sm" icon="quill-ink" :loading="saving" :label="saving ? 'Saving…' : 'Save'" :disabled="saving" />
       </div>
     </form>
     <ItemInfoDialog v-if="canEditItemInfo" v-model:open="infoOpen" :item-id="item.magic_type_id ?? item.item_id" @saved="infoSaved" />

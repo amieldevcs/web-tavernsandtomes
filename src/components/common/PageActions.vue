@@ -40,7 +40,7 @@ function choose(action: PageAction) {
         <li v-for="(a, i) in actions" :key="a.label" :style="{ '--i': actions.length - 1 - i }">
           <ArcaneButton
             :label="a.label" :to="a.to" :icon="a.icon" :icon-type="a.iconType ?? 'rpg'" :intent="a.intent ?? 'secondary'" :tone="a.tone" :arcane-color="a.color"
-            class="w-full" @click="choose(a)"
+            class="w-full" :disabled="a.disabled || undefined" @click="choose(a)"
           />
         </li>
       </ul>

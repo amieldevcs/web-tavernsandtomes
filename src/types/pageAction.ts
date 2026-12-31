@@ -10,6 +10,7 @@ export interface PageAction {
     // Give EITHER `to` (navigates) OR `onClick` (runs a function).
     to?: RouteLocationRaw
     onClick?: () => void
+    disabled?: boolean // the feature doesn't exist yet
     icon: string | Component | IconDefinition
     iconType?: PanelIconType // default 'rpg'
     intent?: Intent // default 'secondary'

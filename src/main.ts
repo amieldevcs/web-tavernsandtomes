@@ -28,4 +28,11 @@ setUnauthorizedHandler(() => {
   router.push({ name: 'login', query: { redirect: router.currentRoute.value.fullPath } })
 })
 
+// Scrolling with the mouse over a focused number box changes the number. Most of our boxes are text
+// (NumberInput), this covers the ones that aren't: the box loses focus and the page just scrolls.
+document.addEventListener('wheel', () => {
+  const box = document.activeElement
+  if (box instanceof HTMLInputElement && box.type === 'number') box.blur()
+}, { passive: true })
+
 app.mount('#app')

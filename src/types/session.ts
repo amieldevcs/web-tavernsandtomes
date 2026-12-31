@@ -1,4 +1,5 @@
 import type { Coin, CoinCounts } from '@/lib/money'
+import type { AbilityKey } from '@/types/character'
 
 // Shapes returned by the Laravel session API (GameSessionResource / GameSessionEventResource).
 
@@ -29,13 +30,32 @@ export interface InitiativeEntry {
   name: string
   roll: number
   modifier?: number | null
+  is_enemy?: boolean
+}
+
+// One roller of a group: everybody makes a Dexterity save.
+export interface GroupRoll {
+  name: string
+  result?: number | null
+  modifier?: number | null
+  total?: number | null
+  success?: boolean | null
 }
 
 // Everything optional: each action only fills the keys it needs.
 export interface EventDetails {
   // success: skill check passed (true) / failed (false)
-  roll?: { die?: Die | null; result?: number | null; modifier?: number | null; purpose?: string | null; success?: boolean | null }
-  spell?: { name: string; level?: number | null }
+  // total is only there when just the total was called out; then nobody knows the die (result)
+  roll?: { die?: Die | null; result?: number | null; modifier?: number | null; total?: number | null; dc?: number | null; purpose?: string | null; success?: boolean | null }
+  // rounds: how long it lasts. effect is missing in older lines
+  spell?: { name: string; level?: number | null; ritual?: boolean; concentration?: boolean; rounds?: number | null; effect?: 'damage' | 'healing' | 'buff' | 'other' }
+  save?: { ability?: AbilityKey | null; dc?: number | null; success?: boolean | null } // the target's
+  weapon?: string | null
+  critical?: boolean
+  damage_roll?: { dice?: string | null; result?: number | null; modifier?: number | null; type?: string | null }
+  healing?: number | null
+  group?: { purpose: string; dc?: number | null; on_success?: string | null; on_fail?: string | null }
+  group_rolls?: GroupRoll[]
   target?: string | null
   destination?: string | null // Travel: where the party went
   recipient?: string | null // older "crafted" lines: who received it (now to_character)
@@ -46,6 +66,7 @@ export interface EventDetails {
   items?: LootItem[] // went out, from from_character
   from_character?: number | null // a character's id; none = the party inventory
   to_character?: number | null
+  to_npc?: string | null // given to an NPC: gone from the inventory
   from_name?: string // the names are added by the API
   to_name?: string
   gold_delta?: number | null // in gp; 0.1 = a silver piece
@@ -108,7 +129,7 @@ export interface GameSession {
   events_count?: number
   in_game_location?: SessionNamedThing[]
   npcs?: SessionNamedThing[]
-  session_participants: unknown[]
+  session_participants?: number[] // ids of the characters present; empty = not written down
   session_summary: string | null
   ai_summary: string | null
   notes: string | null
@@ -121,4 +142,5 @@ export interface GameSessionPayload {
   notes?: string | null
   session_date: string
   real_world_location?: string | null
+  participants?: number[] // character ids
 }

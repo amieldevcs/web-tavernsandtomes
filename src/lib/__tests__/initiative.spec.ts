@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { sortInitiative } from '@/lib/initiative'
+import { expandEnemies, sortInitiative } from '@/lib/initiative'
 
 describe('sortInitiative', () => {
   it('sorts by roll + modifier, highest first, and adds the total', () => {
@@ -32,5 +32,20 @@ describe('sortInitiative', () => {
     const input = [{ name: 'A', roll: 1 }, { name: 'B', roll: 20 }]
     sortInitiative(input)
     expect(input.map((r) => r.name)).toEqual(['A', 'B'])
+  })
+})
+
+describe('expandEnemies', () => {
+  const goblin = { name: 'Goblin', roll: 12, modifier: 2, is_enemy: true }
+  const names = (count: number, taken: string[] = []) => expandEnemies(goblin, count, taken).map((e) => e.name)
+
+  it('numbers identical monsters', () => {
+    expect(names(3)).toEqual(['Goblin 1', 'Goblin 2', 'Goblin 3'])
+    expect(names(1)).toEqual(['Goblin'])
+  })
+
+  it('goes on counting when some are there already', () => {
+    expect(names(2, ['Goblin 1', 'goblin 2'])).toEqual(['Goblin 3', 'Goblin 4'])
+    expect(names(1, ['Goblin'])).toEqual(['Goblin 1'])
   })
 })
