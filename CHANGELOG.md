@@ -18,6 +18,18 @@ Versions before 0.4.0 were never tagged at the time. They were worked out afterw
 **Mobile view** (in progress)
 - Still to do: the header, sidebar and quick logs on tablets, the Register form on phones, pages that scroll sideways on the smallest phones, and the Attack form when a session is opened during a fight.
 
+## [0.9.5]: 2026-12-31
+**New logo**
+### Added
+- A new emblem: a d20 as the beer tankard, in an open tome. The sidebar shows it bigger, and a simpler version of it when collapsed.
+- An SVG favicon, and an icon for when the app is put on a phone's home screen.
+
+### Changed
+- The favicon is the new logo.
+- The sidebar no longer says "Campaign Dashboard" under the name.
+- Rolls in the session log and in **Roll Initiative** use square brackets: `20 [+3 = 23]`, `2d8 [11] + 3`, `Mycella [22]`.
+- Group rolls and the initiative order are a grid with four names in a row, or two on phones.
+
 ## [0.9.4]: 2026-12-31
 **Spell slots by level**
 

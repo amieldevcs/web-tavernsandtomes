@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import logoCompact from '@/assets/logos/logo-compact.svg'
+import logoFull from '@/assets/logos/logo-color.svg'
 import {
   faAnglesLeft,
   faAnglesRight,
@@ -55,18 +57,17 @@ const links = useNavLinks()
       <div class="flex h-full flex-col overflow-x-hidden overflow-y-auto px-2 py-5 max-xl:px-0.5 max-xl:py-3">
         <RouterLink :to="{ name: 'home' }" class="flex flex-row flex-wrap items-center justify-center gap-2">
           <img
-            src="@/assets/logos/tavernsandtomes-colored.png"
+            :src="collapsed ? logoCompact : logoFull"
             class="block transition-[width,height] duration-300"
-            :class="collapsed ? 'size-12' : 'size-18'"
+            :class="collapsed ? 'size-12' : 'size-28'"
             alt="Taverns&Tomes Logo"
           />
-          <!-- Collapsed: just "T&T" under the logo. Expanded: full name + subtitle. -->
+          <!-- Collapsed: just "T&T" under the logo. Expanded: the full name. -->
           <span v-if="collapsed" class="block w-full text-center font-tavern text-lg font-semibold text-cream">
             T<span class="font-playfair text-gold">&</span>T
           </span>
           <div v-else>
             <span class="block self-center font-tavern text-[22px] font-semibold whitespace-nowrap text-cream">Taverns<span class="font-playfair text-gold">&</span>Tomes</span>
-            <span class="font-playfair font-bold text-gold">Campaign Dashboard</span>
           </div>
         </RouterLink>
 

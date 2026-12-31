@@ -10,7 +10,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
-**Current version: v0.9.4** (see [CHANGELOG.md](CHANGELOG.md)).
+**Current version: v0.9.5** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## ✨ What it does today
 
@@ -75,6 +75,7 @@ One toolbar, eight buttons, one sentence each:
 - **Drag the top edge** of the window for another height, or hide it with the ribbon above it.
 - The portraits show your real party: character names, or the account name for players who haven't made one yet.
 - Every quick log has a one-line **Notes** box.
+- Rolls read as `20 [+3 = 23]`: the die, then the modifier and the total. Group rolls and the initiative order are a grid with four names in a row (two on phones).
 - A **Current Entry** preview shows exactly how the line will look before you hit **+ Add Entry**.
 - ☕ **Short Rest** and 🏕️ **Long Rest** add a party rest to the log with a single click. They're disabled mid-fight, because nobody naps during a goblin ambush.
 
@@ -122,7 +123,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-Taverns & Tomes is live on Vercel, with tests on every pull request and a new live version for every GitHub release. Version 0.9.1 made the app work on phones and tablets: a bar at the bottom on phones, a slim sidebar on tablets, and a round button with the actions of each page. Version 0.9.2 added a real dashboard and magic items that count on the character sheet, and 0.9.4 put the spell slots beside their level. Now we're working on **game session improvements**: rolls filled in from the character sheet, group rolls, rituals and buff spells, rounds, enemies in the initiative, and gold between the loot. Still to do there: spending spell slots from the log and saving the locations. Magic items still have to count for maximum hit points and on the Spells page. Next come the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
+Taverns & Tomes is live on Vercel, with tests on every pull request and a new live version for every GitHub release. Version 0.9.1 made the app work on phones and tablets: a bar at the bottom on phones, a slim sidebar on tablets, and a round button with the actions of each page. Version 0.9.2 added a real dashboard and magic items that count on the character sheet, 0.9.4 put the spell slots beside their level, and 0.9.5 brought the new logo. Now we're working on **game session improvements**: rolls filled in from the character sheet, group rolls, rituals and buff spells, rounds, enemies in the initiative, and gold between the loot. Still to do there: spending spell slots from the log and saving the locations. Magic items still have to count for maximum hit points and on the Spells page. Next come the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
 
 ## 🗺️ Roadmap / To-do
 
@@ -177,6 +178,7 @@ Taverns & Tomes is live on Vercel, with tests on every pull request and a new li
 - [ ] **Campaign actions**: Create Quest and Add NPC are switched off until those features exist.
 - [x] Hide the quick logger or change its height, for more room to read the log.
 - [ ] Browser (end-to-end) tests for the session flow.
+- [ ] A full-colour logo for light backgrounds.
 
 ---
 
@@ -275,6 +277,7 @@ src/
 
 - **ArcaneButton** (dark leather with a faded colour and a diamond icon) is for **session, campaign and inventory actions**. **GlyphButton** (the light diamond rune) is for **app actions**, tabs, filters and the quick-log type switcher. Both have `active` and `size="sm"`.
 - The colour names (`red`, `blue`, `purple`, `green`, `cyan`, `orange`, `pearl`, `lime`, `gold`, `brown`…) map to `.arcane-*` classes in `src/assets/main.css`.
+- The logo is `src/assets/logos/logo-color.svg`. Under about 96px its thin lines blur, so use `logo-compact.svg` there. Both are for dark backgrounds.
 - Use plain `<select>` dropdowns in forms.
 - Scrollbars are themed globally (thin gold on dark brown, paper-edge inside parchment panels) at the bottom of `src/assets/main.css`, so don't restyle them per component.
 - Write controls are always behind `useSessionAccess()` / PanelTitle `roles`.
