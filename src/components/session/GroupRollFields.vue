@@ -81,7 +81,7 @@ function onKey(e: KeyboardEvent) {
 
 <template>
   <div>
-    <ul class="grid gap-x-5 gap-y-1.5 xl:grid-cols-2" @keydown="onKey">
+    <ul class="grid grid-cols-1 gap-x-5 gap-y-1.5 xl:grid-cols-2" @keydown="onKey">
       <li v-for="(row, i) in form.group" :key="row.name" class="flex items-center gap-2">
         <span class="w-24 shrink-0 truncate text-sm font-bold text-cream">{{ row.name }}</span>
         <RollInput :model-value="row.roll" :label="row.name" rolled="d20" compact class="flex-1" @update:model-value="roll(row, $event)">

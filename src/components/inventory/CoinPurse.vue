@@ -55,4 +55,7 @@ const isShort = computed(() => shown.value.some(([, count]) => count < 0))
 .bare .count { font-size: 1rem; }
 .bare .unit { color: var(--color-almond); }
 .bare .short { color: #a81414; }
+@media (max-width: 743.98px) {
+  .bare ul { justify-content: flex-start; }
+}
 </style>

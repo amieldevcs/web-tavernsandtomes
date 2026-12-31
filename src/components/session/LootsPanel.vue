@@ -145,10 +145,10 @@ async function add() {
 
 <template>
   <div class="loots flex h-full min-h-0 flex-col gap-3">
-    <div class="flex items-center justify-between border-b border-gold pb-3">
+    <div class="flex items-center justify-between border-b border-gold pb-3 max-md:flex-wrap max-md:gap-1">
       <h3 class="font-tavern text-2xl font-bold text-crimson">Loots</h3>
-      <div class="flex items-center gap-3">
-      <RouterLink :to="{ name: 'inventory', params: { tab: 'ledger' } }" class="text-right text-sm leading-tight" aria-label="Party gold, open the ledger">
+      <div class="flex items-center gap-3 max-md:w-full max-md:justify-between">
+      <RouterLink :to="{ name: 'inventory', params: { tab: 'ledger' } }" class="text-right text-sm leading-tight max-md:text-left" aria-label="Party gold, open the ledger">
         <span class="block text-xs text-almond">Party Gold</span>
         <CoinPurse bare :coins="store.partyCoins" title="Party Gold" />
       </RouterLink>
@@ -160,7 +160,7 @@ async function add() {
     </div>
 
     <p v-if="!rows.length" class="flex-1 py-8 text-center text-sm text-almond">No loot yet.</p>
-    <ul v-else ref="list" class="min-h-0 flex-1 overflow-y-auto max-lg:max-h-96">
+    <ul v-else ref="list" class="min-h-0 flex-1 overflow-y-auto max-lg:max-h-96 max-md:max-h-none">
       <li v-for="{ key, loot: l, gold: g } in rows" :key="key" class="flex items-center gap-2.5 border-b border-paper-edge/50 py-1.5 pr-1 last:border-0">
         <template v-if="g">
           <span class="grid size-9 shrink-0 place-items-center text-xl" aria-hidden="true"><CoinIcon :coin="g.coin" /></span>
@@ -220,8 +220,8 @@ async function add() {
           <option :value="null">Looted by: Party</option>
           <option v-for="c in inventory.characters" :key="c.id" :value="c.id">{{ c.name }}</option>
         </select>
-        <MoneyInput id="loot-amount" v-model="form.amount" label="Worth, each" hide-label placeholder="Worth" class="w-40" />
-        <GlyphButton type="submit" size="sm" icon="gem" :loading="saving" :label="saving ? 'Adding…' : 'Add'" :disabled="saving" />
+        <MoneyInput id="loot-amount" v-model="form.amount" label="Worth, each" hide-label placeholder="Worth" class="w-40 max-md:w-full" />
+        <GlyphButton type="submit" size="sm" icon="gem" class="max-md:min-h-10 max-md:w-full" :loading="saving" :label="saving ? 'Adding…' : 'Add'" :disabled="saving" />
       </div>
       <p v-if="error" class="text-sm text-red-700" role="alert">{{ error }}</p>
     </form>

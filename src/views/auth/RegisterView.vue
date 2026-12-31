@@ -38,7 +38,7 @@ async function submit() {
 
 <template>
     <div class="register-view min-h-screen p-7 flex justify-end items-center w-full" id="register-view">
-        <AuthCard title="Start Your Adventure">
+        <AuthCard title="Start Your Adventure" grow>
             <p v-if="message && !Object.keys(errors).length" class="text-red mb-4 text-sm" role="alert">
                 {{ message }}
             </p>

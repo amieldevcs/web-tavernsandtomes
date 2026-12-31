@@ -24,14 +24,14 @@ const lootCount = computed(() => (props.session.loot ?? []).reduce((n, i) => n +
 
 <template>
   <Panel :id="`session-${session.session_number}`">
-    <div class="panel-header mb-5 flex flex-1 flex-row items-center gap-4">
-      <div class="session-number flex flex-col items-center gap-2 rounded-lg border border-gold bg-cedar p-3">
-        <h3 class="m-0 font-playfair text-[16px] font-bold text-cream uppercase">Session</h3>
-        <span class="font-playfair text-[40px] leading-[1] font-bold text-cream">{{ session.session_number }}</span>
+    <div class="panel-header mb-5 flex flex-1 flex-row items-center gap-4 max-md:mb-3 max-md:flex-wrap max-md:gap-3">
+      <div class="session-number flex flex-col items-center gap-2 rounded-lg border border-gold bg-cedar p-3 max-md:gap-1 max-md:p-2">
+        <h3 class="m-0 font-playfair text-[16px] max-md:text-[11px] font-bold text-cream uppercase">Session</h3>
+        <span class="font-playfair text-[40px] leading-[1] font-bold text-cream max-md:text-[28px]">{{ session.session_number }}</span>
       </div>
 
-      <div class="min-w-0">
-        <h2 class="session-title truncate font-title text-[40px] font-bold text-crimson">
+      <div class="min-w-0 max-md:flex-1">
+        <h2 class="session-title truncate font-title text-[40px] font-bold text-crimson max-md:mb-1 max-md:text-2xl max-md:leading-tight max-md:whitespace-normal max-md:wrap-anywhere">
           {{ session.title || `Session ${session.session_number}` }}
         </h2>
         <!-- in_progress / done. Fixed class strings so Tailwind can see them. -->
@@ -50,10 +50,10 @@ const lootCount = computed(() => (props.session.loot ?? []).reduce((n, i) => n +
         </div>
       </div>
 
-      <div class="ms-auto">
+      <div class="ms-auto max-md:order-last max-md:w-full">
         <RouterLink
           :to="{ name: 'game-session', params: { id: session.session_id } }"
-          class="flex items-center gap-2 rounded border border-gold bg-leather px-4 py-2 font-tavern text-cream hover:bg-cedar focus-visible:outline-2 focus-visible:outline-gold"
+          class="press flex items-center gap-2 max-md:justify-center rounded border border-gold bg-leather px-4 py-2 font-tavern text-cream hover:bg-cedar focus-visible:outline-2 focus-visible:outline-gold"
         >
           <RpgIcon name="scroll-unfurled" /> Open
         </RouterLink>
@@ -62,22 +62,22 @@ const lootCount = computed(() => (props.session.loot ?? []).reduce((n, i) => n +
 
     <div class="session-summary mb-3">
       <b>Session Summary</b>
-      <p :class="{ 'text-stone italic': isPlaceholder }">{{ summary }}</p>
+      <p class="max-md:line-clamp-3 max-md:text-sm" :class="{ 'text-stone italic': isPlaceholder }">{{ summary }}</p>
     </div>
 
-    <div class="session-information flex flex-row flex-wrap gap-2 border-t-1 border-gold pt-5">
-      <div class="rounded-xl border-2 border-almond bg-timber px-2 py-1 text-[20px] text-cream" :aria-label="`Party gold: ${session.party_gold} gp`" role="group">
+    <div class="session-information flex flex-row flex-wrap gap-2 border-t-1 border-gold pt-5 max-md:gap-1.5 max-md:pt-3">
+      <div class="rounded-xl border-2 border-almond bg-timber px-2 py-1 text-[20px] max-md:text-[15px] text-cream" :aria-label="`Party gold: ${session.party_gold} gp`" role="group">
         <FontAwesomeIcon :icon="faPiggyBank" />
         <span class="ms-2 font-tavern">{{ session.party_gold }} gp</span>
         <span v-if="goldChange" class="ms-1 text-sm" :class="goldChange > 0 ? 'text-green' : 'text-orange'">
           ({{ goldChange > 0 ? '+' : '' }}{{ goldChange }})
         </span>
       </div>
-      <div class="rounded-xl border-2 border-almond bg-timber px-2 py-1 text-[20px] text-cream" :aria-label="`Loot items: ${lootCount}`" role="group">
+      <div class="rounded-xl border-2 border-almond bg-timber px-2 py-1 text-[20px] max-md:text-[15px] text-cream" :aria-label="`Loot items: ${lootCount}`" role="group">
         <FontAwesomeIcon :icon="faGem" />
         <span class="ms-2 font-tavern">{{ lootCount }}</span>
       </div>
-      <div class="rounded-xl border-2 border-almond bg-timber px-2 py-1 text-[20px] text-cream" :aria-label="`Log entries: ${session.events_count ?? 0}`" role="group">
+      <div class="rounded-xl border-2 border-almond bg-timber px-2 py-1 text-[20px] max-md:text-[15px] text-cream" :aria-label="`Log entries: ${session.events_count ?? 0}`" role="group">
         <FontAwesomeIcon :icon="faScroll" />
         <span class="ms-2 font-tavern">{{ session.events_count ?? 0 }}</span>
       </div>

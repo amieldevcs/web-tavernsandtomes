@@ -131,13 +131,13 @@ const canDrag = () => props.canWrite && props.editingId === null && !saving.valu
     <p v-if="message" class="mb-2 rounded border border-red bg-red/10 p-2 text-sm text-red" role="alert">{{ message }}</p>
 
     <div ref="listStart" aria-hidden="true"></div>
-    <p v-if="store.events.length === 0" class="text-stone">Nothing logged yet. Use the quick logs below to add the first entry.</p>
+    <p v-if="store.events.length === 0" class="text-stone">Nothing logged yet. Use the quick logs to add the first entry.</p>
 
     <ol v-else class="relative border-s border-leather" aria-label="Session log, newest first">
       <li
         v-for="(event, index) in shown"
         :key="event.id"
-        class="mb-2 ms-8 rounded-md border-2 transition-colors"
+        class="mb-2 ms-8 max-md:ms-5 rounded-md border-2 transition-colors"
         :class="[
           overIndex === index && draggingIndex !== index ? 'border-gold' : 'border-transparent',
           draggingIndex === index ? 'opacity-50' : '',
@@ -240,6 +240,11 @@ const canDrag = () => props.canWrite && props.editingId === null && !saving.valu
 .log-icon-btn:disabled {
   opacity: 0.3;
   cursor: not-allowed;
+}
+/* Phones: a smaller marker, and buttons that are easier to hit. */
+@media (max-width: 743.98px) {
+  .timeline-marker { inset-inline-start: -11px; width: 22px; height: 22px; font-size: 10px; }
+  .log-icon-btn { width: 36px; height: 32px; }
 }
 .log-icon-btn:focus-visible {
   outline: 2px solid var(--color-gold);

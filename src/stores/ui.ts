@@ -11,17 +11,20 @@ export const useUiStore = defineStore('ui', () => {
   const quickLogsHeight = useLocalStorage('tt.quickLogsHeight', 0)
   const quickLogsHidden = useLocalStorage('tt.quickLogsHidden', false)
 
-  // The slide-over menu on phones. Not remembered: it starts closed.
-  const sidebarOpen = ref(false)
-
   function toggleSidebar() {
     sidebarCollapsed.value = !sidebarCollapsed.value
   }
 
-  // md: prefixed so phones keep the slide-over sidebar and full-width content.
-  // Full strings (not built from pieces) so Tailwind can find the classes in this file.
-  const mainOffsetClass = computed(() => (sidebarCollapsed.value ? 'md:ml-24' : 'md:ml-[17vw]'))
-  const headerOffsetClass = computed(() => (sidebarCollapsed.value ? 'md:start-24' : 'md:start-[17vw]'))
+  // Phones: the header and the bottom nav are out of the way (useHidingBars.ts).
+  const barsHidden = ref(false)
+  // In pixels, measured by MainHeader. For what sticks right below it.
+  const headerHeight = ref(80)
 
-  return { sidebarCollapsed, sidebarOpen, quickLogsHeight, quickLogsHidden, toggleSidebar, mainOffsetClass, headerOffsetClass }
+  // md: prefixed so phones, which have the bottom nav instead of the sidebar, use the full width.
+  // Tablets (below xl) always have the narrow sidebar.
+  // Full strings (not built from pieces) so Tailwind can find the classes in this file.
+  const mainOffsetClass = computed(() => (sidebarCollapsed.value ? 'md:ml-24' : 'md:ml-24 xl:ml-[17vw]'))
+  const headerOffsetClass = computed(() => (sidebarCollapsed.value ? 'md:start-24' : 'md:start-24 xl:start-[17vw]'))
+
+  return { barsHidden, headerHeight, quickLogsHeight, quickLogsHidden, sidebarCollapsed, toggleSidebar, mainOffsetClass, headerOffsetClass }
 })

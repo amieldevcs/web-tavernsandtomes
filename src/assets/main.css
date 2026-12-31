@@ -11,6 +11,10 @@
 
 
 @theme {
+  /* 744px instead of Tailwind's 768px: an iPad mini held upright is a tablet, not a phone. The
+     media queries in the components and useIsPhone.ts / useIsCompact.ts use the same width. */
+  --breakpoint-md: 46.5rem;
+
   /* Wine-red of the character sheet's panel titles and ribbons */
   --color-maroon: #6B1F24;
 
@@ -175,6 +179,24 @@
 
 
 @layer base {
+  /* The height of the menu at the bottom of the screen on phones (BottomNav.vue). Whatever else sticks to the
+     bottom stays above it. */
+  :root { --bottom-nav: 0px; --bottom-now: var(--bottom-nav); }
+  @media (max-width: 743.98px) {
+    :root { --bottom-nav: 3.75rem; }
+    /* --bottom-now follows the menu: nothing while it is out of the way (useHidingBars.ts). */
+    .bars-hidden { --bottom-now: 0px; }
+
+    /* Buttons give way under the finger instead of the browser's grey flash. */
+    a, button { -webkit-tap-highlight-color: transparent; }
+    @media (prefers-reduced-motion: no-preference) {
+      .arcane-button, .tome-small, .paper-icon, .press { transition: scale 0.15s; }
+      .glyph-button:active:not(:disabled), .arcane-button:active:not(:disabled), .tome-button:active:not(:disabled),
+      .tome-small:active, .paper-icon:active, .press:active { scale: 0.94; }
+      .item-leather:has(> button:active) { scale: 0.98; }
+    }
+  }
+
   body {
     background-color: var(--color-charcoal);
     font-family: var(--font-sans);
@@ -529,6 +551,9 @@ html,
     padding: 1.1rem;
     color: var(--color-parchment);
 }
+@media (max-width: 743.98px) {
+    .tome { outline-offset: -4px; padding: 0.7rem; }
+}
 /* The heading of a group in such a list: "Weapons 4", "1st level 6". */
 .tome-heading {
     display: flex;
@@ -560,6 +585,24 @@ html,
 .tome-small:hover, .tome-small:focus-visible { border-color: var(--color-gold); background: #5a3a22; color: var(--color-shine); }
 .tome-small.is-danger:hover, .tome-small.is-danger:focus-visible { border-color: #f14534; background: #5b1a17; color: #ffd4ce; }
 .tome-small:disabled { opacity: 0.5; cursor: wait; }
+
+/* A small icon button on parchment: swap a weapon, change the gold. */
+.paper-icon {
+  display: grid;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border: 1px solid var(--color-gold);
+  border-radius: 4px;
+  background: var(--color-leather);
+  color: var(--color-shine);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+.paper-icon:hover:not(:disabled) { box-shadow: 0 0 8px var(--color-gold); }
+.paper-icon:focus-visible { outline: 2px solid var(--color-maroon); outline-offset: 2px; }
+.paper-icon:disabled { opacity: 0.6; }
 
 .tome-tag {
   border: 1px solid;

@@ -10,7 +10,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ---
 
-**Current version: v0.9.3** (see [CHANGELOG.md](CHANGELOG.md)).
+**Current version: v0.9.4** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## ✨ What it does today
 
@@ -45,8 +45,9 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ### ✨ Spells
 - Lists that fit your class: **Spells Known**, a wizard's **Spellbook**, **Prepared**, what your subclass gives (Domain, Circle, Oath, Patron…) and **Learn Spells**.
-- Your **spell save DC**, **spell attack**, spell counts and slots stay in view while you scroll, with how each number is made up.
-- **Spell slots** are little flames. Click one to use it and it goes out; click again, or **Restore all**, to light it again.
+- Your **spell save DC**, **spell attack** and spell counts in one row, with how each number is made up.
+- **Spell slots** are little flames. Click one to use it and it goes out; click again, or **Restore all slots**, to light it again. They stand beside the title of their level.
+- The level titles stack up while you scroll, so your slots stay in reach. Click a title to go to the first spell of that level.
 - Each spell has a card in the colour of its school, with its casting time, range, components, damage for the slot you pick, and description. Prepared spells have a bright edge in the list.
 - Look at your party members' spells, read-only.
 
@@ -112,6 +113,8 @@ Campaign **admins** can still edit a finished session, for example to fix a typo
 - **Swipe** between the pages of the character sheet.
 - Quick logs, the Potion Pouch and the Inventory open on the **full screen**.
 
+On a **tablet**, from the iPad mini up, the sidebar is slim, with small names below the icons, and quick logs open in a window from the same round button.
+
 ### 🔐 Roles that make sense
 Any campaign member can **read** the log. Admins, story writers and the DM can **write** it. Only admins and story writers can **delete** a session. Once a session is **Done**, only admins can change it. Write controls are hidden from people who can't use them, and the API enforces the same rules.
 
@@ -119,7 +122,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-Taverns & Tomes is live on Vercel, with tests on every pull request and a new live version for every GitHub release. Version 0.9.1 made the app work on phones: a bar at the bottom, a button with the actions of each page, and a phone layout for the campaign, character, inventory and session pages. Version 0.9.2 added a real dashboard and magic items that count on the character sheet. Now we're working on **game session improvements**: rolls filled in from the character sheet, group rolls, rituals and buff spells, rounds, enemies in the initiative, and gold between the loot. Still to do there: spending spell slots from the log and saving the locations. Tablets, the Register form and the smallest phones still need work, and magic items still have to count for maximum hit points and on the Spells page. Next come the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
+Taverns & Tomes is live on Vercel, with tests on every pull request and a new live version for every GitHub release. Version 0.9.1 made the app work on phones and tablets: a bar at the bottom on phones, a slim sidebar on tablets, and a round button with the actions of each page. Version 0.9.2 added a real dashboard and magic items that count on the character sheet, and 0.9.4 put the spell slots beside their level. Now we're working on **game session improvements**: rolls filled in from the character sheet, group rolls, rituals and buff spells, rounds, enemies in the initiative, and gold between the loot. Still to do there: spending spell slots from the log and saving the locations. Magic items still have to count for maximum hit points and on the Spells page. Next come the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
 
 ## 🗺️ Roadmap / To-do
 
@@ -168,9 +171,10 @@ Taverns & Tomes is live on Vercel, with tests on every pull request and a new li
 ### Polish
 - [ ] Touch-friendly drag and drop for the log on tablets.
 - [x] Mobile layout for the session page.
-- [ ] Tablet layout: the header, the sidebar and the quick logs.
-- [ ] Register form that fits on phones.
-- [ ] No sideways scrolling on the smallest phones (320px).
+- [x] Tablet layout: the header, the sidebar and the quick logs.
+- [x] Register form that fits on phones.
+- [x] No sideways scrolling on the smallest phones (320px).
+- [ ] **Campaign actions**: Create Quest and Add NPC are switched off until those features exist.
 - [x] Hide the quick logger or change its height, for more room to read the log.
 - [ ] Browser (end-to-end) tests for the session flow.
 

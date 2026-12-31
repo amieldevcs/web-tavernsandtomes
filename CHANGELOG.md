@@ -1,7 +1,7 @@
 # Changelog
 
 Taverns & Tomes uses [Semantic Versioning](https://semver.org/). The API (`tavernsandtomes`) and the web app
-(`web-tavernsandtomes`) share one version number. While we're below 1.0.0:
+(`web-tavernsandtomes`) each have their own version number, and this file is about the web app. While we're below 1.0.0:
 
 - **PATCH** (0.4.0 → 0.4.1): bug fixes, docs, small tweaks.
 - **MINOR** (0.4.0 → 0.5.0): a new feature, a big chunk of feature progress, or a breaking change.
@@ -14,6 +14,22 @@ Versions before 0.4.0 were never tagged at the time. They were worked out afterw
 
 **Game session improvements** (in progress, planned for 0.10.0)
 - Still to do: spend a spell slot when a spell is logged, save the locations on the session page, change who is present after the start, and a campaign setting for one initiative roll per group of monsters.
+
+**Mobile view** (in progress)
+- Still to do: the header, sidebar and quick logs on tablets, the Register form on phones, pages that scroll sideways on the smallest phones, and the Attack form when a session is opened during a fight.
+
+## [0.9.4]: 2026-12-31
+**Spell slots by level**
+
+0.9.2 and 0.9.3 are the app updates and the game session improvements, which come from another branch.
+### Added
+- Clicking the title of a spell level goes to the first spell of that level.
+
+### Changed
+- The spell slots are beside the title of their level, also for levels without spells in the list. They are no longer in a panel of their own.
+- The titles stack up under the header while you scroll, so the slots of the levels you passed stay in reach.
+- **Restore all slots** is beside the number of spells.
+- The ✕ that takes a spell off the list is dark red.
 
 ## [0.9.3]: 2026-12-30
 **Game session improvements** (in progress)
@@ -53,7 +69,6 @@ Web app only: nothing changes in how the API works.
 - Tooltips show how a number is made up, such as *Adamantine Plate (18) + Pariah's Shield (2)*, and which bonuses don't count right now.
 - **Initiative** on the character sheet.
 - Buttons show a turning ring while they're busy.
-- A menu button that opens the sidebar on phones.
 - `NOT_WORKING_YET.md` in the web app: every link and button that waits for a feature.
 
 ### Changed
@@ -64,6 +79,28 @@ Web app only: nothing changes in how the API works.
 
 ### Removed
 - Recent notes and the chronicles on the dashboard, which only had sample text.
+
+## [0.9.1]: 2026-12-30
+**Mobile view** (in progress)
+
+Web app only: the API stays on 0.9.0.
+### Added
+- On phones, a bar at the bottom with Campaign, Sessions, Character, Inventory and Spells takes the place of the sidebar.
+- A round button with three dots opens the actions of the page, such as the quick logs of a session, or the Potion Pouch and Inventory of a character.
+- Swipe left or right to go to the next or previous page of the character sheet.
+- Pages slide in, and buttons respond when you tap them. Not when the device asks for reduced motion.
+
+### Changed
+- On phones, the header only has the campaign, the notifications and your profile. The header and the bottom bar hide while you scroll down. They come back when you scroll up, or after 10 seconds.
+- Page titles use the full width without their picture, their buttons are icons, and panels have less space around their content.
+- Ability scores and their modifiers each fit on one row.
+- The Potion Pouch and Inventory of a character open on the full screen.
+- The Inventory page has its tabs at the top, and its rows, filters and ledger fit the screen.
+- The session page has a tab for the log and one for the loots. A quick log opens on the full screen, and log entries use the whole width.
+- The cards in the list of sessions are smaller and show the whole title.
+
+### Fixed
+- The ledger no longer runs off the side of the screen on tablets.
 
 ## [0.9.0]: 2026-12-30
 **Spells**

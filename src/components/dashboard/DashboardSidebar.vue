@@ -2,126 +2,43 @@
 import {
   faAnglesLeft,
   faAnglesRight,
-  faBars,
-  faXmark,
 } from '@fortawesome/free-solid-svg-icons'
-import { useMediaQuery } from '@vueuse/core'
 import Tooltip from '../common/Tooltip.vue'
+import { useIsTablet } from '@/composables/useIsCompact'
 import { useUiStore } from '@/stores/ui'
 import { usePlayerIdentity } from '@/composables/usePlayerIdentity'
 import PlayerAvatar from '../common/PlayerAvatar.vue'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { computed, watch } from 'vue'
-import { useCampaignStore } from '@/stores/campaign.ts'
+import { computed } from 'vue'
 import Separator from '../elements/Separator.vue'
 import { useAuthStore } from '@/stores/auth.ts'
 import SidebarNav from '../common/SidebarNav.vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
-import { useSessionDraftStore } from '@/stores/sessionDraft'
-
-type SidebarLink = {
-  label: string
-  to?: string
-  activeBase?: string // highlight the link anywhere under this path (defaults to `to`)
-  icon?: string
-  color: string
-}
-
-type SidebarSection = { title: string; links: SidebarLink[] }
-
-const sidebarIcons = import.meta.glob<string>('/src/assets/icons/*.png', {
-  eager: true,
-  import: 'default',
-  query: '?url',
-})
+import { RouterLink } from 'vue-router'
+import { navIcon, useNavLinks } from '@/composables/useNavLinks'
 
 const auth = useAuthStore()
-const campaignStore = useCampaignStore()
-const sessionDraft = useSessionDraftStore()
-const router = useRouter()
 const ui = useUiStore()
 
-// On phones the menu lies over the page: close it once a link was followed.
-const route = useRoute()
-watch(() => route.fullPath, () => { ui.sidebarOpen = false })
-
-// Collapsing is a desktop thing: on phones the sidebar is a slide-over menu and always
-// shows its labels. md = 768px, the same breakpoint the layout uses.
-const isDesktop = useMediaQuery('(min-width: 768px)')
-const collapsed = computed(() => ui.sidebarCollapsed && isDesktop.value)
+// Tablets always have the narrow one, with the names below the icons.
+const isTablet = useIsTablet()
+const collapsed = computed(() => ui.sidebarCollapsed || isTablet.value)
 
 // Character name + picture once the character exists, the account otherwise.
 const { displayName, roleLabel } = usePlayerIdentity()
 
-// While a session is being played (created from the New Session form and not finished yet),
-// "Game Sessions" jumps straight back into it instead of the list. Only for the campaign it
-// belongs to: after switching campaign, the link goes to that campaign's list again.
-// Finish Session clears the draft, which turns the link back into the list.
-const gameSessionsLink = computed(() => {
-  const draft = sessionDraft.draft
-  if (draft && draft.campaignId === campaignStore.current?.campaign_id) {
-    return router.resolve({ name: 'game-session', params: { id: draft.sessionId } }).fullPath
-  }
-  return router.resolve({ name: 'game-sessions' }).fullPath
-})
-
-// computed() so the links re-evaluate when the campaign store changes.
-// With no campaign yet, "Campaign" goes straight to the create form.
-const navigationSections = computed<SidebarSection[]>(() => [
-  {
-    title: 'Tavern',
-    links: [
-      { label: 'Adventurer\'s Hall', to: '/', icon: 'sign-gold', color: 'purple' },
-      {
-        label: 'Campaign',
-        to: campaignStore.hasCampaign ? '/campaign' : '/campaign/new',
-        icon: 'lamp-gold',
-        color: 'blue'
-      },
-      { label: 'Game Sessions', to: gameSessionsLink.value, activeBase: '/game-sessions', icon: 'ink-gold', color: 'orange' },
-      // The 'characters' route itself redirects to character creation when there's no character,
-      // so the link can always point here. activeBase keeps it lit on /characters/new too.
-      {
-        label: 'Characters',
-        to: router.resolve({ name: 'characters' }).fullPath,
-        activeBase: '/characters',
-        icon: 'd20-gold',
-        color: 'green'
-      },
-      { label: 'Inventory', to: router.resolve({ name: 'inventory' }).fullPath, icon: 'armor-gold', color: 'shine' },
-      { label: 'Spells', to: router.resolve({ name: 'spells' }).fullPath, icon: 'spellbook-gold', color: 'cyan' },
-    ],
-  },
-])
+const links = useNavLinks()
 </script>
 
 <template>
-  <button
-    type="button"
-    class="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 rounded-lg bg-gold px-4 py-3 text-sm font-medium text-ink shadow-lg md:hidden"
-    :aria-expanded="ui.sidebarOpen"
-    aria-controls="dashboard-sidebar"
-    @click="ui.sidebarOpen = !ui.sidebarOpen"
-  >
-    <FontAwesomeIcon :icon="ui.sidebarOpen ? faXmark : faBars" class="h-5 w-5" aria-hidden="true" />
-    <span>{{ ui.sidebarOpen ? 'Close menu' : 'Menu' }}</span>
-  </button>
-
-  <div
-    v-if="ui.sidebarOpen"
-    class="fixed inset-x-0 top-16 bottom-0 z-20 bg-black/60 md:hidden"
-    aria-hidden="true"
-    @click="ui.sidebarOpen = false"
-  />
-
+  <!-- From md on. Phones have the bottom nav (BottomNav.vue). -->
   <aside
     id="dashboard-sidebar"
-    class="fixed top-0 bottom-0 left-0 z-30 border-r border-gold bg-element-base transition-[translate,width] duration-300 md:translate-x-0"
-    :class="[ui.sidebarOpen ? 'translate-x-0' : '-translate-x-full', collapsed ? 'w-24' : 'w-72 md:w-[17vw]']"
+    class="fixed top-0 bottom-0 left-0 z-30 hidden border-r border-gold bg-element-base transition-[width] duration-300 md:block"
+    :class="collapsed ? 'w-24' : 'w-[17vw]'"
     aria-label="Dashboard sidebar"
   >
     <!-- Collapse / expand: a small gold tab on the sidebar's right edge (desktop only). -->
-    <Tooltip :text="collapsed ? 'Expand sidebar' : 'Collapse sidebar'" placement="right" class="absolute top-28 -right-3.5 z-10 hidden md:block">
+    <Tooltip :text="collapsed ? 'Expand sidebar' : 'Collapse sidebar'" placement="right" class="absolute top-28 -right-3.5 z-10 hidden xl:block">
       <button
         type="button"
         class="grid size-7 place-items-center rounded-full border border-gold bg-leather text-yellow shadow-[0_0_8px_#0009] transition hover:bg-gold hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
@@ -134,8 +51,8 @@ const navigationSections = computed<SidebarSection[]>(() => [
       </button>
     </Tooltip>
 
-    <div class="m-3 h-[98vh] rounded-lg bg-leather/80">
-      <div class="flex h-full flex-col overflow-x-hidden overflow-y-auto px-2 py-5">
+    <div class="m-3 h-[98vh] rounded-lg max-xl:m-2 bg-leather/80">
+      <div class="flex h-full flex-col overflow-x-hidden overflow-y-auto px-2 py-5 max-xl:px-0.5 max-xl:py-3">
         <RouterLink :to="{ name: 'home' }" class="flex flex-row flex-wrap items-center justify-center gap-2">
           <img
             src="@/assets/logos/tavernsandtomes-colored.png"
@@ -153,26 +70,27 @@ const navigationSections = computed<SidebarSection[]>(() => [
           </div>
         </RouterLink>
 
-        <section v-for="section in navigationSections" :key="section.title" class="mb-8">
+        <section class="mb-8 max-xl:mb-2">
           <Separator class="mx-auto" />
 
-          <h3 class="ms-3 text-[13px] font-bold text-almond uppercase" :class="collapsed ? 'sr-only' : ''">{{ section.title }}</h3>
+          <h3 class="ms-3 text-[13px] font-bold text-almond uppercase" :class="collapsed ? 'sr-only' : ''">Tavern</h3>
 
-          <ul class="space-y-2 font-medium">
-            <li v-for="item in section.links" :key="item.label">
+          <ul class="space-y-2 font-medium max-xl:space-y-1">
+            <li v-for="item in links" :key="item.key">
               <SidebarNav
-                :label="item.label"
+                :label="isTablet ? item.short : item.label"
                 :to="item.to"
                 :activeBase="item.activeBase"
                 :icon="item.icon"
                 :color="item.color"
-                :collapsed="collapsed"
-                :sidebarIcon="sidebarIcons[`/src/assets/icons/${item.icon}.png`]"
+                :collapsed="collapsed && !isTablet"
+                :stacked="isTablet"
+                :sidebarIcon="navIcon(item)"
               />
             </li>
           </ul>
 
-          <Separator class="mx-auto" />
+          <Separator v-if="!isTablet" class="mx-auto" />
         </section>
 
         <div v-if="auth.user" class="mt-auto">

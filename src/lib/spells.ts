@@ -1,5 +1,5 @@
 import { ABILITIES } from '@/lib/abilities'
-import type { ClassCasting, Spell, Spellcasting, SpellSchool } from '@/types/spells'
+import type { ClassCasting, Spell, SpellSchool, SpellSlots, Spellcasting } from '@/types/spells'
 
 // How spells look and read, and what a character can do with one.
 
@@ -188,3 +188,10 @@ export function filterSpells(spells: Spell[], f: SpellFilters): Spell[] {
 export function byLevel(spells: Spell[]): { level: number; spells: Spell[] }[] {
   return [...new Set(spells.map((s) => s.level))].sort((a, b) => a - b).map((level) => ({ level, spells: spells.filter((s) => s.level === level) }))
 }
+
+// The slots of one level: the shared ones, and the Warlock's own (pact) when they are of that level.
+export type LevelSlots = SpellSlots & { pact: boolean }
+export const allSlots = (casting: Spellcasting): LevelSlots[] => [
+  ...casting.slots.map((s) => ({ ...s, pact: false })),
+  ...(casting.pact_slots ? [{ ...casting.pact_slots, pact: true }] : []),
+]

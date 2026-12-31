@@ -29,9 +29,9 @@ function clear() {
     </div>
 
     <div class="flex flex-wrap items-stretch gap-2">
-      <input v-model="filters.search" type="search" aria-label="Search spells" placeholder="Search name, damage, description…" class="tome-input min-w-0 flex-1 max-sm:basis-full" />
+      <input v-model="filters.search" type="search" aria-label="Search spells" placeholder="Search name, damage, description…" class="tome-input min-w-0 flex-1" />
       <GlyphButton
-        :label="count ? `Filters (${count})` : 'More filters'" size="sm" :icon="faSliders" icon-type="fontawesome" :active="count > 0" aria-haspopup="dialog"
+        :label="count ? `Filters (${count})` : 'More filters'" size="sm" phone-icon :icon="faSliders" icon-type="fontawesome" :active="count > 0" aria-haspopup="dialog"
         @click="moreOpen = true"
       />
     </div>

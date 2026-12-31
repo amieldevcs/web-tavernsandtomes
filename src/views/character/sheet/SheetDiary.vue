@@ -1,16 +1,20 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import GlyphButton from '@/components/common/GlyphButton.vue'
+import PageActions from '@/components/common/PageActions.vue'
 import DiaryPage from '@/components/characters/sheet/DiaryPage.vue'
 import NoteForm from '@/components/characters/sheet/NoteForm.vue'
 import NoteRibbon from '@/components/characters/sheet/NoteRibbon.vue'
 import SheetHeading from '@/components/characters/sheet/SheetHeading.vue'
+import { useIsPhone } from '@/composables/useIsPhone'
 import { deleteNote, fetchNotes } from '@/api/characters'
 import { parseApiError } from '@/lib/error'
 import { formatDate } from '@/lib/format'
 import { NOTE_COLORS, ribbon, sortNotes } from '@/lib/notes'
 import { useConfirmStore } from '@/stores/confirm'
 import { useToastStore } from '@/stores/toast'
+import { reveal } from '@/lib/reveal'
+import type { PageAction } from '@/types/pageAction'
 import type { CharacterNote, CharacterSheet, NoteColor } from '@/types/character'
 
 // Section 6: the player's private diary. All entries are loaded at once and filtered here, so
@@ -47,6 +51,13 @@ const shown = computed(() => (filter.value ? notes.value.filter((n) => n.color =
 // One form at a time: 'new', the id of the entry being edited, or null.
 const editing = ref<string | null>(null)
 
+// The round button on phones. Not over an open form.
+const isPhone = useIsPhone()
+const heading = ref<InstanceType<typeof SheetHeading> | null>(null)
+const actions = computed<PageAction[]>(() => (editing.value ? [] : [
+    { label: 'New Entry', icon: 'quill-ink', intent: 'success', onClick: () => { editing.value = 'new'; reveal(heading.value) } },
+]))
+
 function onSaved(note: CharacterNote) {
     const isNew = editing.value === 'new'
     notes.value = sortNotes(isNew ? [note, ...notes.value] : notes.value.map((n) => (n.id === note.id ? note : n)))
@@ -71,7 +82,8 @@ async function remove(note: CharacterNote) {
 </script>
 
 <template>
-    <SheetHeading title="Diary" :eyebrow="`From the hand of ${character.character_name}`" />
+    <PageActions v-if="isPhone" :actions="actions" />
+    <SheetHeading ref="heading" title="Diary" :eyebrow="`From the hand of ${character.character_name}`" />
 
     <p v-if="loading" class="text-center text-sm text-almond" role="status">Turning the pages…</p>
 
@@ -95,7 +107,7 @@ async function remove(note: CharacterNote) {
                     </button>
                 </template>
             </div>
-            <GlyphButton v-if="editing !== 'new'" label="New Entry" size="sm" intent="success" icon="quill-ink" @click="editing = 'new'" />
+            <GlyphButton v-if="editing !== 'new'" label="New Entry" size="sm" intent="success" icon="quill-ink" phoneIcon @click="editing = 'new'" />
         </div>
 
         <NoteForm v-if="editing === 'new'" :character-id="character.id" class="mb-8" @saved="onSaved" @cancel="editing = null" />

@@ -5,7 +5,7 @@ import { ref, useId, watch, onMounted } from 'vue'
 // and a diamond to close it. Uses the native <dialog>: showModal() gives us the backdrop, focus
 // trapping and Esc-to-close for free.
 const open = defineModel<boolean>('open', { required: true })
-withDefaults(defineProps<{ title: string; size?: 'sm' | 'md' | 'lg' }>(), { size: 'md' })
+withDefaults(defineProps<{ title: string; size?: 'sm' | 'md' | 'lg' | 'full' }>(), { size: 'md' })
 
 const id = useId()
 const dialog = ref<HTMLDialogElement | null>(null)
@@ -48,12 +48,26 @@ onMounted(() => sync(open.value))
 .sm { width: 26rem; }
 .md { width: 38rem; }
 .lg { width: 60rem; }
+/* The whole screen, for a page of its own on phones. */
+.full { width: 100vw; max-width: none; height: 100dvh; max-height: none; }
+.full .frame { height: 100%; }
+.full .content { flex: 1; }
+.full .close-diamond { top: 12px; right: 12px; }
+@media (max-width: 743.98px) {
+  .tavern-dialog:not(.full) .close-diamond { right: -4px; } /* stays inside the screen */
+}
 
 .tavern-dialog::backdrop {
   background: #0d0906d9;
 }
 .tavern-dialog[open] {
   animation: open-tome 0.22s ease-out;
+}
+@keyframes slide-up {
+  from { opacity: 0.4; transform: translateY(40%); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
 }
 @keyframes open-tome {
   from { opacity: 0; transform: translateY(10px) scale(0.98); }
@@ -130,7 +144,19 @@ onMounted(() => sync(open.value))
   box-shadow: 0 0 6px var(--color-shine), 0 0 18px var(--color-gold);
 }
 
+/* Phones: thinner frame and wider sheet, so there is more room inside. */
+@media (max-width: 743.98px) {
+  .tavern-dialog:not(.full) { max-width: calc(100vw - 1.75rem); }
+  .frame { border-width: 14px; border-image-width: 14px; }
+  .title { padding: 0.25rem 1.75rem 0.75rem; font-size: 1.1rem; }
+  .title::before, .title::after { width: 24px; background-position: right; }
+  .content { padding-inline: 0.15rem; }
+  /* Comes up from the bottom of the screen. */
+  .tavern-dialog[open] { animation: slide-up 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .tavern-dialog::backdrop { animation: fade-in 0.2s; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .tavern-dialog[open] { animation: none; }
+  .tavern-dialog[open], .tavern-dialog::backdrop { animation: none; }
 }
 </style>

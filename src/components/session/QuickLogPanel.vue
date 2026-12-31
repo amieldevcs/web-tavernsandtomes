@@ -369,7 +369,8 @@ const border = (key: string) => (errors.value[key] ? 'border-red' : 'border-gold
 </script>
 
 <template>
-  <form class="grid gap-x-6 gap-y-3 lg:grid-cols-[3fr_2fr]" novalidate @submit.prevent="submit" @keydown.esc="editing && emit('cancelEdit')">
+  <!-- grid-cols-1: never wider than a phone, whatever the rolls and names inside ask for. -->
+  <form class="grid grid-cols-1 gap-x-6 gap-y-3 lg:grid-cols-[3fr_2fr]" novalidate @submit.prevent="submit" @keydown.esc="editing && emit('cancelEdit')">
     <!-- Who: always at the same place, whatever is being logged. Not for a group, where everybody rolls. -->
     <div v-if="config.character !== 'group'" class="lg:col-span-2">
       <CharacterRow
@@ -588,6 +589,7 @@ const border = (key: string) => (errors.value[key] ? 'border-red' : 'border-gold
         <GlyphButton
           type="submit"
           size="sm"
+          class="max-md:min-h-11 max-md:flex-1"
           :loading="saving" :label="saving ? 'Saving…' : editing ? 'Save Entry' : '+ Add Entry'"
           intent="success"
           :icon="faFeatherPointed"

@@ -83,7 +83,7 @@ function amountText(e: LedgerEntry): string {
 </script>
 
 <template>
-  <div class="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="mb-4 grid grid-cols-2 gap-2 md:gap-3 lg:grid-cols-4">
     <input v-model="search" type="search" aria-label="Search the ledger" placeholder="Search the ledger…" class="tome-input" />
     <select v-model="purse" aria-label="Purse" class="tome-input">
       <option value="party">Party gold</option><option value="all">Every purse</option>
@@ -100,8 +100,8 @@ function amountText(e: LedgerEntry): string {
   <p v-if="loading" class="py-10 text-center" role="status">Counting the coins…</p>
   <p v-else-if="error" class="tome-error py-10 text-center" role="alert">{{ error }}</p>
   <p v-else-if="!shown.length" class="py-10 text-center text-[#cdb994]">{{ entries.length ? 'Nothing matches these filters.' : 'The ledger is still empty.' }}</p>
-  <div v-else class="overflow-x-auto rounded border border-gold/60">
-    <table class="w-full min-w-[46rem] text-left text-sm">
+  <div v-else class="relative overflow-x-auto rounded border border-gold/60">
+    <table class="ledger w-full text-left text-sm xl:min-w-[46rem]">
       <thead class="bg-leather font-tavern text-base text-shine">
         <tr>
           <th class="p-2.5">Session</th><th class="p-2.5">Type</th><th class="p-2.5">Item(s)</th><th class="p-2.5">Description</th>
@@ -110,13 +110,13 @@ function amountText(e: LedgerEntry): string {
       </thead>
       <tbody>
         <tr v-for="e in shown" :key="e.id" class="border-t border-almond/50 align-top odd:bg-white/3">
-          <td class="p-2.5">{{ e.session_number ? `#${e.session_number}` : '—' }}</td>
-          <td class="p-2.5">{{ TYPES[e.type] }}</td>
-          <td class="p-2.5 wrap-anywhere">{{ e.items ?? '—' }}</td>
-          <td class="p-2.5 wrap-anywhere">{{ e.description ?? '—' }}</td>
-          <td class="p-2.5">{{ e.character_name ?? 'Party' }}</td>
-          <td class="p-2.5 text-right font-bold whitespace-nowrap" :class="e.amount_cp < 0 ? 'text-[#ff9d92]' : e.amount_cp > 0 ? 'text-[#8fe3a4]' : ''" :title="formatCoins(e.coins)">{{ amountText(e) }}</td>
-          <td v-if="canManage" class="p-2.5 text-right">
+          <td class="p-2.5" data-cell="session">{{ e.session_number ? `#${e.session_number}` : '—' }}</td>
+          <td class="p-2.5" data-cell="type">{{ TYPES[e.type] }}</td>
+          <td class="p-2.5 wrap-anywhere" :data-cell="e.items ? 'items' : 'none'">{{ e.items ?? '—' }}</td>
+          <td class="p-2.5 wrap-anywhere" :data-cell="e.description ? 'description' : 'none'">{{ e.description ?? '—' }}</td>
+          <td class="p-2.5" data-cell="purse">{{ e.character_name ?? 'Party' }}</td>
+          <td class="p-2.5 text-right font-bold whitespace-nowrap" data-cell="amount" :class="e.amount_cp < 0 ? 'text-[#ff9d92]' : e.amount_cp > 0 ? 'text-[#8fe3a4]' : ''" :title="formatCoins(e.coins)">{{ amountText(e) }}</td>
+          <td v-if="canManage" class="p-2.5 text-right" data-cell="remove">
             <span v-if="e.from_log" class="text-xs text-[#a8977b]" title="Change or delete its line on the session page">From the log</span>
             <button v-else type="button" class="text-xs text-[#ffb3aa] underline" @click="remove(e)">Remove</button>
           </td>
@@ -131,3 +131,28 @@ function amountText(e: LedgerEntry): string {
     </table>
   </div>
 </template>
+
+<style scoped>
+/* Tablets: less space between the seven columns, so they all fit. */
+@media (max-width: 1023.98px) {
+  .ledger :is(th, td) { padding: 0.5rem 0.35rem; }
+}
+/* Phones: seven columns don't fit, so every entry is a small block instead of a row:
+   what and how much on top, then the items and the description, then where it belongs. */
+@media (max-width: 743.98px) {
+  .ledger, .ledger tbody { display: block; }
+  .ledger thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ledger tbody tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.15rem 0.6rem; padding: 0.6rem 0.7rem; }
+  .ledger tbody td { padding: 0; }
+  .ledger [data-cell='type'] { grid-area: 1 / 1 / auto / 3; font-family: var(--font-tavern); font-size: 1rem; color: var(--color-shine); }
+  .ledger [data-cell='amount'] { grid-area: 1 / 3; }
+  .ledger [data-cell='items'] { grid-area: 2 / 1 / auto / -1; font-weight: 600; }
+  .ledger [data-cell='description'] { grid-area: 3 / 1 / auto / -1; color: #cdb994; }
+  .ledger [data-cell='none'] { display: none; }
+  .ledger [data-cell='session'] { grid-area: 4 / 1; font-size: 0.75rem; color: #a8977b; }
+  .ledger [data-cell='purse'] { grid-area: 4 / 2; font-size: 0.75rem; color: #a8977b; }
+  .ledger [data-cell='remove'] { grid-area: 4 / 3; }
+  .ledger tfoot { display: block; }
+  .ledger tfoot tr { display: flex; justify-content: space-between; }
+}
+</style>

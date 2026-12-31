@@ -67,6 +67,11 @@ const props = defineProps({
         type: Boolean,
         default: false
     },
+    // On phones only the icon; the label is still read out. Needs an icon.
+    phoneIcon: {
+        type: Boolean,
+        default: false
+    },
     // 'sm' = compact version for toolbars.
     size: {
         type: String,
@@ -82,7 +87,7 @@ const letters = computed(() => Array.from(props.label))
 const arcaneClass = computed(() => [
     `arcane-${resolveArcaneColor(props.intent, props.tone, props.arcaneColor)}`,
     // label="" = icon-only button (pass aria-label so screen readers still get a name)
-    { 'is-active': props.active, 'is-sm': props.size === 'sm', 'glyph-icon-only': !props.label },
+    { 'is-active': props.active, 'is-sm': props.size === 'sm', 'glyph-icon-only': !props.label, 'is-phone-icon': props.phoneIcon && !!props.icon },
 ])
 </script>
 
@@ -336,6 +341,32 @@ const arcaneClass = computed(() => [
     height: 16px;
     font-size: 16px;
     margin-right: 0;
+}
+
+/* Phones: only the icon. The label is hidden from view, not from screen readers. */
+@media (max-width: 743.98px) {
+    .glyph-button.is-phone-icon {
+        min-width: 44px;
+        min-height: 40px;
+        padding-inline: 8px;
+    }
+    /* Always icon only: tall enough to tap. */
+    .glyph-button.glyph-icon-only {
+        min-height: 40px;
+    }
+    .glyph-button.is-phone-icon .glyph-icon {
+        margin-right: 0;
+    }
+    .glyph-button.is-phone-icon .glyph-icon > * {
+        margin-inline-end: 0;
+    }
+    .glyph-button.is-phone-icon .glyph-button-text {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
 }
 
 /* Keyboard accessibility */

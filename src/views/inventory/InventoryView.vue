@@ -19,6 +19,7 @@ import ItemRow from '@/components/inventory/ItemRow.vue'
 import LedgerTable from '@/components/inventory/LedgerTable.vue'
 import MoneyDialog from '@/components/inventory/MoneyDialog.vue'
 import ListWithCard from '@/components/tome/ListWithCard.vue'
+import { useIsPhone } from '@/composables/useIsPhone'
 import { useItemRemoval } from '@/composables/useItemRemoval'
 import { useSessionAccess } from '@/composables/useSessionAccess'
 import { emptyFilters, filterItems, groupItems, totalQuantity } from '@/lib/items'
@@ -34,6 +35,7 @@ withDefaults(defineProps<{ tab?: 'party' | 'characters' | 'ledger' }>(), { tab: 
 const store = useInventoryStore()
 const campaign = useCampaignStore()
 const auth = useAuthStore()
+const isPhone = useIsPhone()
 const { canWrite: canManage, canAddItems, canEditLedger } = useSessionAccess()
 const remove = useItemRemoval(changed)
 
@@ -95,22 +97,24 @@ const settings = computed<PanelTitleSettings>(() => ({
 </script>
 
 <template>
-  <PanelTitle title="Inventory" :sub-title="campaign.current?.campaign_name ?? 'No campaign'" :img-src="inventoryImage" :settings="settings" class="mb-4" />
+  <!-- Phones: the tabs come first, above the title. -->
+  <div class="flex flex-col">
+    <PanelTitle title="Inventory" :sub-title="campaign.current?.campaign_name ?? 'No campaign'" :img-src="inventoryImage" :settings="settings" class="mb-4" />
+    <nav v-if="campaign.hasCampaign" aria-label="Inventory sections" class="mb-4 flex flex-wrap gap-2 max-md:order-first max-md:mb-3 max-md:grid max-md:grid-cols-3 max-md:gap-1.5">
+      <GlyphButton
+        v-for="t in TABS" :key="t.key" :to="{ name: 'inventory', params: { tab: t.key === 'party' ? '' : t.key } }" :label="t.label" :icon="isPhone ? undefined : t.icon" size="sm"
+        class="tab" :active="tab === t.key" :aria-current="tab === t.key ? 'page' : undefined"
+      />
+    </nav>
+  </div>
 
   <Panel v-if="!campaign.hasCampaign" class="text-center">
     <p class="py-8">Items belong to a campaign. <RouterLink :to="{ name: 'campaign-new' }" class="font-bold underline">Start one first.</RouterLink></p>
   </Panel>
   <template v-else>
-    <nav aria-label="Inventory sections" class="mb-4 flex flex-wrap gap-2">
-      <GlyphButton
-        v-for="t in TABS" :key="t.key" :to="{ name: 'inventory', params: { tab: t.key === 'party' ? '' : t.key } }" :label="t.label" :icon="t.icon" size="sm"
-        :active="tab === t.key" :aria-current="tab === t.key ? 'page' : undefined"
-      />
-    </nav>
-
     <div v-if="store.data" ref="purse" class="party-gold mb-4">
       <CoinPurse :coins="store.data.party_coins" title="Party Gold">
-        <ArcaneButton v-if="canEditLedger" size="sm" label="Spend, receive or transfer" :icon="faPiggyBank" iconType="fontawesome" @click="money = true" />
+        <ArcaneButton v-if="canEditLedger" size="sm" phone-icon label="Spend, receive or transfer" :icon="faPiggyBank" iconType="fontawesome" @click="money = true" />
       </CoinPurse>
     </div>
 
@@ -130,7 +134,7 @@ const settings = computed<PanelTitleSettings>(() => ({
 
       <template v-for="g in groups" :key="g.label">
         <h3 v-if="g.label" class="tome-heading">{{ g.label }} <small>{{ g.items.length }}</small></h3>
-        <div class="grid gap-1.5">
+        <div class="grid grid-cols-[minmax(0,1fr)] gap-1.5">
           <ItemRow
             v-for="i in g.items" :key="i.id" :item="i" :owner="nameOf(i.character_id)" :selected="i.id === selectedId" :removable="canManage"
             @open="selectedId = i.id === selectedId ? null : i.id" @remove="remove(i)"
@@ -177,7 +181,11 @@ const settings = computed<PanelTitleSettings>(() => ({
 <style scoped>
 /* Below the header (which has z-index 20) while the items scroll by. Not on phones: there the
    header takes two rows. */
-@media (min-width: 768px) {
+@media (min-width: 46.5rem) {
   .party-gold { position: sticky; top: 5.5rem; z-index: 10; border-radius: 6px; box-shadow: 0 8px 18px #0009; }
+}
+/* Three equal tabs across the screen, only their titles. */
+@media (max-width: 743.98px) {
+  .tab.glyph-button.is-sm { min-height: 40px; padding-inline: 4px; }
 }
 </style>

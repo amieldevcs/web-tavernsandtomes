@@ -74,7 +74,7 @@ onBeforeUnmount(() => {
                     Current Campaign:
                 </div>
                 <div class="flex flex-row items-center">
-                    <span class="text-gold font-tavern">{{ store.current?.campaign_name }}</span>
+                    <span class="text-gold font-tavern max-md:max-w-[42vw] max-md:truncate">{{ store.current?.campaign_name }}</span>
                     <IconExpandMore aria-hidden="true" class="text-gold"/>
                 </div>
               </div>

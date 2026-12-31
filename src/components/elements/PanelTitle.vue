@@ -68,14 +68,15 @@ function onPlainClick(b: PanelTitleButton, event: MouseEvent) {
 
 <template>
 
-    <section aria-label="Welcome" class="relative isolate flex min-h-[270px] items-center overflow-hidden rounded-2xl border border-timber bg-dark-brown shadow-[0_12px_32px_#09060463]">
+    <section aria-label="Welcome" class="relative isolate flex items-center md:min-h-[210px] xl:min-h-[270px] overflow-hidden rounded-2xl border border-timber bg-dark-brown shadow-[0_12px_32px_#09060463]">
         <img src="@/assets/app/background.jpg" alt="" class="absolute inset-0 -z-20 size-full object-cover object-[62%_49%]">
         <div aria-hidden="true" class="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#110d0cf5_0%,#170f0be8_25%,#1b110cc2_46%,#1d130c25_78%),linear-gradient(0deg,#140d0cbb,transparent_58%)]"></div>
         <div aria-hidden="true" class="pointer-events-none absolute inset-2.5 rounded-xl border border-[#d0a37045]"></div>
 
-        <div class="w-full px-7 py-9 sm:px-11 lg:px-12">
-            <div class="flex flex-row flex-wrap">
-                <div class="basis-2/3">
+        <div class="w-full px-5 py-5 md:px-8 md:py-7 xl:px-12 xl:py-9">
+            <div class="flex flex-row flex-wrap md:max-xl:flex-nowrap md:max-xl:gap-6">
+                <!-- Phones: the whole width, without the picture. -->
+                <div class="min-w-0 basis-full xl:basis-2/3">
                     <!-- Eyebrow row: back button + subtitle -->
                     <div class="flex items-center gap-3">
                         <Tooltip v-if="showBack" text="Go back" placement="top" class="inline-block">
@@ -88,9 +89,9 @@ function onPlainClick(b: PanelTitleButton, event: MouseEvent) {
                                 <FontAwesomeIcon :icon="faArrowLeft" class="size-4" />
                             </button>
                         </Tooltip>
-                        <small class="text-lg font-playfair uppercase text-yellow">{{ props.subTitle }}</small>
+                        <small class="text-sm md:text-lg font-playfair uppercase text-yellow">{{ props.subTitle }}</small>
                     </div>
-                    <h1 class="text-[35px] font-tavern text-cream font-bold">{{ props.title }}</h1>
+                    <h1 class="text-[26px] leading-tight md:text-[35px] md:leading-normal font-tavern text-cream font-bold">{{ props.title }}</h1>
                     <!-- Something right below the title, e.g. the locations of a session. -->
                     <slot name="below-title" />
 
@@ -114,6 +115,7 @@ function onPlainClick(b: PanelTitleButton, event: MouseEvent) {
                                     :arcaneColor="b.color"
                                     :loading="b.loading"
                                     :disabled="b.loading || undefined"
+                                    phoneIcon
                                     @click="b.onClick?.($event)"
                                 />
 
@@ -125,7 +127,7 @@ function onPlainClick(b: PanelTitleButton, event: MouseEvent) {
                                     @click="onPlainClick(b, $event)"
                                 >
                                     <component v-if="b.icon && typeof b.icon !== 'string'" :is="b.icon" class="text-xl" />
-                                    <span>{{ b.label }}</span>
+                                    <span :class="{ 'max-md:sr-only': b.icon && typeof b.icon !== 'string' }">{{ b.label }}</span>
                                 </Buttons>
 
                                 <GlyphButton
@@ -139,6 +141,7 @@ function onPlainClick(b: PanelTitleButton, event: MouseEvent) {
                                     :arcaneColor="b.color"
                                     :loading="b.loading"
                                     :disabled="b.loading || undefined"
+                                    phoneIcon
                                     @click="b.onClick?.($event)"
                                 />
                             </template>
@@ -147,8 +150,8 @@ function onPlainClick(b: PanelTitleButton, event: MouseEvent) {
                 </div>
                 <!-- end basis -->
 
-                <div v-if="props.imgSrc" class="basis-1/3 items-end flex justify-end items-start">
-                    <img :src="props.imgSrc" :alt="props.title" class="rounded-full border-3 border-gold w-[150px] p-3 you-got-the-glow">
+                <div v-if="props.imgSrc" class="hidden shrink-0 items-start justify-end md:flex xl:basis-1/3">
+                    <img :src="props.imgSrc" :alt="props.title" class="rounded-full border-3 border-gold w-[120px] p-3 xl:w-[150px] you-got-the-glow">
                 </div>
                 <!-- end basis -->
             </div>

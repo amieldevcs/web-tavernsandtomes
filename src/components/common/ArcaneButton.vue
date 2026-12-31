@@ -65,6 +65,11 @@ const props = defineProps({
         type: Boolean,
         default: false
     },
+    // On phones only the icon; the label is still read out. Needs an icon.
+    phoneIcon: {
+        type: Boolean,
+        default: false
+    },
     // 'sm' = compact version for toolbars (smaller padding, orb and icon).
     size: {
         type: String,
@@ -75,7 +80,7 @@ const props = defineProps({
 
 const arcaneClass = computed( () => [
     `arcane-${resolveArcaneColor(props.intent, props.tone, props.arcaneColor)}`,
-    { 'is-active': props.active, 'is-sm': props.size === 'sm', 'is-icon-only': !props.label },
+    { 'is-active': props.active, 'is-sm': props.size === 'sm', 'is-icon-only': !props.label, 'is-phone-icon': props.phoneIcon && !!props.icon },
 ] )
 
 
@@ -226,6 +231,24 @@ const arcaneClass = computed( () => [
     background:
         radial-gradient(circle, color-mix(in srgb, var(--arcane-color) 34%, transparent), transparent 85%),
         linear-gradient(180deg, #2b1c12, #1e140d);
+}
+
+/* Phones: only the icon. The label is hidden from view, not from screen readers. */
+@media (max-width: 743.98px) {
+    .arcane-button.is-phone-icon {
+        position: relative;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 40px;
+        padding: 5px 8px;
+    }
+    .arcane-button.is-phone-icon .arcane-button-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -3,10 +3,13 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import sessionImage from '@/assets/icons/ink-gold.png'
+import PageActions from '@/components/common/PageActions.vue'
 import PanelTitle from '@/components/elements/PanelTitle.vue'
 import Panel from '@/components/elements/Panel.vue'
 import SessionSummary from '@/components/session/SessionSummary.vue'
 import NewSessionForm from '@/components/session/NewSessionForm.vue'
+import { useIsPhone } from '@/composables/useIsPhone'
+import type { PageAction } from '@/types/pageAction'
 import { useSessionDraftStore, type SessionDraft } from '@/stores/sessionDraft'
 import { listSessions } from '@/api/sessions'
 import { useCampaignRoles } from '@/composables/useCampaignRoles'
@@ -30,6 +33,13 @@ const titleSettings: PanelTitleSettings = {
   roles: ['admin', 'dm', 'story_writer'],
   buttons: [{ label: '+ New Session', onClick: () => (showForm.value = true), icon: 'quill-ink' }],
 }
+
+// The round button on phones. Not over the open form.
+const isPhone = useIsPhone()
+const actions = computed<PageAction[]>(() => (canSee(titleSettings.roles) && !showForm.value ? [{
+  label: 'New Session', icon: 'quill-ink', intent: 'success',
+  onClick: () => { showForm.value = true; window.scrollTo({ top: 0 }) },
+}] : []))
 
 const sessions = ref<GameSession[]>([])
 const loading = ref(false)
@@ -81,6 +91,7 @@ const campaignId = computed(() => campaign.current?.campaign_id ?? '')
 </script>
 
 <template>
+  <PageActions v-if="isPhone" :actions="actions" />
   <div class="mb-5">
     <PanelTitle :img-src="sessionImage" title="The Chronicles" sub-title="session journal" :settings="titleSettings" />
   </div>

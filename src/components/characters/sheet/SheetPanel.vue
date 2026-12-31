@@ -13,7 +13,7 @@ const id = useId()
 </script>
 
 <template>
-    <section class="sheet-panel" :aria-labelledby="title ? id : undefined">
+    <section class="sheet-panel scroll-mt-20" :aria-labelledby="title ? id : undefined">
         <h3 v-if="title" :id="id" class="sheet-banner font-tavern">
             <RpgIcon v-if="icon" :name="icon" class="text-base leading-none text-shine" />
             {{ title }}
@@ -45,5 +45,18 @@ const id = useId()
     text-align: center;
     /* Pointed ends, like a cloth banner */
     clip-path: polygon(0 50%, 12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%);
+}
+
+/* Phones: a thinner frame, so there is more room inside. */
+@media (max-width: 743.98px) {
+    .sheet-panel {
+        border-width: 11px;
+        border-image-width: 11px;
+    }
+    .sheet-banner {
+        margin-top: 0;
+        padding-inline: 16px;
+        font-size: 0.95rem;
+    }
 }
 </style>

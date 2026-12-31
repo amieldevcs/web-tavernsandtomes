@@ -5,11 +5,16 @@ import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { useWindowSize } from '@vueuse/core'
 
 import GlyphButton from '../common/GlyphButton.vue';
+import PageActions from '../common/PageActions.vue';
+import TavernDialog from '../common/TavernDialog.vue';
 import ArcaneButton from '../common/ArcaneButton.vue';
 import QuickLogPanel from './QuickLogPanel.vue';
 import InitiativeDialog from './InitiativeDialog.vue';
 import ActiveEffects from './ActiveEffects.vue';
 
+import { useIsCompact } from '@/composables/useIsCompact'
+import { useIsPhone } from '@/composables/useIsPhone'
+import type { PageAction } from '@/types/pageAction'
 import { useGameSessionStore } from '@/stores/gameSession'
 import { COMBAT_END, NEXT_ROUND, activeEffects, deriveCombat } from '@/lib/combat'
 import { parseApiError } from '@/lib/error'
@@ -30,6 +35,8 @@ import { useUiStore } from '@/stores/ui'
 //   - top row: one ArcaneButton per quick log (the open one is "active"), the rests, and
 //     Roll Initiative / Finish Combat
 //   - below: the fields of the open quick log + Current Entry preview + "+ Add Entry"
+// On phones and tablets there is no window: the round button lists the same things, and a quick log
+// opens in a dialog, on phones over the full screen.
 // Combat is read from the log (combat_start ... combat_end), so a reload keeps the mode.
 // The window keeps its height so switching log type never makes it jump; a taller form (e.g. many
 // item rows) scrolls inside. Drag the top edge for another height; the ribbon above it hides it all.
@@ -55,7 +62,7 @@ const message = ref('')
 // stays if it exists in both (Skill Check, Notes), otherwise the first one opens.
 watch(kinds, (list) => {
   if (!list.includes(kind.value) || (combat.value.active && !props.editing)) kind.value = list[0]!
-})
+}, { immediate: true }) // the page can also open during a fight
 
 let before: QuickLogKind | null = null
 // "Edit" on a log line opens that line's quick log.
@@ -155,12 +162,67 @@ async function rest(action: RestAction) {
     resting.value = null
   }
 }
+
+// ---- Phones and tablets -----------------------------------------------------------------------
+const isPhone = useIsPhone()
+const isCompact = useIsCompact()
+const logOpen = ref(false)
+// Closing the screen also gives up the edit it was opened for.
+const logDialog = computed({
+  get: () => isCompact.value && logOpen.value,
+  set: (open) => {
+    logOpen.value = open
+    if (!open && props.editing) emit('doneEditing')
+  },
+})
+watch(() => props.editing, (event) => { if (event) logOpen.value = true })
+const logTitle = computed(() => (props.editing ? 'Edit entry' : combat.value.active ? `Round ${combat.value.round}` : 'Quick log'))
+
+const actions = computed<PageAction[]>(() => [
+  ...kinds.value.map((key): PageAction => ({
+    label: QUICK_LOG_KINDS[key].label, icon: QUICK_LOG_KINDS[key].icon, iconType: 'fontawesome', color: QUICK_LOG_KINDS[key].color,
+    onClick: () => { kind.value = key; logOpen.value = true },
+  })),
+  ...(combat.value.active
+    ? [
+        { label: 'End Round', icon: faHourglassEnd, iconType: 'fontawesome' as const, intent: 'success' as const, onClick: endRound },
+        { label: 'Initiative', icon: faListOl, iconType: 'fontawesome' as const, intent: 'warning' as const, onClick: () => { initiativeOpen.value = true } },
+        { label: 'Finish Combat', icon: faFlagCheckered, iconType: 'fontawesome' as const, intent: 'danger' as const, tone: 'lime', onClick: finishCombat },
+      ]
+    : [
+        { label: 'Short Rest', icon: 'vial', intent: 'success' as const, onClick: () => { rest('short_rest') } },
+        { label: 'Long Rest', icon: 'campfire', intent: 'success' as const, tone: 'blue', onClick: () => { rest('long_rest') } },
+        { label: 'Roll Initiative', icon: 'crossed-swords', intent: 'danger' as const, onClick: () => { initiativeOpen.value = true } },
+      ]),
+])
 </script>
 <template>
+    <div v-if="isCompact" data-still>
+        <PageActions :actions="actions" />
+        <!-- Which round it is, always in view during a fight. -->
+        <p v-if="combat.active" class="fixed start-4 md:start-28 bottom-[calc(var(--bottom-now)+1.25rem)] z-20 rounded-full border border-red bg-[#5b1a17] px-4 py-1.5 font-tavern text-cream shadow-lg transition-[bottom] duration-300">
+            Round {{ combat.round }}
+        </p>
+        <TavernDialog v-model:open="logDialog" :title="logTitle" :size="isPhone ? 'full' : 'lg'">
+            <div v-if="!editing" class="mb-4 flex flex-wrap justify-center gap-2" role="group" aria-label="Quick log type">
+                <GlyphButton
+                    v-for="key in kinds" :key="key" size="sm" phoneIcon :label="QUICK_LOG_KINDS[key].label" :arcaneColor="QUICK_LOG_KINDS[key].color"
+                    :icon="QUICK_LOG_KINDS[key].icon" iconType="fontawesome" :active="kind === key" :aria-pressed="kind === key" @click="kind = key"
+                />
+            </div>
+            <ActiveEffects v-if="combat.active && !editing" :round="combat.round" class="mb-3" />
+            <h3 class="mb-3 text-center font-tavern text-xl text-cream">{{ QUICK_LOG_KINDS[kind].label }}</h3>
+            <QuickLogPanel
+                v-model:character="character" :kind="kind" :combat="combat.active" :round="combat.active ? combat.round : null" :editing="editing"
+                @saved="logDialog = false" @cancel-edit="logDialog = false"
+            />
+        </TavernDialog>
+        <InitiativeDialog v-model:open="initiativeOpen" />
+    </div>
     <!-- The bar is fixed to the bottom of the screen, so it takes no room in the page. This
          wrapper reserves the same height, so the end of the page can scroll clear of the bar.
          With the ribbon on top. -->
-    <div :style="{ height: `${height + RIBBON}px` }">
+    <div v-else :style="{ height: `${height + RIBBON}px` }">
     <!-- headerOffsetClass: starts where the sidebar ends, collapsed or not (like the header). -->
     <nav
         class="fixed start-0 end-0 bottom-0 z-20 flex flex-col border-t backdrop-blur-sm transition-[inset,background-color,border-color] duration-300"

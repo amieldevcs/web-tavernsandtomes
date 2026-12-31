@@ -187,6 +187,38 @@ describe('SpellsView', () => {
     expect(wrapper.find('.restore').exists()).toBe(false)
   })
 
+  it('puts the slots beside the title of their level, also of a level without spells', async () => {
+    const data = { ...state({ picks: [{ spell_id: 3, is_prepared: true }] }), pact_slots: { level: 3, total: 1, used: 0 } }
+    vi.mocked(api.get).mockResolvedValue({ data: { data, spells: [fireball] } })
+    const wrapper = await open()
+    const titles = () => wrapper.findAll('.level').map((l) => [l.get('h3').text(), l.findAll('.rune').length])
+    expect(titles()).toEqual([['1st level 0', 4], ['3rd level 1', 3]])
+
+    vi.mocked(api.put).mockResolvedValue({ data: { data } })
+    await wrapper.get('[aria-label="Use a level 3 pact slot"]').trigger('click')
+    await flushPromises()
+    expect(api.put).toHaveBeenCalledWith('/characters/7/spell-slots', { level: 3, pact: true, used: 1 })
+
+    // While searching only the levels with a match are left.
+    await wrapper.get('input[type="search"]').setValue('fire')
+    expect(titles()).toEqual([['3rd level 1', 3]])
+  })
+
+  it('stacks the level titles, and goes to the first spell of a level on click', async () => {
+    const spells = [spell(1, 'Light', { level: 0 }), spell(2, 'Shield'), fireball]
+    vi.mocked(api.get).mockResolvedValue({ data: { data: state({ picks: [1, 2, 3].map((spell_id) => ({ spell_id, is_prepared: true })) }), spells } })
+    const wrapper = await open()
+    // Cantrips stay out of the pile; the others come below each other (header 80, title 40).
+    expect(wrapper.findAll('.level').map((l) => l.classes().includes('sticky'))).toEqual([false, true, true])
+    expect(wrapper.findAll('.level').slice(1).map((l) => l.attributes('style'))).toEqual(['--title-top: 80px;', '--title-top: 120px;'])
+
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    vi.spyOn(wrapper.get('[data-level="3"]').element, 'getBoundingClientRect').mockReturnValue({ top: 1000 } as DOMRect)
+    await wrapper.get('[title="Go to 3rd level"]').trigger('click')
+    expect(scrollTo).toHaveBeenCalledWith({ top: 1000 - 2 * 40 - 6 - 80, behavior: 'smooth' })
+    scrollTo.mockRestore()
+  })
+
   it('shows the saved slots again when a click could not be saved', async () => {
     vi.mocked(api.get).mockResolvedValue({ data: { data: state(), spells: [] } })
     const wrapper = await open()
