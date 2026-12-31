@@ -101,7 +101,7 @@ function amountText(e: LedgerEntry): string {
   <p v-else-if="error" class="tome-error py-10 text-center" role="alert">{{ error }}</p>
   <p v-else-if="!shown.length" class="py-10 text-center text-[#cdb994]">{{ entries.length ? 'Nothing matches these filters.' : 'The ledger is still empty.' }}</p>
   <div v-else class="relative overflow-x-auto rounded border border-gold/60">
-    <table class="ledger w-full text-left text-sm md:min-w-[46rem]">
+    <table class="ledger w-full text-left text-sm xl:min-w-[46rem]">
       <thead class="bg-leather font-tavern text-base text-shine">
         <tr>
           <th class="p-2.5">Session</th><th class="p-2.5">Type</th><th class="p-2.5">Item(s)</th><th class="p-2.5">Description</th>

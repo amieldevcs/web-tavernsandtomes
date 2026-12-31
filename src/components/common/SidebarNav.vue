@@ -16,6 +16,8 @@ const props = defineProps<{
     color?: string
     // Icon-only mode (collapsed sidebar): the label becomes a tooltip.
     collapsed?: boolean
+    // Tablets: the label is small and below the icon.
+    stacked?: boolean
 }>();
 
 // Active on the link's own page AND the pages under it, so "Game Sessions" stays lit on
@@ -39,7 +41,7 @@ const isActive = computed(() => {
             px-3 py-2.5 my-3
             link-arcane bg-transparent overflow-hidden
             hover:bg-leather"
-        :class="[`arcane-${color}`, isActive ? 'is-active' : '', collapsed ? 'justify-center' : '']"
+        :class="[`arcane-${color}`, isActive ? 'is-active' : '', collapsed ? 'justify-center' : '', stacked ? 'is-stacked' : '']"
         :aria-current="isActive ? 'page' : undefined"
         :aria-disabled="to ? undefined : 'true'"
         :title="to ? undefined : `${label} is coming soon`"
@@ -55,7 +57,7 @@ const isActive = computed(() => {
         </span>
 
         <!-- sr-only (not v-if) when collapsed, so screen readers still read the link's name. -->
-        <span class="ms-5 text-light" :class="[to ? 'text-light' : 'text-stone/60', collapsed ? 'sr-only' : 'whitespace-nowrap']">
+        <span class="link-label ms-5 text-light" :class="[to ? 'text-light' : 'text-stone/60', collapsed ? 'sr-only' : 'min-w-0 leading-tight']">
             {{ label }}
         </span>
     </component>
@@ -95,6 +97,21 @@ const isActive = computed(() => {
         0 0 15px var(--arcane-color),
         0 0 35px var(--arcane-color),
         0 0 55px var(--arcane-color);
+}
+
+/* Tablets: the icon with the name below it. */
+.link-arcane.is-stacked {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-block: 0;
+    padding: 0.6rem 0.125rem 0.4rem;
+}
+.link-arcane.is-stacked .link-label {
+    margin: 0;
+    font-size: 0.6875rem;
+    line-height: 1.1;
+    text-align: center;
 }
 
 /* icon */

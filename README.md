@@ -100,6 +100,8 @@ Campaign **admins** can still edit a finished session, for example to fix a typo
 - **Swipe** between the pages of the character sheet.
 - Quick logs, the Potion Pouch and the Inventory open on the **full screen**.
 
+On a **tablet** the sidebar is slim, with small names below the icons, and quick logs open in a window from the same round button.
+
 ### 🔐 Roles that make sense
 Any campaign member can **read** the log. Admins, story writers and the DM can **write** it. Only admins and story writers can **delete** a session. Once a session is **Done**, only admins can change it. Write controls are hidden from people who can't use them, and the API enforces the same rules.
 
@@ -107,7 +109,7 @@ Any campaign member can **read** the log. Admins, story writers and the DM can *
 
 ## 🔨 Being worked on
 
-Taverns & Tomes is live on Vercel, with tests on every pull request and a new live version for every GitHub release. Right now the app is being made to work well on phones: a bar at the bottom, a button with the actions of each page, and a phone layout for the campaign, character, inventory and session pages. Tablets, the Register form and the smallest phones still need work. After that come the dashboard, the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
+Taverns & Tomes is live on Vercel, with tests on every pull request and a new live version for every GitHub release. Right now the app is being made to work well on phones and tablets: phones have a bar at the bottom, tablets a slim sidebar with the names below the icons, and both have a round button with the actions of each page. What is left is trying it on real devices. After that come the dashboard, the campaign dashboard, user roles, class and item trackables, and a compact character sheet for during a session.
 
 ## 🗺️ Roadmap / To-do
 
@@ -151,9 +153,10 @@ Taverns & Tomes is live on Vercel, with tests on every pull request and a new li
 ### Polish
 - [ ] Touch-friendly drag and drop for the log on tablets.
 - [x] Mobile layout for the session page.
-- [ ] Tablet layout: the header, the sidebar and the quick logs.
+- [x] Tablet layout: the header, the sidebar and the quick logs.
 - [ ] Register form that fits on phones.
 - [ ] No sideways scrolling on the smallest phones (320px).
+- [ ] **Campaign actions**: Log a Session, Create Quest, Add NPC and Add Notes don't open their own page yet.
 - [ ] Collapse the quick logger to a thin bar, for more room to read the log.
 - [ ] Browser (end-to-end) tests for the session flow.
 

@@ -4,6 +4,7 @@ import {
   faAnglesRight,
 } from '@fortawesome/free-solid-svg-icons'
 import Tooltip from '../common/Tooltip.vue'
+import { useIsTablet } from '@/composables/useIsCompact'
 import { useUiStore } from '@/stores/ui'
 import { usePlayerIdentity } from '@/composables/usePlayerIdentity'
 import PlayerAvatar from '../common/PlayerAvatar.vue'
@@ -18,7 +19,9 @@ import { navIcon, useNavLinks } from '@/composables/useNavLinks'
 const auth = useAuthStore()
 const ui = useUiStore()
 
-const collapsed = computed(() => ui.sidebarCollapsed)
+// Tablets always have the narrow one, with the names below the icons.
+const isTablet = useIsTablet()
+const collapsed = computed(() => ui.sidebarCollapsed || isTablet.value)
 
 // Character name + picture once the character exists, the account otherwise.
 const { displayName, roleLabel } = usePlayerIdentity()
@@ -35,7 +38,7 @@ const links = useNavLinks()
     aria-label="Dashboard sidebar"
   >
     <!-- Collapse / expand: a small gold tab on the sidebar's right edge (desktop only). -->
-    <Tooltip :text="collapsed ? 'Expand sidebar' : 'Collapse sidebar'" placement="right" class="absolute top-28 -right-3.5 z-10 hidden md:block">
+    <Tooltip :text="collapsed ? 'Expand sidebar' : 'Collapse sidebar'" placement="right" class="absolute top-28 -right-3.5 z-10 hidden xl:block">
       <button
         type="button"
         class="grid size-7 place-items-center rounded-full border border-gold bg-leather text-yellow shadow-[0_0_8px_#0009] transition hover:bg-gold hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
@@ -48,8 +51,8 @@ const links = useNavLinks()
       </button>
     </Tooltip>
 
-    <div class="m-3 h-[98vh] rounded-lg bg-leather/80">
-      <div class="flex h-full flex-col overflow-x-hidden overflow-y-auto px-2 py-5">
+    <div class="m-3 h-[98vh] rounded-lg max-xl:m-2 bg-leather/80">
+      <div class="flex h-full flex-col overflow-x-hidden overflow-y-auto px-2 py-5 max-xl:px-0.5 max-xl:py-3">
         <RouterLink :to="{ name: 'home' }" class="flex flex-row flex-wrap items-center justify-center gap-2">
           <img
             src="@/assets/logos/tavernsandtomes-colored.png"
@@ -67,26 +70,27 @@ const links = useNavLinks()
           </div>
         </RouterLink>
 
-        <section class="mb-8">
+        <section class="mb-8 max-xl:mb-2">
           <Separator class="mx-auto" />
 
           <h3 class="ms-3 text-[13px] font-bold text-almond uppercase" :class="collapsed ? 'sr-only' : ''">Tavern</h3>
 
-          <ul class="space-y-2 font-medium">
+          <ul class="space-y-2 font-medium max-xl:space-y-1">
             <li v-for="item in links" :key="item.key">
               <SidebarNav
-                :label="item.label"
+                :label="isTablet ? item.short : item.label"
                 :to="item.to"
                 :activeBase="item.activeBase"
                 :icon="item.icon"
                 :color="item.color"
-                :collapsed="collapsed"
+                :collapsed="collapsed && !isTablet"
+                :stacked="isTablet"
                 :sidebarIcon="navIcon(item)"
               />
             </li>
           </ul>
 
-          <Separator class="mx-auto" />
+          <Separator v-if="!isTablet" class="mx-auto" />
         </section>
 
         <div v-if="auth.user" class="mt-auto">

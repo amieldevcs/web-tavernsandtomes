@@ -1,32 +1,38 @@
 <script setup lang="ts">
+import { ref, watch } from 'vue'
+import { useElementSize } from '@vueuse/core'
 import CampaignSwitcher from '../campaign/CampaignSwitcher.vue'
 import Notifications from '../elements/Notifications.vue'
 import UserProfile from '../auth/UserProfile.vue';
 import { useUiStore } from '@/stores/ui'
 
 const ui = useUiStore()
+const header = ref<HTMLElement | null>(null)
+const { height } = useElementSize(header, undefined, { box: 'border-box' })
+watch(height, (h) => { if (h) ui.headerHeight = h })
 
 </script>
 <template>
   <div>
     <nav
       id="main-header"
+      ref="header"
       class="bg-element-base/98 border-b border-gold fixed end-0 top-0 start-0 z-20 transition-[inset,translate] duration-300"
       :class="[ui.headerOffsetClass, { 'max-md:-translate-y-full': ui.barsHidden }]"
       @focusin="ui.barsHidden = false"
     >
       
-      <div class="mx-auto flex max-w-screen items-center justify-between px-3 py-2 md:flex-wrap md:px-5 md:py-4">
+      <div class="mx-auto flex max-w-screen items-center justify-between px-3 py-2 md:px-5 md:py-4 xl:flex-wrap">
         
         <!-- <a href="/" class="flex items-center space-x-3 rtl:space-x-reverse">
           <span class="font-display md:text-gold self-center text-xl font-semibold whitespace-nowrap"></span>
         </a> -->
-        <div class="campaign-switcher-container min-w-0 max-md:me-auto" id="campaign-switcher-container">
+        <div class="campaign-switcher-container min-w-0 max-xl:me-auto" id="campaign-switcher-container">
           <CampaignSwitcher />
         </div>
 
 
-        <div class="search-bar relative hidden w-full md:block sm:ml-auto sm:2-[240px] lg:w-[285px] mx-3" id="search-bar">
+        <div class="search-bar relative mx-3 ml-auto hidden w-[285px] xl:block" id="search-bar">
           
           <label for="search" class="block mb-2.5 text-sm font-medium text-heading sr-only ">Search</label>
           <div class="relative">
