@@ -41,7 +41,7 @@ It talks to the Laravel API in the sibling repo, [`tavernsandtomes`](../tavernsa
 
 ### ✨ Spells
 - Lists that fit your class: **Spells Known**, a wizard's **Spellbook**, **Prepared**, what your subclass gives (Domain, Circle, Oath, Patron…) and **Learn Spells**.
-- Your **spell save DC**, **spell attack**, spell counts and slots stay in view while you scroll, with how each number is made up.
+- Your **spell save DC**, **spell attack** and spell counts in one row, with how each number is made up. Your spell slots stay in view while you scroll.
 - **Spell slots** are little flames. Click one to use it and it goes out; click again, or **Restore all**, to light it again.
 - Each spell has a card in the colour of its school, with its casting time, range, components, damage for the slot you pick, and description. Prepared spells have a bright edge in the list.
 - Look at your party members' spells, read-only.

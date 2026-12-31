@@ -10,13 +10,16 @@ import PanelTitle from '@/components/elements/PanelTitle.vue'
 import SpellCard from '@/components/spells/SpellCard.vue'
 import SpellFilterBar from '@/components/spells/SpellFilterBar.vue'
 import SpellRow from '@/components/spells/SpellRow.vue'
+import SpellSlots from '@/components/spells/SpellSlots.vue'
 import SpellStats from '@/components/spells/SpellStats.vue'
 import ListWithCard from '@/components/tome/ListWithCard.vue'
+import { useIsPhone } from '@/composables/useIsPhone'
 import { useSpells } from '@/composables/useSpells'
 import {
   byLevel, emptySpellFilters, filterSpells, highestSlot, levelLabel, spellActions, spellTabs, spellsOf, statusOf, type Caster, type SpellTab,
 } from '@/lib/spells'
 import { useCampaignStore } from '@/stores/campaign'
+import { useUiStore } from '@/stores/ui'
 import type { PanelTitleSettings } from '@/types/panelTitle'
 import type { Spell } from '@/types/spells'
 
@@ -90,11 +93,14 @@ const emptyText = computed(() => {
     : current.value?.key === 'prepared' ? 'Nothing prepared yet.' : 'The spellbook is empty. Fill it under Learn Spells.'
 })
 
-// The numbers stick below the header (5.5rem) and the card below them. Their height is measured,
-// because it changes with the class, the level and the width of the window.
-const stats = ref<ComponentPublicInstance | null>(null)
-const { height: statsHeight } = useElementSize(stats, undefined, { box: 'border-box' })
-const cardTop = computed(() => `calc(6.25rem + ${Math.round(statsHeight.value)}px)`)
+// The slots stick below the header and the card below them. Both heights are measured, because they
+// change with the level and the width of the window. On a phone the header can be out of the way.
+const ui = useUiStore()
+const isPhone = useIsPhone()
+const slots = ref<ComponentPublicInstance | null>(null)
+const { height: slotsHeight } = useElementSize(slots, undefined, { box: 'border-box' })
+const slotsTop = computed(() => (isPhone.value && ui.barsHidden ? 0 : Math.round(ui.headerHeight)) + 8)
+const cardTop = computed(() => `${slotsTop.value + Math.round(slotsHeight.value) + 12}px`)
 
 const settings: PanelTitleSettings = { description: 'What you can cast, how hard it hits, and what there is still to learn.' }
 const wordsOf = (slug: string) => slug.replace(/-/g, ' ')
@@ -133,9 +139,10 @@ const wordsOf = (slug: string) => slug.replace(/-/g, ' ')
         <button v-for="c in all.classes" :key="c.class.id" type="button" class="tome-button" :aria-pressed="c.class.id === casting.class.id" @click="classId = c.class.id">{{ c.class.name }} {{ c.level }}</button>
       </div>
 
-      <SpellStats ref="stats" :casting="casting" :all="all" :editable="isMine" class="mb-4" @spend="spend" @restore="restore" />
+      <SpellStats :casting="casting" class="mb-3" />
+      <SpellSlots ref="slots" :all="all" :editable="isMine" class="mb-4" :style="{ '--slots-top': `${slotsTop}px` }" @spend="spend" @restore="restore" />
 
-      <nav aria-label="Spell lists" class="mb-4 flex flex-wrap gap-2">
+      <nav aria-label="Spell lists" class="mb-4 flex flex-wrap gap-2 max-md:*:min-h-10 max-md:*:flex-auto">
         <GlyphButton
           v-for="t in tabs" :key="t.key" :to="{ name: 'spells', params: { tab: t.key === 'known' ? '' : t.key } }" :label="t.label" :icon="t.icon" size="sm"
           :active="current.key === t.key" :aria-current="current.key === t.key ? 'page' : undefined"
@@ -163,7 +170,7 @@ const wordsOf = (slug: string) => slug.replace(/-/g, ' ')
 
         <template v-for="g in byLevel(shown)" :key="g.level">
           <h3 class="tome-heading">{{ levelLabel(g.level) }} <small>{{ g.spells.length }}</small></h3>
-          <div class="grid gap-1.5">
+          <div class="grid grid-cols-[minmax(0,1fr)] gap-1.5">
             <SpellRow
               v-for="s in g.spells" :key="s.id" :spell="s" :caster="caster" :status="statusOf(casting, s)" :selected="s.id === selectedId" :note="noteFor(s)"
               :action="rowAction(s)" :saving="saving" @open="selectedId = s.id === selectedId ? null : s.id" @act="act($event, s, casting.class.id)"
