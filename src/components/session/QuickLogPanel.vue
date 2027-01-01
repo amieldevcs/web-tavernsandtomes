@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { faFeatherPointed, faXmark } from '@fortawesome/free-solid-svg-icons'
+import { faFeatherPointed, faUsers, faXmark } from '@fortawesome/free-solid-svg-icons'
 import ArcaneButton from '@/components/common/ArcaneButton.vue'
 import GlyphButton from '@/components/common/GlyphButton.vue'
 import NumberInput from '@/components/common/NumberInput.vue'
@@ -11,6 +12,7 @@ import OutcomeButtons from './OutcomeButtons.vue'
 import RollInput from './RollInput.vue'
 import SpellFields from './SpellFields.vue'
 import TargetInput from './TargetInput.vue'
+import WorthInput from './WorthInput.vue'
 import SearchSelect, { type SearchOption } from '@/components/common/SearchSelect.vue'
 import ItemPicker from '@/components/inventory/ItemPicker.vue'
 import MoneyInput from '@/components/inventory/MoneyInput.vue'
@@ -33,6 +35,7 @@ import {
   formFromEvent,
   groupErrors,
   previewEvent,
+  tabOf,
   toInt,
   validateForm,
   type FieldGroup,
@@ -54,7 +57,7 @@ const props = defineProps<{
   round: number | null // current combat round (null outside combat)
   editing: SessionEvent | null
 }>()
-const emit = defineEmits<{ saved: [event: SessionEvent]; cancelEdit: [] }>()
+const emit = defineEmits<{ saved: [event: SessionEvent]; cancelEdit: []; switch: [kind: QuickLogKind] }>()
 // Who is picked in the character row; '' = the party. It lives in the toolbar, so it stays the same
 // from one quick log to the next. A line being edited has its own.
 const selected = defineModel<string>('character', { default: '' })
@@ -73,10 +76,13 @@ const fieldsEl = ref<HTMLElement | null>(null)
 // A new kind (button clicked) or a line opened for edit -> fresh form.
 watch(
   () => [props.kind, props.editing] as const,
-  () => {
-    const saved = props.editing && formFromEvent(props.editing)
+  ([, editing], [, edited]) => {
+    const saved = editing && formFromEvent(editing)
+    const { kind: from, purpose, dc } = form.value
     if (saved) form.value = saved
     else startForm()
+    // From one roller to the whole group, or back: it's still about the same thing.
+    if (!editing && !edited && from !== props.kind && tabOf(from) === tabOf(props.kind)) Object.assign(form.value, { purpose, dc })
     errors.value = {}
     message.value = ''
   },
@@ -329,7 +335,7 @@ const targets = computed(() => {
   const helps = form.value.kind === 'cast_spell' && (form.value.effect === 'buff' || form.value.effect === 'healing')
   const isEnemy = !!fighters.value.find((f) => f.name === form.value.character)?.isEnemy
   return fighters.value.filter((f) => !f.absent && (helps || f.name !== form.value.character) && (props.combat ? f.initiative !== null : !f.isEnemy))
-    .sort((a, b) => Number((a.isEnemy === isEnemy) !== helps) - Number((b.isEnemy === isEnemy) !== helps)).map((f) => f.name)
+    .sort((a, b) => Number((a.isEnemy === isEnemy) !== helps) - Number((b.isEnemy === isEnemy) !== helps)).map((f) => ({ name: f.name, hint: f.isEnemy ? 'Enemy' : 'Party' }))
 })
 
 // Damage can break concentration, and that's easy to forget (PHB, "Concentration").
@@ -371,12 +377,23 @@ const border = (key: string) => (errors.value[key] ? 'border-red' : 'border-gold
 <template>
   <!-- grid-cols-1: never wider than a phone, whatever the rolls and names inside ask for. -->
   <form class="grid grid-cols-1 gap-x-6 gap-y-3 lg:grid-cols-[3fr_2fr]" novalidate @submit.prevent="submit" @keydown.esc="editing && emit('cancelEdit')">
-    <!-- Who: always at the same place, whatever is being logged. Not for a group, where everybody rolls. -->
-    <div v-if="config.character !== 'group'" class="lg:col-span-2">
+    <!-- Who: always at the same place, whatever is being logged. Not for a group, where everybody
+         rolls. A group roll is a skill check for everybody, so that's where its button is; clicking
+         it again goes back to one character. -->
+    <div class="lg:col-span-2">
+      <div class="flex items-start gap-3 max-md:flex-col max-md:gap-2">
+      <button
+        v-if="tabOf(form.kind) === 'skill_check' && !editing" type="button" :aria-pressed="form.kind === 'group_roll'"
+        class="flex min-h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded border px-2.5 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-gold"
+        :class="form.kind === 'group_roll' ? 'border-shine bg-gold text-ink' : 'border-gold bg-leather text-shine hover:border-shine'"
+        @click="emit('switch', form.kind === 'group_roll' ? 'skill_check' : 'group_roll')"
+      ><FontAwesomeIcon :icon="faUsers" /> Group Roll</button>
       <CharacterRow
+        v-if="config.character !== 'group'" class="min-w-0"
         v-model="character" :people="people" :party="config.character === 'party'" :narrator="config.character === 'narrator'" :invalid="!!errors.character"
         :label="config.character === 'narrator' ? 'Told by' : (actionOption(form.kind, form.action)?.by)"
       />
+      </div>
       <p v-if="errors.character" class="mt-1 text-xs text-[#ff9d92]" role="alert">{{ errors.character }}</p>
     </div>
 
@@ -386,7 +403,7 @@ const border = (key: string) => (errors.value[key] ? 'border-red' : 'border-gold
       <div v-if="config.actions" class="min-w-0 grow basis-44">
         <label for="ql-action" :class="labelClass">Action</label>
         <select id="ql-action" v-model="form.action" :class="[inputClass, border('action')]">
-          <option v-for="option in config.actions" :key="option.value" :value="option.value">{{ option.label }}</option>
+          <option v-for="option in config.actions.filter((a) => !a.old || a.value === form.action)" :key="option.value" :value="option.value">{{ option.label }}</option>
         </select>
         <p v-if="errors.action" class="mt-1 text-xs text-[#ff9d92]" role="alert">{{ errors.action }}</p>
       </div>
@@ -439,7 +456,7 @@ const border = (key: string) => (errors.value[key] ? 'border-red' : 'border-gold
 
       <div v-if="has('target') && !has('spell')" class="min-w-0 grow basis-44">
         <label for="ql-target" :class="labelClass">Target</label>
-        <TargetInput id="ql-target" v-model="form.target" :names="targets" :input-class="[inputClass, border('target')]" placeholder="Goblin boss" />
+        <TargetInput id="ql-target" v-model="form.target" :people="targets" :invalid="!!errors.target" :input-class="`${inputClass} border-gold pe-6`" />
         <p v-if="errors.target" class="mt-1 text-xs text-[#ff9d92]" role="alert">{{ errors.target }}</p>
       </div>
 
@@ -519,7 +536,8 @@ const border = (key: string) => (errors.value[key] ? 'border-red' : 'border-gold
            ones that go out from what the owner has. -->
       <div v-if="has('items') || has('stock')" class="min-w-0 grow basis-80">
         <span :class="labelClass">Item(s)</span>
-        <div v-for="(row, index) in form.items" :key="keyOf(row)" class="mb-1 flex items-start gap-2">
+        <div v-for="(row, index) in form.items" :key="keyOf(row)" class="mb-1">
+        <div class="flex items-start gap-2">
           <ItemPicker
             v-if="has('items')" :id="`ql-item-${keyOf(row)}`" v-model="row.item" label="" class="min-w-0 flex-1"
             :invalid="!!errors.items" :input-class="`${inputClass} border-gold pe-6`"
@@ -531,6 +549,8 @@ const border = (key: string) => (errors.value[key] ? 'border-red' : 'border-gold
           />
           <NumberInput v-model="row.quantity" :aria-label="`Item ${index + 1} quantity`" :class="[inputClass, 'border-gold', '!w-20']" />
           <button type="button" class="px-2 py-1 text-cream hover:text-red" :aria-label="`Remove item ${index + 1}`" @click="removeItem(index)">×</button>
+        </div>
+        <WorthInput v-if="has('items') && row.item" :id="`ql-worth-${keyOf(row)}`" :key="row.item.name" v-model="row.item.value_cp" :item="row.item" class="mt-1 max-w-52 text-cream" />
         </div>
         <button type="button" class="text-xs text-cream underline" @click="addItem">+ another item</button>
         <p v-if="errors.items" class="mt-1 text-xs text-[#ff9d92]" role="alert">{{ errors.items }}</p>

@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ABILITIES, formatModifier } from '@/lib/abilities'
+import { formatModifier } from '@/lib/abilities'
 import type { ClassCasting } from '@/types/spells'
 
 // The numbers of a caster in one row: save DC and attack with how they're made up, and how many spells.
 const props = defineProps<{ casting: ClassCasting }>()
 
-const ability = computed(() => ABILITIES.find((a) => a.key === props.casting.ability)?.label ?? '')
 const parts = computed(() => {
   const { proficiency_bonus: prof, ability_modifier: mod } = props.casting
-  return `${prof} proficiency ${mod < 0 ? '−' : '+'} ${Math.abs(mod)} ${ability.value}`
+  return `${prof} proficiency ${mod < 0 ? '−' : '+'} ${Math.abs(mod)} ${props.casting.ability.toUpperCase()}`
 })
 // The spells prepared (or known) are the big number; cantrips and the spellbook go below it.
 const main = computed(() => props.casting.limits.find((l) => l.key === 'spells'))

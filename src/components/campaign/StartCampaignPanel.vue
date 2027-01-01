@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import Panel from '@/components/elements/Panel.vue'
 import Separator from '@/components/elements/Separator.vue'
 import ArcaneButton from '@/components/common/ArcaneButton.vue'
@@ -20,6 +20,12 @@ onMounted(() => store.loadMembers())
 
 const confirmed = ref(false)
 const dungeonMasterId = ref<number | ''>('')
+// User ids, as many as you like. Starts with whoever already has the role, because starting
+// saves this list as it is.
+const storyWriterIds = ref<number[]>([])
+watch(() => store.members, (members) => {
+    storyWriterIds.value = members.filter((m) => m.is_story_writer).map((m) => m.id)
+}, { immediate: true })
 const submitting = ref(false)
 const errorMessage = ref('')
 
@@ -36,6 +42,7 @@ async function start() {
     try {
         await startCampaign(props.campaign.campaign_id, {
             assigned_dungeon_master: dungeonMasterId.value,
+            story_writers: storyWriterIds.value,
         })
         toast.success('The adventure begins!', 'Session 1 has been created.')
         emit('started')
@@ -58,7 +65,7 @@ async function start() {
     <Separator />
 
     <p class="mt-3 mb-4 text-sm text-ink">
-        Choose who will be the Dungeon Master. Starting creates Session 1 and locks the campaign's
+        Choose who will be the Dungeon Master and who writes the story. Starting creates Session 1 and locks the campaign's
         details. You can still invite players afterwards.
     </p>
 
@@ -78,6 +85,20 @@ async function start() {
             <option value="" disabled>Pick a party member…</option>
             <option v-for="m in store.members" :key="m.id" :value="m.id">{{ m.name }}</option>
         </select>
+
+        <fieldset class="mb-5">
+            <legend class="mb-1 font-tavern text-sm font-bold text-stone">Story Writers (optional)</legend>
+            <p class="mb-2 text-xs text-stone">
+                They write, finish and delete sessions, and manage the inventory, the party's money and the guild.
+                Campaign admins can already do all of this.
+            </p>
+            <div class="grid grid-cols-2 gap-2 md:grid-cols-3">
+                <label v-for="m in store.members" :key="m.id" class="relative cursor-pointer">
+                    <input v-model="storyWriterIds" type="checkbox" :value="m.id" class="peer sr-only" />
+                    <span class="flex h-full min-h-9 items-center rounded-lg border border-paper-edge bg-parchment/80 px-2.5 py-1 text-sm font-semibold text-ink wrap-anywhere transition-colors duration-200 peer-checked:border-green peer-checked:bg-green peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold">{{ m.name }}</span>
+                </label>
+            </div>
+        </fieldset>
 
         <label class="mb-4 flex items-center gap-2 text-sm text-ink">
             <input v-model="confirmed" type="checkbox" />

@@ -11,11 +11,12 @@ import {
   listEvents,
   reorderEvents,
   updateEvent,
+  updateSession,
   type NamedThingKind,
 } from '@/api/sessions'
 import { computePartyGold } from '@/lib/sessionLog'
 import { useInventoryStore } from '@/stores/inventory'
-import type { EventDetails, GameSession, SessionEvent, SessionEventPayload } from '@/types/session'
+import type { EventDetails, GameSession, GameSessionPayload, SessionEvent, SessionEventPayload } from '@/types/session'
 
 // State of the ONE session page that is open. The quick-log panel, the log window and combat
 // mode all read and write the same list of lines, so it lives in a store instead of being
@@ -148,6 +149,31 @@ export const useGameSessionStore = defineStore('gameSession', () => {
     s[key] = (s[key] ?? []).filter((t) => t.id !== id)
   }
 
+  // The details of the session itself: who was there, where it was played.
+  async function update(payload: Partial<GameSessionPayload>): Promise<void> {
+    const id = requireSession().session_id
+    const updated = await updateSession(id, payload)
+    if (session.value?.session_id === id) session.value = updated // not when another one was opened meanwhile
+  }
+
+  // Both locations of the banner. Does nothing when nothing changed, so it can be called at any time.
+  // The one in the Forgotten Realms is a place of the campaign, linked to the session: another name
+  // is another place, so the old link goes. New one first: a failure leaves the old one standing.
+  // Returns whether there was something to save.
+  async function saveLocations(realWorld: string, inGame: string): Promise<boolean> {
+    const s = requireSession()
+    const [real, name] = [realWorld.trim(), inGame.trim()]
+    const old = s.in_game_location?.[0]
+    const moved = name.toLowerCase() !== (old?.name ?? '').toLowerCase()
+    if (!moved && real === (s.real_world_location ?? '')) return false
+    // By id, and not through attach(): the page may be left while this is still saving.
+    if (moved && name) await attachNamedThing(s.session_id, 'locations', { name })
+    if (moved && old) await detachNamedThing(s.session_id, 'locations', old.id)
+    const updated = await updateSession(s.session_id, { real_world_location: real || null })
+    if (session.value?.session_id === s.session_id) session.value = updated
+    return true
+  }
+
   // Finish Session: the API marks it done; keep our copy in step so the page locks at once.
   async function finish(): Promise<void> {
     session.value = await finishSession(requireSession().session_id)
@@ -164,6 +190,6 @@ export const useGameSessionStore = defineStore('gameSession', () => {
 
   return {
     session, events, loading, error, notFound, partyGold, partyCoins, enemyNames,
-    load, reloadEvents, addEvent, editEvent, removeEvent, reorder, attach, detach, finish, reset,
+    load, reloadEvents, addEvent, editEvent, removeEvent, reorder, attach, detach, update, saveLocations, finish, reset,
   }
 })

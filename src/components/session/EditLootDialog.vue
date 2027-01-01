@@ -2,12 +2,12 @@
 import { computed, ref } from 'vue'
 import { faPencil } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import WorthInput from './WorthInput.vue'
 import ArcaneButton from '@/components/common/ArcaneButton.vue'
 import TavernDialog from '@/components/common/TavernDialog.vue'
 import NumberInput from '@/components/common/NumberInput.vue'
 import ItemInfoDialog from '@/components/inventory/ItemInfoDialog.vue'
 import ItemPicker from '@/components/inventory/ItemPicker.vue'
-import MoneyInput from '@/components/inventory/MoneyInput.vue'
 import { WHOLE_PARTY } from '@/lib/characters'
 import { useSessionAccess } from '@/composables/useSessionAccess'
 import { parseApiError } from '@/lib/error'
@@ -93,7 +93,7 @@ async function save() {
           <label for="edit-loot-quantity" class="tome-label">Quantity</label>
           <NumberInput id="edit-loot-quantity" v-model="quantity" class="tome-input" />
         </div>
-        <MoneyInput id="edit-loot-amount" v-model="amount" label="Worth, each" />
+        <WorthInput v-if="item" id="edit-loot-amount" :key="item.name" v-model="amount" :item="item" class="self-end" />
       </div>
       <div>
         <label for="edit-loot-by" class="tome-label">{{ actionOption(line.kind, line.action)?.by ?? 'Looted by' }}</label>

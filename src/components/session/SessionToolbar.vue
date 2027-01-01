@@ -24,6 +24,7 @@ import {
   QUICK_LOG_KINDS,
   kindOfEvent,
   restPayload,
+  tabOf,
   type QuickLogKind,
   type RestAction,
 } from '@/lib/quickLog'
@@ -61,7 +62,7 @@ const message = ref('')
 // Entering / leaving combat swaps the button set. A fight opens on Attack; after it the open kind
 // stays if it exists in both (Skill Check, Notes), otherwise the first one opens.
 watch(kinds, (list) => {
-  if (!list.includes(kind.value) || (combat.value.active && !props.editing)) kind.value = list[0]!
+  if (!list.includes(tabOf(kind.value)) || (combat.value.active && !props.editing)) kind.value = list[0]!
 }, { immediate: true }) // the page can also open during a fight
 
 let before: QuickLogKind | null = null
@@ -76,7 +77,7 @@ watch(
       ui.quickLogsHidden = false // the form has to be in sight
     } else if (before) {
       // Done: back to the quick log that was open.
-      if (kinds.value.includes(before)) kind.value = before
+      if (kinds.value.includes(tabOf(before))) kind.value = before
       before = null
     }
   },
@@ -207,14 +208,14 @@ const actions = computed<PageAction[]>(() => [
             <div v-if="!editing" class="mb-4 flex flex-wrap justify-center gap-2" role="group" aria-label="Quick log type">
                 <GlyphButton
                     v-for="key in kinds" :key="key" size="sm" phoneIcon :label="QUICK_LOG_KINDS[key].label" :arcaneColor="QUICK_LOG_KINDS[key].color"
-                    :icon="QUICK_LOG_KINDS[key].icon" iconType="fontawesome" :active="kind === key" :aria-pressed="kind === key" @click="kind = key"
+                    :icon="QUICK_LOG_KINDS[key].icon" iconType="fontawesome" :active="tabOf(kind) === key" :aria-pressed="tabOf(kind) === key" @click="kind = key"
                 />
             </div>
             <ActiveEffects v-if="combat.active && !editing" :round="combat.round" class="mb-3" />
             <h3 class="mb-3 text-center font-tavern text-xl text-cream">{{ QUICK_LOG_KINDS[kind].label }}</h3>
             <QuickLogPanel
                 v-model:character="character" :kind="kind" :combat="combat.active" :round="combat.active ? combat.round : null" :editing="editing"
-                @saved="logDialog = false" @cancel-edit="logDialog = false"
+                @saved="logDialog = false" @cancel-edit="logDialog = false" @switch="kind = $event"
             />
         </TavernDialog>
         <InitiativeDialog v-model:open="initiativeOpen" />
@@ -269,8 +270,8 @@ const actions = computed<PageAction[]>(() => [
                     :arcaneColor="QUICK_LOG_KINDS[key].color"
                     :icon="QUICK_LOG_KINDS[key].icon"
                     iconType="fontawesome"
-                    :active="kind === key"
-                    :aria-pressed="kind === key"
+                    :active="tabOf(kind) === key"
+                    :aria-pressed="tabOf(kind) === key"
                     @click="choose(key)"
                 />
             </div>
@@ -350,6 +351,7 @@ const actions = computed<PageAction[]>(() => [
                 :editing="editing"
                 @saved="editing && emit('doneEditing')"
                 @cancel-edit="emit('doneEditing')"
+                @switch="kind = $event"
             />
         </div>
         </div>

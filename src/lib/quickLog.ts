@@ -32,7 +32,7 @@ export { toInt }
 // template logic: to add a kind or an action, add an entry here and the form renders it.
 // ---------------------------------------------------------------------------------------
 
-export type QuickLogKind = 'travel' | 'loot' | 'gold' | 'items' | 'skill_check' | 'group_roll' | 'story' | 'attack' | 'cast_spell' | 'status'
+export type QuickLogKind = 'travel' | 'loot' | 'items' | 'skill_check' | 'group_roll' | 'story' | 'attack' | 'cast_spell' | 'status'
 
 // Groups of inputs the form knows how to render.
 export type FieldGroup =
@@ -72,6 +72,7 @@ export interface ActionOption {
   by?: string // what the character did: "Looted by"
   fields?: FieldGroup[] // extra fields only this action has
   only?: FieldGroup[] // these instead of the kind's own fields
+  old?: boolean // only in saved lines, not offered for a new one
 }
 
 export interface QuickLogKindConfig {
@@ -107,7 +108,7 @@ export const QUICK_LOG_KINDS: Record<QuickLogKind, QuickLogKindConfig> = {
     notePlaceholder: 'Anything worth remembering about the trip',
   },
   loot: {
-    label: 'Loot',
+    label: 'Loot & Gold',
     icon: faToolbox,
     color: 'gold',
     logType: 'loot',
@@ -116,27 +117,16 @@ export const QUICK_LOG_KINDS: Record<QuickLogKind, QuickLogKindConfig> = {
       { value: 'received', label: 'Received', gold: 'gained', by: 'Received by' },
       { value: 'purchased', label: 'Purchased', gold: 'spent', by: 'Bought by' },
       { value: 'crafted', label: 'Crafted', gold: 'spent', by: 'Crafted by' },
+      // Just money: rooms, bribes, taxes.
+      { value: 'spent', label: 'Spent', gold: 'spent', by: 'Paid by', only: ['gold'] },
+      // From when gold had its own tab. Now it's Received, without an item.
+      { value: 'gold_received', label: 'Received', gold: 'gained', by: 'Received by', only: ['gold'], old: true },
     ],
     // No "To": whoever looted it has it, and what the party loots is in the party inventory.
     fields: ['items', 'gold'],
     character: 'party',
     noteLabel: 'Notes',
-    notePlaceholder: 'Where it came from…',
-  },
-  // Just money, nothing that comes in: a reward, rooms, bribes, taxes.
-  gold: {
-    label: 'Gold',
-    icon: faCoins,
-    color: 'gold',
-    logType: 'loot',
-    actions: [
-      { value: 'gold_received', label: 'Received', gold: 'gained', by: 'Received by' },
-      { value: 'spent', label: 'Spent', gold: 'spent', by: 'Paid by' },
-    ],
-    fields: ['gold'],
-    character: 'party',
-    noteLabel: 'What for',
-    notePlaceholder: 'Rooms at the inn, reward from the mayor…',
+    notePlaceholder: 'Where it came from, or what it was for…',
   },
   items: {
     label: 'Items',
@@ -221,9 +211,12 @@ export const QUICK_LOG_KINDS: Record<QuickLogKind, QuickLogKindConfig> = {
   },
 }
 
-// The quick-log buttons outside and inside combat.
-export const NORMAL_KINDS: QuickLogKind[] = ['story', 'skill_check', 'group_roll', 'cast_spell', 'items', 'loot', 'gold', 'travel']
-export const COMBAT_KINDS: QuickLogKind[] = ['attack', 'story', 'skill_check', 'group_roll', 'cast_spell', 'status', 'items']
+// The quick-log buttons outside and inside combat. Group Roll is opened from Skill Check.
+export const NORMAL_KINDS: QuickLogKind[] = ['story', 'skill_check', 'cast_spell', 'items', 'loot', 'travel']
+export const COMBAT_KINDS: QuickLogKind[] = ['attack', 'story', 'skill_check', 'cast_spell', 'status', 'items']
+
+// The button a quick log belongs to.
+export const tabOf = (kind: QuickLogKind): QuickLogKind => (kind === 'group_roll' ? 'skill_check' : kind)
 
 export function isQuickLogKind(value: string): value is QuickLogKind {
   return value in QUICK_LOG_KINDS
@@ -504,7 +497,7 @@ export const PURPOSE_OPTIONS: readonly { label: string; hint: string }[] = [
 
 // Gold of the party without an item: + received, - spent.
 export function goldPayload(copper: number, note: string, options: PayloadOptions = {}, coin: Coin = 'gp'): SessionEventPayload {
-  return buildPayload({ ...emptyForm('gold'), action: copper < 0 ? 'spent' : 'gold_received', gold: Math.abs(copper), goldCoin: coin, note }, options)
+  return buildPayload({ ...emptyForm('loot'), action: copper < 0 ? 'spent' : 'received', gold: Math.abs(copper), goldCoin: coin, note }, options)
 }
 
 // A loot line without one of its items. null = nothing is left of it, so the line itself can go.
@@ -525,7 +518,7 @@ export function validateForm(form: QuickLogForm): Record<string, string> {
   if (has('destination') && !form.destination.trim()) errors.destination = 'Where did the party go?'
   const rows = cleanRows(form.items)
   if (has('items') && !rows.length && !form.gold) errors.items = 'Add at least one item or some gold.'
-  if (form.kind === 'gold' && !form.gold) errors.gold = 'How much?'
+  if (form.kind === 'loot' && !has('items') && !form.gold) errors.gold = 'How much?'
   if (has('stock') && !rows.length) errors.items = 'Choose an item.'
   if ((has('items') || has('stock')) && rows.some((row) => row.quantity! < 1)) errors.items = 'The quantity is at least 1.'
   if (has('to') && form.toNpc !== null) {
@@ -749,14 +742,15 @@ export function restPayload(action: RestAction): SessionEventPayload {
   return { log_type: 'rest', log_action: action, log_characters: WHOLE_PARTY }
 }
 
-export function eventLook(event: Pick<SessionEvent, 'log_action'>): EventLook {
+export function eventLook(event: Pick<SessionEvent, 'log_action'> & Partial<Pick<SessionEvent, 'details'>>): EventLook {
   const rest = REST_ACTIONS[event.log_action as RestAction]
   if (rest) return rest
 
   const kind = kindOfEvent(event)
   if (kind) {
     const config = QUICK_LOG_KINDS[kind]
-    return { label: actionOption(kind, event.log_action)?.label ?? config.label, color: config.color, icon: config.icon }
+    const onlyMoney = kind === 'loot' && !!event.details?.gold_delta && !event.details.loot?.length
+    return { label: actionOption(kind, event.log_action)?.label ?? config.label, color: config.color, icon: onlyMoney ? faCoins : config.icon }
   }
   const combatLabel = COMBAT_LINES[event.log_action]
   if (combatLabel) return { label: combatLabel, color: 'red', icon: { [COMBAT_END]: faFlagCheckered, [NEXT_ROUND]: faHourglassEnd, [EFFECT_END]: faHourglassEnd }[event.log_action] ?? faCrosshairs }

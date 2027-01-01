@@ -14,6 +14,8 @@ export interface SearchOption {
   label: string
   // Optional small grey text after the label (e.g. "Third caster").
   hint?: string
+  // Has a × (or Shift+Delete, like the suggestions of a browser) to take it off the list: emits `remove`.
+  removable?: boolean
 }
 
 const model = defineModel<number | null>({ required: true })
@@ -45,7 +47,7 @@ const props = withDefaults(defineProps<{
   emptyText: 'No matches',
 })
 
-const emit = defineEmits<{ create: [text: string] }>()
+const emit = defineEmits<{ create: [text: string]; remove: [value: number] }>()
 
 const inputId = props.id ?? useId()
 const listId = `${inputId}-list`
@@ -94,15 +96,25 @@ function close() {
   query.value = selected.value?.label ?? '' // throw away unpicked text
 }
 
-function pick(option: SearchOption) {
-  if (option.value === CREATE && props.creatable) {
-    open.value = false
-    emit('create', query.value.trim())
-    return
-  }
-  model.value = option.value
-  query.value = option.label
+async function pick(option: SearchOption) {
   open.value = false
+  if (option.value === CREATE && props.creatable) {
+    emit('create', query.value.trim())
+  } else {
+    model.value = option.value
+    query.value = option.label
+  }
+  // The parent may keep the choice somewhere else and leave this box empty for the next one
+  // (several targets). Then what was typed has to go as well.
+  await nextTick()
+  if (!open.value) query.value = selected.value?.label ?? ''
+}
+
+function onShiftDelete(event: KeyboardEvent) {
+  const option = filtered.value[active.value]
+  if (!open.value || !option?.removable) return
+  event.preventDefault()
+  emit('remove', option.value)
 }
 
 // Leaving the field. Where new text is allowed, typing a name and moving on is enough; anywhere
@@ -175,6 +187,7 @@ const optionId = (i: number) => `${listId}-${i}`
     @keydown.up.prevent="move(-1)"
     @keydown.enter="onEnter"
     @keydown.esc="close"
+    @keydown.shift.delete="onShiftDelete"
   />
   <!-- Decorative arrow; the input itself is the control. A boxed input (tome-input) needs it
        inside its border. -->
@@ -204,7 +217,13 @@ const optionId = (i: number) => `${listId}-${i}`
       @mousemove="active = i"
     >
       <span>{{ option.label }}</span>
-      <span v-if="option.hint" class="text-xs text-stone">{{ option.hint }}</span>
+      <span v-if="option.hint" class="text-xs text-stone">
+        {{ option.hint }}
+        <button
+          v-if="option.removable" type="button" tabindex="-1" class="cursor-pointer px-1 text-base leading-none hover:text-red" :aria-label="`Delete ${option.label}`"
+          @mousedown.prevent.stop="emit('remove', option.value)"
+        >×</button>
+      </span>
     </li>
     <li v-if="filtered.length === 0" class="px-3 py-1.5 text-sm text-stone" role="presentation">{{ emptyText }}</li>
   </ul>

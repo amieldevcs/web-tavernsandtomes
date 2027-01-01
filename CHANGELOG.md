@@ -13,10 +13,28 @@ Versions before 0.4.0 were never tagged at the time. They were worked out afterw
 - Still to do: count magic items for maximum hit points, and for the spell save DC, spell attack and number of prepared spells.
 
 **Game session improvements** (in progress, planned for 0.10.0)
-- Still to do: spend a spell slot when a spell is logged, save the locations on the session page, change who is present after the start, and a campaign setting for one initiative roll per group of monsters.
+- Still to do: spend a spell slot when a spell is logged, choose story writers in a campaign that has already started, and a campaign setting for one initiative roll per group of monsters or per monster, which comes with the bestiary.
 
 **Mobile view** (in progress)
 - Still to do: the header, sidebar and quick logs on tablets, the Register form on phones, pages that scroll sideways on the smallest phones, and the Attack form when a session is opened during a fight.
+
+## [0.9.6]: 2027-01-01
+**Game session improvements** (in progress)
+
+Choosing story writers needs API 0.10.1.
+### Added
+- The locations on the session page are saved when you leave the box, and again by **Finish Session**.
+- **Players** in the banner of a session changes who is at the table after the start.
+- **Start Campaign** also asks who the story writers are, as many as you like.
+- Attack and Cast Spell have a searchable list of targets that takes your own names, such as `Old door`. Those names stay in your browser until you delete them, the session is finished, or they weren't used for 24 hours.
+
+### Changed
+- **Roll Initiative** has one roll for all enemies.
+- **Group Roll** is a button in Skill Check, before the names.
+- Loot and Gold are one quick log, **Loot & Gold**. The worth of an item is only asked for gems, or when you click **+ worth**.
+- Cast Spell no longer asks how long a spell lasts. Spells from the character sheet still count down during a fight.
+- Abilities on the character sheet have their gold frame on phones too, and each saving throw has a row of its own.
+- Spellcasting shows `CHA`, `INT` and `WIS` in place of the full names.
 
 ## [0.9.5]: 2026-12-31
 **New logo**
