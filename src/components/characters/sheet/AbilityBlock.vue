@@ -10,7 +10,7 @@ import type { AbilityKey, CharacterSheet } from '@/types/character'
 
 // One ability, laid out like the Skills step of character creation: the gold-framed score on
 // the left, its saving throw and skills with their roll bonus on the right. Read-only here.
-// On phones the score gets a row of its own, above the smaller rolls.
+// On phones the score and the saving throw each get a row of their own, above the smaller skills.
 const props = defineProps<{ character: CharacterSheet; ability: { key: AbilityKey; label: string } }>()
 
 const color = computed(() => ABILITY_COLORS[props.ability.key])
@@ -35,7 +35,7 @@ const LEVEL_LABEL = { none: '', proficient: 'Proficient', expert: 'Expert' } as 
 
 <template>
     <section class="flex items-start gap-4 py-4 max-md:flex-col max-md:gap-1.5 max-md:py-2.5" :aria-label="ability.label">
-        <div class="ability-frame flex size-28 shrink-0 flex-col items-center justify-center p-3 max-md:h-auto max-md:w-full max-md:flex-row max-md:gap-3 max-md:py-0.5">
+        <div class="ability-frame flex size-28 shrink-0 flex-col items-center justify-center p-3 max-md:h-auto max-md:w-full max-md:flex-row max-md:gap-3 max-md:py-2">
             <span class="font-tavern text-sm font-bold tracking-wider uppercase" :style="{ color }" :title="ability.label">{{ ability.key }}</span>
             <!-- z-1: over the frame -->
             <Tooltip class="z-1 cursor-help font-tavern text-3xl leading-tight text-ink max-md:text-xl">
@@ -46,7 +46,7 @@ const LEVEL_LABEL = { none: '', proficient: 'Proficient', expert: 'Expert' } as 
         </div>
 
         <ul class="min-w-0 flex-1 text-sm max-md:grid max-md:w-full max-md:grid-cols-2 max-md:gap-x-2.5 max-md:text-xs md:divide-y md:divide-paper-edge/40">
-            <li v-for="r in rows" :key="r.key" class="flex items-center gap-2 py-1.5 max-md:gap-1 max-md:py-0.5">
+            <li v-for="r in rows" :key="r.key" class="flex items-center gap-2 py-1.5 max-md:gap-1 max-md:py-0.5" :class="{ 'max-md:col-span-2': r.isSave }">
                 <!-- Skills have two pips: one filled = proficient, both = expert. Saving throws have
                      one: 5e has no expertise in saves. w-6 = two pips, so the names line up. -->
                 <span aria-hidden="true" class="flex w-6 shrink-0 gap-1 max-md:w-5" :style="{ color }">
@@ -56,7 +56,7 @@ const LEVEL_LABEL = { none: '', proficient: 'Proficient', expert: 'Expert' } as 
                         :class="{ 'bg-current': n <= PROFICIENCY_MULTIPLIER[r.level] }"
                     ></span>
                 </span>
-                <span class="min-w-0 flex-1" :class="{ 'font-tavern font-bold max-md:whitespace-nowrap': r.isSave }" :style="{ color }">{{ r.label }}</span>
+                <span class="min-w-0 flex-1" :class="{ 'font-tavern font-bold max-md:text-sm': r.isSave }" :style="{ color }">{{ r.label }}</span>
                 <!-- On phones the pips say it; the word stays for screen readers -->
                 <span v-if="LEVEL_LABEL[r.level]" class="text-xs text-almond max-md:sr-only">{{ LEVEL_LABEL[r.level] }}</span>
                 <!-- pe-2.5: room for the arrow of a changed number, on every row so they line up -->
@@ -83,13 +83,13 @@ const LEVEL_LABEL = { none: '', proficient: 'Proficient', expert: 'Expert' } as 
     pointer-events: none;
 }
 
-/* Phones: a flat strip. The frame's corners would be stretched. */
+/* Phones: the card is a wide strip. As a 9-slice border the corners keep their shape there; as a
+   background they would be stretched. */
 @media (max-width: 743.98px) {
-    .ability-frame {
-        border: 1px solid var(--color-paper-edge);
-        border-radius: 4px;
-        background: #fff6;
+    .ability-frame::after {
+        border: 16px solid transparent;
+        border-image: url('../../../assets/app/ability-frame.svg') 24 / 16px stretch;
+        background: none;
     }
-    .ability-frame::after { display: none; }
 }
 </style>
