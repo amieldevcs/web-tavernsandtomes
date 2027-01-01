@@ -82,6 +82,7 @@ export interface UpdateCampaignPayload {
 // What POST /campaigns/{id}/start accepts
 export interface StartCampaignPayload {
     assigned_dungeon_master: number
+    story_writers?: number[] // user ids; who isn't in it loses the flag, left out = nothing changes
     campaign_start_date?: string
 }
 // One invitation (CampaignInvitationResource on the Laravel side)
