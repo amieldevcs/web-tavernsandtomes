@@ -18,7 +18,6 @@ built: connect its control, and take it off this list.
 
 | Where | Control | What happens |
 |---|---|---|
-| Session page | Forgotten Realms and Real world location | Changes made here are not saved. What was typed in the New Session form is |
 | Game Sessions | Session Summary | Shows lorem ipsum when a session has no summary, and there is no field to write one |
 | `/about` | The page itself | Empty. Nothing links to it |
 
@@ -26,7 +25,8 @@ built: connect its control, and take it off this list.
 
 | Where | Idea | Now |
 |---|---|---|
-| Campaign settings (DM) | Enemy initiative: one roll for each monster, or one for a group of identical ones (the rulebook's way) | Always one for each |
+| Campaign settings (DM) | Enemy initiative: one roll for all enemies, one for each group of identical ones (the rulebook's way), or one for each enemy. To build with the bestiary, which knows the groups and their modifiers | Always one for all enemies. Edit Campaign has a note about it |
+| Cast Spell | How long a spell lasts | The box is hidden for now. A spell from the sheet still counts down in a fight; a typed one stays until you press × |
 
 ## Connected on 2026-12-30
 

@@ -106,6 +106,9 @@ const labelClass = 'absolute text-body font-tavern font-bold text-stone duration
                         <label for="campaign_ruleset" :class="labelClass">Ruleset</label>
                         <p v-if="errors.ruleset" class="mt-1 text-xs text-red">{{ errors.ruleset[0] }}</p>
                     </div>
+
+                    <!-- Only a note: choosing needs to know which monsters are the same, so it comes with the bestiary. -->
+                    <p class="mb-5 text-xs text-stone"><b>Enemy initiative:</b> one roll for all enemies. Choosing one for each group, or one for each enemy, comes with the bestiary.</p>
                 </fieldset>
 
                 <p v-if="message" class="mb-3 text-sm text-red" role="alert">{{ message }}</p>
