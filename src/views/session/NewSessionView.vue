@@ -10,12 +10,14 @@ import GlyphButton from '@/components/common/GlyphButton.vue'
 import PanelTitle from "@/components/elements/PanelTitle.vue";
 import Panel from '@/components/elements/Panel.vue';
 import SessionLogWindow from '@/components/session/SessionLogWindow.vue';
+import PresenceDialog from '@/components/session/PresenceDialog.vue';
 import LootsPanel from '@/components/session/LootsPanel.vue';
 import SessionToolbar from '@/components/session/SessionToolbar.vue';
 
 import { useSessionDraftStore } from '@/stores/sessionDraft';
 import { useGameSessionStore } from '@/stores/gameSession';
 import { useCampaignStore } from '@/stores/campaign';
+import { useCustomTargetsStore } from '@/stores/customTargets';
 import { useSessionAccess } from '@/composables/useSessionAccess';
 import { useIsPhone } from '@/composables/useIsPhone'
 import { COMBAT_END, deriveCombat } from '@/lib/combat';
@@ -69,11 +71,15 @@ watch(
 )
 
 // The running session was finished (here or by someone else): stop treating it as running,
-// so the sidebar's Game Sessions link goes back to the list.
+// so the sidebar's Game Sessions link goes back to the list. The names somebody typed as a target
+// were only for this evening.
+const customTargets = useCustomTargetsStore()
 watch(
     () => store.session,
     (session) => {
-        if (session?.status === 'done' && sessionDraft.draft?.sessionId === session.session_id) sessionDraft.clear()
+        if (session?.status !== 'done') return
+        if (sessionDraft.draft?.sessionId === session.session_id) sessionDraft.clear()
+        customTargets.clear(session.session_id)
     },
 )
 
@@ -95,6 +101,8 @@ async function finishSession() {
     }))) return
     finishing.value = true
     try {
+        // First: once it's done, only an admin could still save them.
+        if (!(await saveLocations())) return
         const combat = deriveCombat(store.events)
         if (combat.active) {
             await store.addEvent({ log_type: 'combat', log_action: COMBAT_END, round: combat.round || null })
@@ -123,6 +131,15 @@ const titleSettings = computed<PanelTitleSettings | undefined>(() => {
             intent: 'secondary',
         },
     ]
+    if (canWrite.value) {
+        buttons.push({
+            label: 'Players',
+            variant: 'arcane',
+            icon: 'helmet',
+            intent: 'secondary',
+            onClick: () => { presenceOpen.value = true },
+        })
+    }
     // Only while it's in progress: a done session is already finished.
     if (isWriter.value && !isDone.value) {
         buttons.push({
@@ -138,6 +155,8 @@ const titleSettings = computed<PanelTitleSettings | undefined>(() => {
     return { buttons }
 })
 
+const presenceOpen = ref(false)
+
 // Phones: the log and the loot are two tabs, each as long as it needs to be.
 const isPhone = useIsPhone()
 const TABS = [{ key: 'log', label: 'Session Logs' }, { key: 'loots', label: 'Loots' }] as const
@@ -146,12 +165,30 @@ const tab = ref<(typeof TABS)[number]['key']>('log')
 const forgottenRealms = ref(draft?.forgottenRealms ?? '');
 const realWorldLocation = ref(draft?.realWorldLocation ?? '');
 
-// Opened by id (not from the draft): show that session's saved locations.
-watch(() => store.session, (session) => {
-    if (!session) return
-    if (!realWorldLocation.value) realWorldLocation.value = session.real_world_location ?? ''
-    if (!forgottenRealms.value) forgottenRealms.value = session.in_game_location?.[0]?.name ?? ''
+// What is saved wins from the draft, which only fills the boxes until the session is loaded. By id:
+// saving something else gives a new copy of the same session, and must not undo what is being typed.
+watch(() => store.session?.session_id, () => {
+    if (!store.session) return
+    realWorldLocation.value = store.session.real_world_location ?? ''
+    forgottenRealms.value = store.session.in_game_location?.[0]?.name ?? ''
 })
+
+// Saved when you leave a box, and once more by Finish Session. One after the other: two at the same
+// time could both link a place. Returns false when it failed.
+let savingLocations = Promise.resolve(true)
+function saveLocations(): Promise<boolean> {
+    savingLocations = savingLocations.then(async () => {
+        if (!canWrite.value) return true
+        try {
+            if (await store.saveLocations(realWorldLocation.value, forgottenRealms.value)) toast.success('Location saved')
+            return true
+        } catch (err) {
+            toast.apiError('Could not save the location', err)
+            return false
+        }
+    })
+    return savingLocations
+}
 
 // The log line being edited in the quick-log window (Edit on a line).
 const editing = ref<SessionEvent | null>(null)
@@ -165,13 +202,13 @@ watch(() => store.events, (events) => {
 <template>
     <PanelTitle :img-src="sessionImage" :title="title" :subTitle="`session ${sessionNumber} · ${statusLabel}`" :settings="titleSettings" class="mb-3">
         <template #below-title>
-            <fieldset :disabled="isDone && !canWrite" class="mt-1 mb-4 flex flex-wrap gap-x-6 gap-y-2">
+            <fieldset :disabled="!canWrite" class="mt-1 mb-4 flex flex-wrap gap-x-6 gap-y-2">
                 <legend class="sr-only">Locations</legend>
                 <label class="location"><RpgIcon name="castle-flag" /><span class="sr-only">Forgotten Realms location</span>
-                    <input id="in-game-location" v-model="forgottenRealms" type="text" placeholder="Forgotten Realms" />
+                    <input id="in-game-location" v-model="forgottenRealms" type="text" maxlength="150" placeholder="Forgotten Realms" @change="saveLocations" />
                 </label>
                 <label class="location"><FontAwesomeIcon :icon="faLocationDot" /><span class="sr-only">Real world location</span>
-                    <input id="real-world-location" v-model="realWorldLocation" type="text" placeholder="Real world location" />
+                    <input id="real-world-location" v-model="realWorldLocation" type="text" maxlength="150" placeholder="Real world location" @change="saveLocations" />
                 </label>
             </fieldset>
         </template>
@@ -227,6 +264,8 @@ watch(() => store.events, (events) => {
             <LootsPanel :can-write="canWrite" @edit="editing = $event" />
         </Panel>
     </div>
+
+    <PresenceDialog v-if="canWrite" v-model:open="presenceOpen" />
 
     <!-- session logger toolbar (quick logs), for writers only.
          Always fixed to the bottom of the screen; the component reserves its own space here,

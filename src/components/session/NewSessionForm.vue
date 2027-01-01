@@ -3,8 +3,8 @@ import { computed, nextTick, ref } from 'vue'
 import TextField from '@/components/auth/TextField.vue'
 import IconEdit from '~icons/material-symbols/Edit'
 import IconArrowForward from '~icons/material-symbols/ArrowForward'
-import RpgIcon from '@/components/common/RpgIcon.vue'
 import GlyphButton from '@/components/common/GlyphButton.vue'
+import CharactersPresent from './CharactersPresent.vue'
 import { useParty } from '@/composables/useParty'
 import { attachNamedThing, createSession } from '@/api/sessions'
 import { parseApiError } from '@/lib/error'
@@ -51,10 +51,10 @@ const notes = ref('')
 const { party } = useParty()
 const players = computed(() => party.value.filter((p) => p.characterId !== null))
 const absent = ref<number[]>([])
-const present = computed(() => players.value.map((p) => p.characterId!).filter((id) => !absent.value.includes(id)))
-function toggle(id: number) {
-  absent.value = absent.value.includes(id) ? absent.value.filter((a) => a !== id) : [...absent.value, id]
-}
+const present = computed({
+  get: () => players.value.map((p) => p.characterId!).filter((id) => !absent.value.includes(id)),
+  set: (ids) => (absent.value = players.value.map((p) => p.characterId!).filter((id) => !ids.includes(id))),
+})
 const errors = ref<Record<string, string>>({})
 const message = ref('')
 const saving = ref(false)
@@ -185,18 +185,7 @@ async function submit() {
 
     <fieldset v-if="players.length" class="mb-5">
       <legend class="mb-1.5 font-tavern text-sm font-bold text-stone">Characters Present <span class="font-normal">({{ present.length }} of {{ players.length }})</span></legend>
-      <div class="flex flex-wrap gap-2">
-        <label v-for="p in players" :key="p.userId" class="relative max-w-full cursor-pointer">
-          <input :checked="present.includes(p.characterId!)" class="peer sr-only" type="checkbox" @change="toggle(p.characterId!)" />
-          <span class="flex min-h-8 items-center gap-1.5 rounded-lg border border-paper-edge bg-parchment/80 px-2.5 text-sm font-semibold wrap-anywhere transition-colors duration-200 peer-checked:border-green peer-checked:bg-green peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-gold">
-            <RpgIcon name="helmet" />
-            <span class="flex flex-col py-0.5 leading-tight">
-              <span>{{ p.name }}</span>
-              <span v-if="p.className" class="text-[11px] font-normal opacity-70">{{ p.className }}</span>
-            </span>
-          </span>
-        </label>
-      </div>
+      <CharactersPresent v-model="present" :players="players" />
       <p v-if="errors.participants" class="mt-1 text-sm text-red" role="alert">{{ errors.participants }}</p>
     </fieldset>
 

@@ -26,6 +26,12 @@ export async function createSession(campaignId: string, payload: GameSessionPayl
   return data.data
 }
 
+// Only what is sent changes. Once a session is done only an admin may.
+export async function updateSession(sessionId: string, payload: Partial<GameSessionPayload>): Promise<GameSession> {
+  const { data } = await api.patch<{ data: GameSession }>(`/game-sessions/${sessionId}`, payload)
+  return data.data
+}
+
 // POST /game-sessions/{id}/finish: marks the session done (locked for non-admins).
 export async function finishSession(sessionId: string): Promise<GameSession> {
   const { data } = await api.post<{ data: GameSession }>(`/game-sessions/${sessionId}/finish`)
