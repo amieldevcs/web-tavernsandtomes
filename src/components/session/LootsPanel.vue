@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import { faPencil, faPiggyBank, faTrash } from '@fortawesome/free-solid-svg-icons'
 import { RouterLink } from 'vue-router'
@@ -11,11 +11,11 @@ import NumberInput from '@/components/common/NumberInput.vue'
 import EditLootDialog from './EditLootDialog.vue'
 import LootItemDialog from './LootItemDialog.vue'
 import QuickGoldDialog from './QuickGoldDialog.vue'
+import WorthInput from './WorthInput.vue'
 import CoinPurse from '@/components/inventory/CoinPurse.vue'
 import ItemPicker from '@/components/inventory/ItemPicker.vue'
 import ItemPicture from '@/components/inventory/ItemPicture.vue'
 import ItemTags from '@/components/inventory/ItemTags.vue'
-import MoneyInput from '@/components/inventory/MoneyInput.vue'
 import { WHOLE_PARTY } from '@/lib/characters'
 import { deriveCombat } from '@/lib/combat'
 import { parseApiError } from '@/lib/error'
@@ -50,7 +50,7 @@ const loot = computed(() => store.events.flatMap((e) => (e.details?.loot ?? []).
   verb: actionOption('loot', e.log_action)?.by ?? 'Looted by',
 })))) // in the order it was found
 const gold = computed(() => store.events.filter((e) => e.details?.gold_delta).map((e) => {
-  const action = actionOption(kindOfEvent(e) ?? 'gold', e.log_action)
+  const action = actionOption(kindOfEvent(e) ?? 'loot', e.log_action)
   return {
     key: `${e.id}-gold`, event: e, copper: Math.round(e.details!.gold_delta! * 100), coin: e.details!.gold_coin ?? 'gp',
     what: `${action?.by ?? 'Changed by'} ${e.log_characters ?? WHOLE_PARTY}`, owner: e.details!.gold_name,
@@ -68,6 +68,7 @@ const worth = computed(() => loot.value.reduce((sum, { item }) => sum + (item.va
 // by: a character's id, who then has the item; null = the party inventory.
 const blank = () => ({ item: null as ItemChoice | null, quantity: '1', amount: null as number | null, magical: false, attunement: false, by: null as number | null })
 const form = ref(blank())
+watch(() => form.value.item?.name, () => (form.value.amount = null)) // the worth of another item says nothing about this one
 const list = ref<HTMLElement | null>(null)
 const picker = ref<InstanceType<typeof ItemPicker> | null>(null)
 const saving = ref(false)
@@ -220,7 +221,7 @@ async function add() {
           <option :value="null">Looted by: Party</option>
           <option v-for="c in inventory.characters" :key="c.id" :value="c.id">{{ c.name }}</option>
         </select>
-        <MoneyInput id="loot-amount" v-model="form.amount" label="Worth, each" hide-label placeholder="Worth" class="w-40 max-md:w-full" />
+        <WorthInput v-if="form.item" id="loot-amount" :key="form.item.name" v-model="form.amount" :item="form.item" class="max-w-40 max-md:max-w-none max-md:basis-full" />
         <GlyphButton type="submit" size="sm" icon="gem" class="max-md:min-h-10 max-md:w-full" :loading="saving" :label="saving ? 'Adding…' : 'Add'" :disabled="saving" />
       </div>
       <p v-if="error" class="text-sm text-red-700" role="alert">{{ error }}</p>

@@ -76,14 +76,23 @@ describe('buildPayload', () => {
   })
 
   it('quick gold: + is received, - is spent, and the line can be edited afterwards', () => {
-    expect(goldPayload(10_000, '')).toMatchObject({ log_action: 'gold_received', log_characters: 'Party', details: { gold_delta: 100 } })
+    expect(goldPayload(10_000, '')).toMatchObject({ log_action: 'received', log_characters: 'Party', details: { gold_delta: 100 } })
     const spent = goldPayload(-10_000, 'Rooms')
     expect(spent).toMatchObject({ log_action: 'spent', note: 'Rooms', details: { gold_delta: -100 } })
     const form = formFromEvent(saved(spent))!
     expect(validateForm(form)).toEqual({})
     expect(buildPayload(form)).toEqual(spent)
-    expect(fieldsFor('gold', 'spent')).toEqual(['gold'])
+    expect(fieldsFor('loot', 'spent')).toEqual(['gold'])
     expect(validateForm({ ...form, gold: null })).toHaveProperty('gold')
+  })
+
+  it('a gold line from when gold had its own tab can still be edited, and money has its own icon', () => {
+    const old = saved({ log_type: 'loot', log_action: 'gold_received', log_characters: 'Party', details: { gold_delta: 5 } })
+    const form = formFromEvent(old)!
+    expect(form.kind).toBe('loot')
+    expect(buildPayload(form)).toMatchObject({ log_action: 'gold_received', details: { gold_delta: 5 } })
+    const looted = { log_action: 'looted', details: { loot: [{ name: 'Gem' }], gold_delta: 5 } }
+    expect(eventLook(old).icon).not.toBe(eventLook(looted).icon)
   })
 
   it('removing loot keeps the rest of the line, and drops the line when nothing is left', () => {

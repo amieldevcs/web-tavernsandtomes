@@ -9,18 +9,18 @@ import { castableSpells, durationRounds, spellDice, spellEffect, type CastableSp
 import { emptyForm, toInt, type QuickLogForm } from '@/lib/quickLog'
 import { emptyRoll, setRoll, splitDice } from '@/lib/rolls'
 import { highestSlot } from '@/lib/spells'
-import { roundsText } from '@/lib/sessionLog'
 import type { Spell, Spellcasting } from '@/types/spells'
 
 // The part of the Cast Spell log about the spell itself. Picking one of the caster's own spells
-// fills in the rest: slot, attack bonus or save DC, damage or healing dice, how long it lasts. Any
+// fills in the rest: slot, attack bonus or save DC, damage or healing dice, how long it lasts (that
+// has no box for now, it only counts down in a fight). Any
 // name can be typed as well (a scroll, a monster), then everything is chosen by hand.
 const form = defineModel<QuickLogForm>({ required: true })
 const props = defineProps<{
   spells: { casting: Spellcasting; spells: Map<number, Spell> } | null
   combat: boolean
   errors: Record<string, string>
-  targets: string[]
+  targets: { name: string; hint: string }[]
   inputClass: string
   labelClass: string
 }>()
@@ -95,7 +95,6 @@ watch(() => form.value.ritual, (on) => {
   fillDice()
 })
 
-const rounds = computed(() => toInt(form.value.rounds))
 const halfOnSave = computed(() => known.value?.spell.save_success === 'half')
 
 const EFFECTS = [['damage', 'Damage'], ['healing', 'Healing'], ['buff', 'Buff'], ['other', 'Something else']] as const
@@ -133,11 +132,13 @@ defineExpose({ clear }) // another caster knows other spells
         <option v-for="[value, label] in VERSUS" :key="value" :value="value">{{ label }}</option>
       </select>
     </div>
+    <label class="mt-1 flex items-center gap-1.5 text-xs text-cream"><input v-model="form.concentration" type="checkbox" class="accent-gold" /> Concentration</label>
+    <p v-if="errors.duration" class="mt-1 text-xs text-[#ff9d92]" role="alert">{{ errors.duration }}</p>
   </div>
 
   <div class="min-w-0 grow basis-64">
     <label for="ql-target" :class="labelClass">{{ form.effect === 'buff' || form.effect === 'healing' ? 'On' : 'Target' }}</label>
-    <TargetInput id="ql-target" v-model="form.target" :names="targets" :input-class="[inputClass, errors.target ? 'border-red' : 'border-gold']" placeholder="One or more, with commas" />
+    <TargetInput id="ql-target" v-model="form.target" :people="targets" :invalid="!!errors.target" :input-class="`${inputClass} border-gold pe-6`" />
     <p v-if="errors.target" class="mt-1 text-xs text-[#ff9d92]" role="alert">{{ errors.target }}</p>
   </div>
 
@@ -153,15 +154,5 @@ defineExpose({ clear }) // another caster knows other spells
     </div>
     <p v-if="halfOnSave && form.saved === 'pass'" class="mt-1 text-xs text-cream">Saved: half the damage. Log what the target really took.</p>
     <p v-if="errors.save" class="mt-1 text-xs text-[#ff9d92]" role="alert">{{ errors.save }}</p>
-  </div>
-
-  <div v-if="!(form.versus === 'attack' && form.outcome === 'fail')" class="min-w-0 grow basis-60">
-    <label for="ql-rounds" :class="labelClass">Lasts</label>
-    <div class="flex items-stretch">
-      <NumberInput id="ql-rounds" v-model="form.rounds" placeholder="–" class="w-16 rounded-l border border-gold bg-parchment/90 px-1 py-1.5 text-center text-sm text-ink" />
-      <span class="grid place-items-center rounded-r border border-l-0 border-gold bg-leather/60 px-2 text-xs text-cream">rounds{{ rounds && rounds >= 10 ? ` = ${roundsText(rounds)}` : '' }}</span>
-      <label class="ms-3 flex items-center gap-1.5 text-xs text-cream"><input v-model="form.concentration" type="checkbox" class="accent-gold" /> Concentration</label>
-    </div>
-    <p v-if="errors.duration" class="mt-1 text-xs text-[#ff9d92]" role="alert">{{ errors.duration }}</p>
   </div>
 </template>

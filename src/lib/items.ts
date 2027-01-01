@@ -181,6 +181,10 @@ export const isTwoHanded = (item: Pick<ItemDetails, 'weapon'>) =>
 
 export const isPotion = (item: Pick<ItemDetails, 'category'>) => item.category === 'potion'
 
+// Loot that is only there for what it's worth. Magic ones (Pearl of Power) are kept for what they do.
+export const isGem = (item: { name: string; is_magical?: boolean }) =>
+  !item.is_magical && /\b(gem(stone)?s?|jewel(ry|s)?|rub(y|ies)|diamonds?|emeralds?|sapphires?|pearls?|opals?|topaz|amethysts?|jade|garnets?|onyx|agates?|amber|(blood|moon)stones?)\b/i.test(item.name)
+
 // Somebody can use one up: drink, eat, read, shoot. Anything else (a gem burnt in a spell) can be
 // tagged "consumable" by hand.
 export const isUsable = (item: Pick<ItemDetails, 'tags'>) => item.tags.includes('consumable') || item.tags.includes('ammunition')
