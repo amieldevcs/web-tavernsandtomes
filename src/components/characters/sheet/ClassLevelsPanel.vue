@@ -82,7 +82,7 @@ function facts(row: Row) {
     if (!magic) return [...list, { label: 'Spellcasting', value: 'None', note: '' }]
     return [
         ...list,
-        { label: 'Spell Ability', value: magic.abilityLabel, note: '' },
+        { label: 'Spell Ability', value: magic.ability.toUpperCase(), note: '' },
         {
             label: magic.kind === 'known' ? 'Spells Known' : 'Spells Prepared',
             value: magic.count === null ? '—' : String(magic.count),

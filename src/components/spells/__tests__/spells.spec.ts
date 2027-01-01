@@ -117,7 +117,7 @@ describe('SpellsView', () => {
     const wrapper = await open()
     expect(api.get).toHaveBeenCalledWith('/characters/7/spells')
     const stats = wrapper.get('[aria-label="Spellcasting"]').text()
-    expect(stats).toContain('8 + 3 proficiency + 3 Intelligence')
+    expect(stats).toContain('8 + 3 proficiency + 3 INT')
     expect(stats).toContain('+6')
     expect(stats).toContain('1 / 8')
     expect(wrapper.findAll('.rune')).toHaveLength(6)
@@ -125,7 +125,7 @@ describe('SpellsView', () => {
 
     await wrapper.get('.row .open').trigger('click')
     const card = wrapper.get('article').text()
-    for (const text of ['3rd-level Evocation', 'Action', '60 feet', 'Verbal, Somatic', 'bat guano', 'Dexterity, DC 14 (half on success)', '8d6 fire', 'Fiend (Warlock)', 'Boom.']) {
+    for (const text of ['3rd-level Evocation', 'Action', '60 feet', 'Verbal, Somatic', 'bat guano', 'DEX, DC 14 (half on success)', '8d6 fire', 'Fiend (Warlock)', 'Boom.']) {
       expect(card).toContain(text)
     }
   })

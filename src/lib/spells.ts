@@ -1,4 +1,3 @@
-import { ABILITIES } from '@/lib/abilities'
 import type { ClassCasting, Spell, SpellSchool, SpellSlots, Spellcasting } from '@/types/spells'
 
 // How spells look and read, and what a character can do with one.
@@ -77,14 +76,12 @@ export function damageParts(spell: Pick<Spell, 'level' | 'damage'>, caster: Cast
 export const damageText = (spell: Pick<Spell, 'level' | 'damage'>, caster: Caster, slot = spell.level): string =>
   damageParts(spell, caster, slot).map((p) => `${p.dice} ${p.type}`).join(' + ')
 
-const abilityLabel = (key: string) => ABILITIES.find((a) => a.key === key)?.label ?? key
-
-// What the target or the caster rolls: "Dexterity save, DC 15 (half on success)".
+// What the target or the caster rolls: "DEX, DC 15 (half on success)".
 export function rollText(spell: Pick<Spell, 'save_ability' | 'save_success' | 'attack_type'>, casting: Pick<ClassCasting, 'save_dc' | 'attack_bonus'>) {
   const { attack_bonus: attack } = casting
   return {
     attack: spell.attack_type && `${spell.attack_type === 'melee' ? 'Melee' : 'Ranged'} spell attack ${attack < 0 ? `−${-attack}` : `+${attack}`}`,
-    save: spell.save_ability && `${abilityLabel(spell.save_ability)}, DC ${casting.save_dc}${spell.save_success === 'half' ? ' (half on success)' : ''}`,
+    save: spell.save_ability && `${spell.save_ability.toUpperCase()}, DC ${casting.save_dc}${spell.save_success === 'half' ? ' (half on success)' : ''}`,
   }
 }
 

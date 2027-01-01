@@ -1,5 +1,4 @@
 import type { LootItem, SessionEvent } from '@/types/session'
-import { ABILITIES } from '@/lib/abilities'
 import { WHOLE_PARTY } from '@/lib/characters'
 import type { Coin } from '@/lib/money'
 
@@ -107,7 +106,7 @@ export function describeEvent(event: Pick<SessionEvent, 'details'> & Partial<Pic
   const dice = how?.dice ? `${how.dice}${how.result != null ? ` [${how.result}]` : ''}${how.modifier ? ` ${how.modifier < 0 ? '−' : '+'} ${Math.abs(how.modifier)}` : ''}` : ''
   if (d.weapon || dice) parts.push([d.weapon, dice].filter(Boolean).join(': '))
   if (d.save) {
-    const ability = ABILITIES.find((a) => a.key === d.save!.ability)?.label
+    const ability = d.save.ability?.toUpperCase()
     parts.push(`${ability ? `${ability} save` : 'Save'}${d.save.dc != null ? ` DC ${d.save.dc}` : ''}${d.save.success == null ? '' : d.save.success ? ': saved' : ': failed'}`)
   }
   if (d.spell?.concentration) parts.push('Concentration')

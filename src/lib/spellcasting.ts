@@ -31,7 +31,6 @@ const TABLES: Record<Ruleset, Record<string, number[]>> = {
 
 export interface Spellcasting {
   ability: AbilityKey
-  abilityLabel: string
   kind: 'known' | 'prepared'
   // null = this class isn't in the tables (a homebrew class).
   count: number | null
@@ -68,5 +67,5 @@ export function spellcastingOf(
     count = Math.max(1, abilityModifier(scores[ability.key]) + levels)
   } else count = null
 
-  return { ability: ability.key, abilityLabel: ability.label, kind, count, startsAt }
+  return { ability: ability.key, kind, count, startsAt }
 }

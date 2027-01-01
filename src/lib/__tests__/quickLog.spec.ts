@@ -169,7 +169,7 @@ describe('buildPayload', () => {
 
     const hold = buildPayload({ ...emptyForm('cast_spell'), character: 'Elowen', spellName: 'Hold Person', effect: 'other', versus: 'save', saveAbility: 'wis', saveDc: '14', saved: 'fail' })
     expect(hold.details?.save).toEqual({ ability: 'wis', dc: 14, success: false })
-    expect(describeEvent(saved(hold)).parts).toContain('Wisdom save DC 14: failed')
+    expect(describeEvent(saved(hold)).parts).toContain('WIS save DC 14: failed')
   })
 
   it('a ritual only outside of combat', () => {
